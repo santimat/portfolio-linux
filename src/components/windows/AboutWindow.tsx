@@ -4,6 +4,10 @@ import { useImageViewer } from '@/hooks/useImageViewer'
 const TECHNOLOGIES = [
   'TypeScript',
   'Java',
+  "Python",
+  "Pandas",
+  "DataBricks",
+  "Data Analysis",
   'Spring Boot',
   'React.js',
   'TailwindCSS',
