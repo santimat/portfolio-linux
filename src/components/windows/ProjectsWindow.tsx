@@ -14,18 +14,18 @@ const PROJECTS: ProjectItem[] = [
     icon: BriefcaseBusiness,
   },
   {
-    id: 'nagare-landing',
-    name: 'Nagare landing',
-    description: 'Landing page de Nagare Studio.',
-    url: 'https://nagarestudio.site',
-    iconSrc: nagareImg,
-  },
-  {
     id: 'gestion',
     name: 'gestiON',
     description: 'Landing page del sistema de gestión gestiON.',
     url: 'https://gestion-landing.vercel.app/',
     iconSrc: gestiONIcon,
+  },
+  {
+    id: 'nagare-landing',
+    name: 'Nagare landing',
+    description: 'Landing page de Nagare Studio.',
+    url: 'https://nagarestudio.site',
+    iconSrc: nagareImg,
   },
 ]
 
