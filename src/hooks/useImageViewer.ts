@@ -1,5 +1,6 @@
 import { Image as ImageIcon } from 'lucide-react'
-import { useWindows } from '@/hooks/useWindows'
+import { useCallback } from 'react'
+import { useWindowActions } from '@/hooks/useWindows'
 
 export interface OpenImageOptions {
   src: string
@@ -45,39 +46,42 @@ function computeFittedWindowSize(naturalWidth: number, naturalHeight: number) {
 }
 
 export function useImageViewer() {
-  const { openWindow } = useWindows()
+  const { openWindow } = useWindowActions()
 
-  const openImage = ({ src, alt, title }: OpenImageOptions) => {
-    const resolvedTitle = title ?? alt ?? 'Imagen'
+  const openImage = useCallback(
+    ({ src, alt, title }: OpenImageOptions) => {
+      const resolvedTitle = title ?? alt ?? 'Imagen'
 
-    const launch = (defaultSize: { width: number; height: number }) => {
-      openWindow({
-        id: `${IMAGE_VIEWER_PREFIX}${src}`,
-        title: resolvedTitle,
-        icon: ImageIcon,
-        defaultSize,
-        payload: {
-          src,
-          alt: alt ?? resolvedTitle,
-        },
-      })
-    }
+      const launch = (defaultSize: { width: number; height: number }) => {
+        openWindow({
+          id: `${IMAGE_VIEWER_PREFIX}${src}`,
+          title: resolvedTitle,
+          icon: ImageIcon,
+          defaultSize,
+          payload: {
+            src,
+            alt: alt ?? resolvedTitle,
+          },
+        })
+      }
 
-    const img = new Image()
-    img.src = src
+      const img = new Image()
+      img.src = src
 
-    if (img.complete && img.naturalWidth > 0) {
-      launch(computeFittedWindowSize(img.naturalWidth, img.naturalHeight))
-      return
-    }
+      if (img.complete && img.naturalWidth > 0) {
+        launch(computeFittedWindowSize(img.naturalWidth, img.naturalHeight))
+        return
+      }
 
-    img.onload = () => {
-      launch(computeFittedWindowSize(img.naturalWidth, img.naturalHeight))
-    }
-    img.onerror = () => {
-      launch(FALLBACK_SIZE)
-    }
-  }
+      img.onload = () => {
+        launch(computeFittedWindowSize(img.naturalWidth, img.naturalHeight))
+      }
+      img.onerror = () => {
+        launch(FALLBACK_SIZE)
+      }
+    },
+    [openWindow],
+  )
 
   return { openImage }
 }

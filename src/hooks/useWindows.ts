@@ -1,31 +1,58 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useWindowStore } from '@/stores/windowStore'
 
-export function useWindows() {
-  const windows = useWindowStore((state) => state.windows)
-  const focusedWindowId = useWindowStore((state) => state.focusedWindowId)
-  const snapPreview = useWindowStore((state) => state.snapPreview)
-  const openWindow = useWindowStore((state) => state.openWindow)
-  const closeWindow = useWindowStore((state) => state.closeWindow)
-  const minimizeWindow = useWindowStore((state) => state.minimizeWindow)
-  const toggleMaximizeWindow = useWindowStore(
-    (state) => state.toggleMaximizeWindow,
-  )
-  const snapWindow = useWindowStore((state) => state.snapWindow)
-  const setSnapPreview = useWindowStore((state) => state.setSnapPreview)
-  const focusWindow = useWindowStore((state) => state.focusWindow)
-  const unfocusAll = useWindowStore((state) => state.unfocusAll)
+export type { OpenWindowInput, WindowItem } from '@/stores/windowStore'
 
-  return {
-    windows,
-    focusedWindowId,
-    snapPreview,
-    openWindow,
-    closeWindow,
-    minimizeWindow,
-    toggleMaximizeWindow,
-    snapWindow,
-    setSnapPreview,
-    focusWindow,
-    unfocusAll,
-  }
+export function useWindows() {
+  return useWindowStore(
+    useShallow((state) => ({
+      windows: state.windows,
+      focusedWindowId: state.focusedWindowId,
+      openWindow: state.openWindow,
+      closeWindow: state.closeWindow,
+      minimizeWindow: state.minimizeWindow,
+      toggleMaximizeWindow: state.toggleMaximizeWindow,
+      snapWindow: state.snapWindow,
+      setSnapPreview: state.setSnapPreview,
+      focusWindow: state.focusWindow,
+      unfocusAll: state.unfocusAll,
+    })),
+  )
+}
+
+export function useWindowActions() {
+  return useWindowStore(
+    useShallow((state) => ({
+      openWindow: state.openWindow,
+      closeWindow: state.closeWindow,
+      minimizeWindow: state.minimizeWindow,
+      toggleMaximizeWindow: state.toggleMaximizeWindow,
+      snapWindow: state.snapWindow,
+      setSnapPreview: state.setSnapPreview,
+      focusWindow: state.focusWindow,
+      unfocusAll: state.unfocusAll,
+    })),
+  )
+}
+
+export function useSnapPreview() {
+  return useWindowStore((state) => state.snapPreview)
+}
+
+export function useHasVisibleWindows() {
+  return useWindowStore((state) =>
+    state.windows.some((win) => !win.isMinimized),
+  )
+}
+
+export function useWindowStatus(id: string) {
+  return useWindowStore(
+    useShallow((state) => {
+      const target = state.windows.find((win) => win.id === id)
+      return {
+        isOpen: Boolean(target),
+        isFocused: state.focusedWindowId === id && !target?.isMinimized,
+      }
+    }),
+  )
 }

@@ -3,14 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AboutDockItem } from '@/components/AboutDockItem'
 import { RunningAppsDock } from '@/components/RunningAppsDock'
 import { SocialLinks } from '@/components/SocialLinks'
-import { useWindows } from '@/hooks/useWindows'
+import { useHasVisibleWindows } from '@/hooks/useWindows'
 
 const TRIGGER_ZONE_HEIGHT = 18
 const HIDE_DELAY_MS = 280
 
 export function Dock() {
-  const { windows } = useWindows()
-  const hasVisibleWindow = windows.some((win) => !win.isMinimized)
+  const hasVisibleWindow = useHasVisibleWindows()
 
   const [isRevealed, setIsRevealed] = useState(false)
   const isHoveredRef = useRef(false)

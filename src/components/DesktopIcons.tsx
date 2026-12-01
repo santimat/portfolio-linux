@@ -5,7 +5,7 @@ import certificateIcon from '@/assets/icons/certificate.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
 import { DesktopIcon } from '@/components/DesktopIcon'
-import { useWindows } from '@/hooks/useWindows'
+import { useWindowActions } from '@/hooks/useWindows'
 
 interface DesktopItem {
   id: string
@@ -125,7 +125,7 @@ interface DesktopIconsProps {
 }
 
 export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
-  const { openWindow } = useWindows()
+  const { openWindow } = useWindowActions()
   const containerRef = useRef<HTMLDivElement>(null)
   const [cells, setCells] = useState<Record<string, GridCell>>(getInitialCells)
   const [dropPreview, setDropPreview] = useState<GridCell | null>(null)

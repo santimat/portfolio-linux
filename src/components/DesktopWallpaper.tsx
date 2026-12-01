@@ -1,6 +1,7 @@
+import { memo } from 'react'
 import { AsciiBackground } from '@/components/AsciiBackground'
 
-export function DesktopWallpaper() {
+export const DesktopWallpaper = memo(function DesktopWallpaper() {
   return (
     <div
       aria-hidden="true"
@@ -12,6 +13,6 @@ export function DesktopWallpaper() {
       <AsciiBackground />
     </div>
   )
-}
+})
 
 export default DesktopWallpaper

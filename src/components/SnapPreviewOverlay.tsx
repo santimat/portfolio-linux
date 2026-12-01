@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useWindows } from '@/hooks/useWindows'
+import { useSnapPreview } from '@/hooks/useWindows'
 import type { SnapZone } from '@/utils/snap'
 
 function getPreviewPositionClass(zone: SnapZone): string {
@@ -22,7 +22,7 @@ function getPreviewPositionClass(zone: SnapZone): string {
 }
 
 export function SnapPreviewOverlay() {
-  const { snapPreview } = useWindows()
+  const snapPreview = useSnapPreview()
 
   return (
     <AnimatePresence>

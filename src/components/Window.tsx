@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Maximize, Minimize, Minus, X } from 'lucide-react'
 import {
   type ComponentProps,
+  memo,
   type ReactNode,
   useEffect,
   useRef,
@@ -9,8 +10,11 @@ import {
 } from 'react'
 import { Rnd } from 'react-rnd'
 import { SnapLayoutMenu } from '@/components/SnapLayoutMenu'
-import { useWindows } from '@/hooks/useWindows'
-import type { WindowItem } from '@/stores/windowStore'
+import {
+  useWindowActions,
+  useWindowStatus,
+  type WindowItem,
+} from '@/hooks/useWindows'
 import { detectSnapZone, getSnapBounds, type SnapZone } from '@/utils/snap'
 
 type RndDragEvent = Parameters<
@@ -70,7 +74,7 @@ function getDesktopDimensions() {
   }
 }
 
-export function Window({
+export const Window = memo(function Window({
   windowItem,
   initialSize,
   centerOnOpen = true,
@@ -78,15 +82,15 @@ export function Window({
   minHeight,
   children,
 }: WindowProps) {
+  const { isFocused } = useWindowStatus(windowItem.id)
   const {
-    focusedWindowId,
     closeWindow,
     minimizeWindow,
     toggleMaximizeWindow,
     snapWindow,
     setSnapPreview,
     focusWindow,
-  } = useWindows()
+  } = useWindowActions()
 
   const resolvedInitialSize = windowItem.defaultSize ??
     initialSize ?? { width: 520, height: 380 }
@@ -120,7 +124,6 @@ export function Window({
     null,
   )
 
-  const isFocused = focusedWindowId === windowItem.id
   const { isMaximized, isMinimized, snapZone } = windowItem
 
   useEffect(() => {
@@ -419,6 +422,6 @@ export function Window({
       </motion.section>
     </Rnd>
   )
-}
+})
 
 export default Window

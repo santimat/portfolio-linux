@@ -1,4 +1,5 @@
 import { Globe, type LucideIcon } from 'lucide-react'
+import { memo } from 'react'
 
 export interface ProjectItem {
   id: string
@@ -14,7 +15,10 @@ interface ProjectCardProps {
   onOpen: (project: ProjectItem) => void
 }
 
-export function ProjectCard({ project, onOpen }: ProjectCardProps) {
+export const ProjectCard = memo(function ProjectCard({
+  project,
+  onOpen,
+}: ProjectCardProps) {
   const Icon = project.icon ?? Globe
 
   return (
@@ -29,6 +33,7 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
             src={project.iconSrc}
             alt=""
             aria-hidden="true"
+            decoding="async"
             draggable={false}
             className="h-full w-full object-contain p-0.5"
           />
@@ -46,6 +51,6 @@ export function ProjectCard({ project, onOpen }: ProjectCardProps) {
       </div>
     </button>
   )
-}
+})
 
 export default ProjectCard

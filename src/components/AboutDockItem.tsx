@@ -1,14 +1,12 @@
 import { motion } from 'framer-motion'
 import { User } from 'lucide-react'
 import meImg from '@/assets/img/me.webp'
-import { useWindows } from '@/hooks/useWindows'
+import { useWindowActions, useWindowStatus } from '@/hooks/useWindows'
 
 export function AboutDockItem() {
-  const { windows, focusedWindowId, openWindow, minimizeWindow } = useWindows()
-  const aboutWindow = windows.find((win) => win.id === 'about')
-  const isAboutOpen = Boolean(aboutWindow)
-  const isAboutFocused =
-    focusedWindowId === 'about' && !aboutWindow?.isMinimized
+  const { isOpen: isAboutOpen, isFocused: isAboutFocused } =
+    useWindowStatus('about')
+  const { openWindow, minimizeWindow } = useWindowActions()
 
   const handleOpenAbout = () => {
     if (isAboutFocused) {

@@ -1,6 +1,5 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
-import { useTheme } from '@/hooks/useTheme'
-import type { ThemeMode } from '@/stores/themeStore'
+import { type ThemeMode, useTheme } from '@/hooks/useTheme'
 
 const THEME_OPTIONS: {
   id: ThemeMode

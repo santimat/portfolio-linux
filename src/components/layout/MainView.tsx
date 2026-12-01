@@ -1,24 +1,37 @@
 import { AnimatePresence } from 'framer-motion'
 import { Folder, Info, User } from 'lucide-react'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import { DesktopIcons } from '@/components/DesktopIcons'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
 import { SnapPreviewOverlay } from '@/components/SnapPreviewOverlay'
 import { Window } from '@/components/Window'
 import { AboutWindow } from '@/components/windows/AboutWindow'
-import { AppearanceWindow } from '@/components/windows/AppearanceWindow'
-import { BrowserWindow } from '@/components/windows/BrowserWindow'
-import { CertificatesWindow } from '@/components/windows/CertificatesWindow'
-import { GitHubWindow } from '@/components/windows/GitHubWindow'
-import { ImageViewerWindow } from '@/components/windows/ImageViewerWindow'
 import { InfoWindow } from '@/components/windows/InfoWindow'
-import { LinkedInWindow } from '@/components/windows/LinkedInWindow'
 import { ProjectsWindow } from '@/components/windows/ProjectsWindow'
-import { XWindow } from '@/components/windows/XWindow'
 import { BROWSER_WINDOW_PREFIX } from '@/hooks/useBrowserWindow'
 import { IMAGE_VIEWER_PREFIX } from '@/hooks/useImageViewer'
-import { useWindows } from '@/hooks/useWindows'
-import type { WindowItem } from '@/stores/windowStore'
+import { useWindows, type WindowItem } from '@/hooks/useWindows'
+
+const AppearanceWindow = lazy(
+  () => import('@/components/windows/AppearanceWindow'),
+)
+const BrowserWindow = lazy(() => import('@/components/windows/BrowserWindow'))
+const CertificatesWindow = lazy(
+  () => import('@/components/windows/CertificatesWindow'),
+)
+const GitHubWindow = lazy(() => import('@/components/windows/GitHubWindow'))
+const ImageViewerWindow = lazy(
+  () => import('@/components/windows/ImageViewerWindow'),
+)
+const LinkedInWindow = lazy(() => import('@/components/windows/LinkedInWindow'))
+const XWindow = lazy(() => import('@/components/windows/XWindow'))
 
 interface WindowConfig {
   content: ReactNode
@@ -26,6 +39,14 @@ interface WindowConfig {
   centerOnOpen?: boolean
   minWidth?: number
   minHeight?: number
+}
+
+function WindowLoadingFallback() {
+  return (
+    <div className="flex flex-1 items-center justify-center">
+      <div className="h-5 w-5 animate-spin rounded-full border-2 border-surface-border border-t-ink-muted" />
+    </div>
+  )
 }
 
 function getWindowConfig(win: WindowItem): WindowConfig | null {
@@ -124,9 +145,15 @@ export function MainView() {
 
     const leftColWidth = Math.round(bentoWidth * 0.59)
     const rightColWidth = bentoWidth - leftColWidth - gap
-    const projectsHeight = Math.min(300, Math.max(300, Math.round(bentoHeight * 0.28)))
+    const projectsHeight = Math.min(
+      270,
+      Math.max(220, Math.round(bentoHeight * 0.28)),
+    )
     const aboutHeight = bentoHeight - projectsHeight - gap
-    const infoHeight = Math.min(bentoHeight, Math.max(520, Math.round(bentoHeight * 0.78)))
+    const infoHeight = Math.min(
+      bentoHeight,
+      Math.max(520, Math.round(bentoHeight * 0.78)),
+    )
 
     openWindow({
       id: 'projects',
@@ -185,7 +212,9 @@ export function MainView() {
                 minWidth={config.minWidth}
                 minHeight={config.minHeight}
               >
-                {config.content}
+                <Suspense fallback={<WindowLoadingFallback />}>
+                  {config.content}
+                </Suspense>
               </Window>
             )
           })}

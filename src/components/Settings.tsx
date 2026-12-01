@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Info, Palette, Settings as SettingsIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useWindows } from '@/hooks/useWindows'
+import { useWindowActions } from '@/hooks/useWindows'
 
 interface SettingsProps {
   className?: string
@@ -10,7 +10,7 @@ interface SettingsProps {
 export function Settings({ className }: SettingsProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
-  const { openWindow } = useWindows()
+  const { openWindow } = useWindowActions()
 
   const handleOpenAppearance = () => {
     openWindow({

@@ -11,4 +11,26 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-motion',
+              test: /node_modules[\\/]framer-motion/,
+            },
+            {
+              name: 'vendor-rnd',
+              test: /node_modules[\\/](react-rnd|react-draggable|re-resizable)/,
+            },
+            {
+              name: 'vendor-icons',
+              test: /node_modules[\\/]lucide-react/,
+            },
+          ],
+        },
+      },
+    },
+  },
 })

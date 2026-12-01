@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 export interface CertificateItem {
   id: string
   name: string
@@ -9,7 +11,10 @@ interface CertificateCardProps {
   onOpen: (certificate: CertificateItem) => void
 }
 
-export function CertificateCard({ certificate, onOpen }: CertificateCardProps) {
+export const CertificateCard = memo(function CertificateCard({
+  certificate,
+  onOpen,
+}: CertificateCardProps) {
   return (
     <button
       type="button"
@@ -20,6 +25,8 @@ export function CertificateCard({ certificate, onOpen }: CertificateCardProps) {
         <img
           src={certificate.image}
           alt={certificate.name}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
         />
@@ -31,6 +38,6 @@ export function CertificateCard({ certificate, onOpen }: CertificateCardProps) {
       </div>
     </button>
   )
-}
+})
 
 export default CertificateCard
