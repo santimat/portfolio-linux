@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
+import { toast } from 'sonner'
 import { AppToaster } from '@/components/AppToaster'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
@@ -13,6 +14,19 @@ function AppShellFallback() {
 
 function App() {
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      toast('Bienvenido al portfolio', {
+        id: 'welcome-portfolio',
+        description:
+          'Reorganizá ventanas, entrá a las carpetas y no te olvides de dejar tu feedback',
+        duration: 7000,
+      })
+    }, 350)
+
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <>
