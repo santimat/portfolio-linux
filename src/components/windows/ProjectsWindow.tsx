@@ -6,19 +6,19 @@ import { useBrowserWindow } from '@/hooks/useBrowserWindow'
 
 const PROJECTS: ProjectItem[] = [
   {
+    id: 'gestion',
+    name: 'gestiON',
+    description: 'Landing page del sistema de gestión gestiON.',
+    url: 'https://gestion-landing.vercel.app/',
+    iconSrc: gestiONIcon,
+  },
+  {
     id: 'portfolio-pdf-json',
     name: 'Portfolio PDF via JSON',
     description:
       'Portfolio en formato PDF generado dinámicamente a partir de JSON.',
     url: 'https://santinomaturo.dev',
     icon: BriefcaseBusiness,
-  },
-  {
-    id: 'gestion',
-    name: 'gestiON',
-    description: 'Landing page del sistema de gestión gestiON.',
-    url: 'https://gestion-landing.vercel.app/',
-    iconSrc: gestiONIcon,
   },
   {
     id: 'nagare-landing',
