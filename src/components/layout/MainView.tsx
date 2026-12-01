@@ -1,135 +1,15 @@
 import { AnimatePresence } from 'framer-motion'
 import { Folder, Info, User } from 'lucide-react'
-import {
-  lazy,
-  type ReactNode,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DesktopIcons } from '@/components/DesktopIcons'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
 import { MusicWidget } from '@/components/MusicWidget'
 import { SnapPreviewOverlay } from '@/components/SnapPreviewOverlay'
 import { Window } from '@/components/Window'
-import { AboutWindow } from '@/components/windows/AboutWindow'
-import { ProjectsWindow } from '@/components/windows/ProjectsWindow'
-import { StackWindow } from '@/components/windows/StackWindow'
-import { BROWSER_WINDOW_PREFIX } from '@/hooks/useBrowserWindow'
-import { IMAGE_VIEWER_PREFIX } from '@/hooks/useImageViewer'
-import { useWindows, type WindowItem } from '@/hooks/useWindows'
+import { WindowContent } from '@/components/windows/WindowContent'
+import { useWindows } from '@/hooks/useWindows'
 import { getInitialDesktopLayout } from '@/utils/initialLayout'
-
-const AppearanceWindow = lazy(
-  () => import('@/components/windows/AppearanceWindow'),
-)
-const BrowserWindow = lazy(() => import('@/components/windows/BrowserWindow'))
-const CertificatesWindow = lazy(
-  () => import('@/components/windows/CertificatesWindow'),
-)
-const FeedbackWindow = lazy(() => import('@/components/windows/FeedbackWindow'))
-const GitHubWindow = lazy(() => import('@/components/windows/GitHubWindow'))
-const ImageViewerWindow = lazy(
-  () => import('@/components/windows/ImageViewerWindow'),
-)
-const LinkedInWindow = lazy(() => import('@/components/windows/LinkedInWindow'))
-const XWindow = lazy(() => import('@/components/windows/XWindow'))
-
-interface WindowConfig {
-  content: ReactNode
-  initialSize: { width: number; height: number }
-  centerOnOpen?: boolean
-  minWidth?: number
-  minHeight?: number
-}
-
-function WindowLoadingFallback() {
-  return (
-    <div className="flex flex-1 items-center justify-center">
-      <div className="h-5 w-5 animate-spin rounded-full border-2 border-surface-border border-t-ink-muted" />
-    </div>
-  )
-}
-
-function getWindowConfig(win: WindowItem): WindowConfig | null {
-  if (win.id.startsWith(IMAGE_VIEWER_PREFIX)) {
-    const src = typeof win.payload?.src === 'string' ? win.payload.src : ''
-    const alt =
-      typeof win.payload?.alt === 'string' ? win.payload.alt : win.title
-    if (!src) return null
-
-    return {
-      content: <ImageViewerWindow src={src} alt={alt} />,
-      initialSize: win.defaultSize ?? { width: 560, height: 520 },
-      centerOnOpen: true,
-    }
-  }
-
-  if (win.id.startsWith(BROWSER_WINDOW_PREFIX)) {
-    const url = typeof win.payload?.url === 'string' ? win.payload.url : ''
-    const title =
-      typeof win.payload?.title === 'string' ? win.payload.title : win.title
-    if (!url) return null
-
-    return {
-      content: <BrowserWindow url={url} title={title} />,
-      initialSize: { width: 960, height: 640 },
-    }
-  }
-
-  switch (win.id) {
-    case 'about':
-      return {
-        content: <AboutWindow />,
-        initialSize: { width: 900, height: 530 },
-        centerOnOpen: true,
-      }
-    case 'appearance':
-      return {
-        content: <AppearanceWindow />,
-        initialSize: { width: 540, height: 470 },
-      }
-    case 'stack':
-      return {
-        content: <StackWindow />,
-        initialSize: { width: 600, height: 630 },
-        centerOnOpen: true,
-      }
-    case 'projects':
-      return {
-        content: <ProjectsWindow />,
-        initialSize: { width: 680, height: 550 },
-      }
-    case 'certificates':
-      return {
-        content: <CertificatesWindow />,
-        initialSize: { width: 720, height: 460 },
-      }
-    case 'feedback':
-      return {
-        content: <FeedbackWindow />,
-        initialSize: { width: 580, height: 540 },
-      }
-    case 'social-github':
-      return {
-        content: <GitHubWindow />,
-        initialSize: { width: 680, height: 540 },
-      }
-    case 'social-linkedin':
-      return {
-        content: <LinkedInWindow />,
-        initialSize: { width: 620, height: 500 },
-      }
-    case 'social-x':
-      return {
-        content: <XWindow />,
-        initialSize: { width: 580, height: 580 },
-      }
-    default:
-      return null
-  }
-}
+import { getWindowSizeConfig } from '@/utils/windowSizes'
 
 export function MainView() {
   const { windows, openWindow, unfocusAll } = useWindows()
@@ -189,21 +69,18 @@ export function MainView() {
 
         <AnimatePresence>
           {windows.map((win) => {
-            const config = getWindowConfig(win)
-            if (!config) return null
+            const sizeConfig = getWindowSizeConfig(win)
 
             return (
               <Window
                 key={win.id}
                 windowItem={win}
-                initialSize={config.initialSize}
-                centerOnOpen={config.centerOnOpen}
-                minWidth={config.minWidth}
-                minHeight={config.minHeight}
+                initialSize={sizeConfig.initialSize}
+                centerOnOpen={sizeConfig.centerOnOpen}
+                minWidth={sizeConfig.minWidth}
+                minHeight={sizeConfig.minHeight}
               >
-                <Suspense fallback={<WindowLoadingFallback />}>
-                  {config.content}
-                </Suspense>
+                <WindowContent windowItem={win} />
               </Window>
             )
           })}
