@@ -358,3 +358,15 @@
   background: transparent;
 }
 
+/* Integración visual de react-tweet con el tema de vidrio */
+.x-tweets-wrapper .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-bg-color: var(--color-surface);
+  --tweet-bg-color-hover: var(--color-surface-hover);
+  --tweet-border: 1px solid var(--color-surface-border);
+  --tweet-font-family: var(--font-sans);
+  max-width: 100%;
+  width: 100%;
+}
+
+

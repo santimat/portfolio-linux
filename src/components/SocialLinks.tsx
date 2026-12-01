@@ -3,6 +3,7 @@ import { AtSign, BriefcaseBusiness, Code2, type LucideIcon } from 'lucide-react'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
 import xIcon from '@/assets/icons/x.svg'
+import { DockContextMenu } from '@/components/DockContextMenu'
 import { useWindows } from '@/hooks/useWindows'
 
 interface SocialItem {
@@ -40,8 +41,14 @@ const SOCIAL_ITEMS: SocialItem[] = [
   },
 ]
 
-export function SocialLinks() {
-  const { windows, focusedWindowId, openWindow, minimizeWindow } = useWindows()
+interface SocialLinksProps {
+  openMenuId: string | null
+  onOpenMenu: (id: string | null) => void
+}
+
+export function SocialLinks({ openMenuId, onOpenMenu }: SocialLinksProps) {
+  const { windows, focusedWindowId, openWindow, minimizeWindow, closeWindow } =
+    useWindows()
 
   return (
     <>
@@ -50,13 +57,9 @@ export function SocialLinks() {
         const isOpen = Boolean(openWin)
         const isFocused =
           focusedWindowId === item.windowId && !openWin?.isMinimized
+        const isMenuOpen = openMenuId === item.windowId
 
-        const handleClick = () => {
-          if (isFocused) {
-            minimizeWindow(item.windowId)
-            return
-          }
-
+        const openSocialWindow = () => {
           openWindow({
             id: item.windowId,
             title: item.label,
@@ -64,20 +67,47 @@ export function SocialLinks() {
           })
         }
 
+        const handleClick = () => {
+          onOpenMenu(null)
+          if (isFocused) {
+            minimizeWindow(item.windowId)
+            return
+          }
+          openSocialWindow()
+        }
+
         return (
           <div
             key={item.id}
             className="group relative flex flex-col items-center"
           >
-            <span
-              role="tooltip"
-              className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-md border border-surface-border bg-void-50/90 px-2 py-0.5 text-[11px] font-medium text-ink opacity-0 shadow-window backdrop-blur-glass transition-opacity duration-150 group-hover:opacity-100"
-            >
-              {item.label}
-            </span>
+            {!isMenuOpen && (
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-md border border-surface-border bg-void-50/90 px-2 py-0.5 text-[11px] font-medium text-ink opacity-0 shadow-window backdrop-blur-glass transition-opacity duration-150 group-hover:opacity-100"
+              >
+                {item.label}
+              </span>
+            )}
+
+            <DockContextMenu
+              isOpen={isMenuOpen}
+              label={item.label}
+              isWindowOpen={isOpen}
+              isWindowFocused={isFocused}
+              onOpenOrFocus={openSocialWindow}
+              onMinimize={() => minimizeWindow(item.windowId)}
+              onCloseWindow={() => closeWindow(item.windowId)}
+              onDismiss={() => onOpenMenu(null)}
+            />
+
             <motion.button
               type="button"
               onClick={handleClick}
+              onContextMenu={(event) => {
+                event.preventDefault()
+                onOpenMenu(isMenuOpen ? null : item.windowId)
+              }}
               aria-label={item.label}
               whileHover={{ y: -4, scale: 1.08 }}
               whileTap={{ scale: 0.96 }}
@@ -88,6 +118,7 @@ export function SocialLinks() {
                 src={item.icon}
                 alt=""
                 aria-hidden="true"
+                decoding="async"
                 draggable={false}
                 className={`h-full w-full object-contain ${
                   item.invert ? 'icon-adaptive' : ''

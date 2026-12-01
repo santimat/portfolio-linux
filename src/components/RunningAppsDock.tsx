@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AppWindow } from 'lucide-react'
+import { DockContextMenu } from '@/components/DockContextMenu'
 import { useWindows } from '@/hooks/useWindows'
 
 const PINNED_DOCK_IDS = new Set([
@@ -9,8 +10,17 @@ const PINNED_DOCK_IDS = new Set([
   'social-github',
 ])
 
-export function RunningAppsDock() {
-  const { windows, focusedWindowId, focusWindow, minimizeWindow } = useWindows()
+interface RunningAppsDockProps {
+  openMenuId: string | null
+  onOpenMenu: (id: string | null) => void
+}
+
+export function RunningAppsDock({
+  openMenuId,
+  onOpenMenu,
+}: RunningAppsDockProps) {
+  const { windows, focusedWindowId, focusWindow, minimizeWindow, closeWindow } =
+    useWindows()
   const runningApps = windows.filter((win) => !PINNED_DOCK_IDS.has(win.id))
 
   if (runningApps.length === 0) return null
@@ -26,8 +36,10 @@ export function RunningAppsDock() {
         {runningApps.map((win) => {
           const Icon = win.icon ?? AppWindow
           const isFocused = focusedWindowId === win.id && !win.isMinimized
+          const isMenuOpen = openMenuId === win.id
 
           const handleClick = () => {
+            onOpenMenu(null)
             if (isFocused) {
               minimizeWindow(win.id)
             } else {
@@ -44,15 +56,33 @@ export function RunningAppsDock() {
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="group relative flex flex-col items-center"
             >
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-md border border-surface-border bg-void-50/90 px-2 py-0.5 text-[11px] font-medium text-ink opacity-0 shadow-window backdrop-blur-glass transition-opacity duration-150 group-hover:opacity-100"
-              >
-                {win.title}
-              </span>
+              {!isMenuOpen && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-md border border-surface-border bg-void-50/90 px-2 py-0.5 text-[11px] font-medium text-ink opacity-0 shadow-window backdrop-blur-glass transition-opacity duration-150 group-hover:opacity-100"
+                >
+                  {win.title}
+                </span>
+              )}
+
+              <DockContextMenu
+                isOpen={isMenuOpen}
+                label={win.title}
+                isWindowOpen
+                isWindowFocused={isFocused}
+                onOpenOrFocus={() => focusWindow(win.id)}
+                onMinimize={() => minimizeWindow(win.id)}
+                onCloseWindow={() => closeWindow(win.id)}
+                onDismiss={() => onOpenMenu(null)}
+              />
+
               <motion.button
                 type="button"
                 onClick={handleClick}
+                onContextMenu={(event) => {
+                  event.preventDefault()
+                  onOpenMenu(isMenuOpen ? null : win.id)
+                }}
                 aria-label={win.title}
                 whileHover={{ y: -4, scale: 1.08 }}
                 whileTap={{ scale: 0.96 }}

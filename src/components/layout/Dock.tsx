@@ -13,6 +13,7 @@ export function Dock() {
 
   const [hasInteracted, setHasInteracted] = useState(false)
   const [isRevealed, setIsRevealed] = useState(false)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const isHoveredRef = useRef(false)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -67,7 +68,7 @@ export function Dock() {
     }
   }, [hasInteracted, scheduleHide])
 
-  const shouldAutoHide = hasVisibleWindow && hasInteracted
+  const shouldAutoHide = hasVisibleWindow && hasInteracted && openMenuId === null
 
   useEffect(() => {
     if (!shouldAutoHide) {
@@ -129,16 +130,16 @@ export function Dock() {
         className="fixed bottom-3 left-1/2 z-[999] -translate-x-1/2 select-none"
       >
         <div className="flex items-center gap-2 rounded-dock border border-surface-border bg-surface bg-glass-panel px-2.5 py-2 shadow-dock backdrop-blur-glass">
-          <AboutDockItem />
+          <AboutDockItem openMenuId={openMenuId} onOpenMenu={setOpenMenuId} />
 
           <span
             aria-hidden="true"
             className="mx-0.5 h-7 w-px bg-surface-border"
           />
 
-          <SocialLinks />
+          <SocialLinks openMenuId={openMenuId} onOpenMenu={setOpenMenuId} />
 
-          <RunningAppsDock />
+          <RunningAppsDock openMenuId={openMenuId} onOpenMenu={setOpenMenuId} />
         </div>
       </motion.nav>
     </>

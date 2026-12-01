@@ -1,33 +1,73 @@
-import { ExternalLink, Pin } from 'lucide-react'
-import meImg from '@/assets/img/me.webp'
+import { ExternalLink } from 'lucide-react'
+import { Tweet } from 'react-tweet'
+import twitterBannerImg from '@/assets/img/twitter-banner.webp'
+import twitterProfileImg from '@/assets/img/twitter-profile.webp'
+import tweetsData from '@/data/tweets.json'
+import { useImageViewer } from '@/hooks/useImageViewer'
+import { useTheme } from '@/hooks/useTheme'
 
-const X_URL = 'https://x.com/sant1mat'
+function extractTweetId(value: string): string | null {
+  const trimmed = value.trim()
+  if (/^\d+$/.test(trimmed)) return trimmed
+  const match = trimmed.match(/status\/(\d+)/)
+  return match ? match[1] : null
+}
+
+const TWEET_IDS = tweetsData.tweets
+  .map(extractTweetId)
+  .filter((id): id is string => id !== null)
 
 export function XWindow() {
+  const { resolvedTheme } = useTheme()
+  const { openImage } = useImageViewer()
+
   return (
     <div className="flex flex-col gap-4">
       <div className="overflow-hidden rounded-icon border border-surface-border bg-surface">
-        <div
-          aria-hidden="true"
-          className="h-20 w-full bg-gradient-to-r from-accent/40 via-void-100/70 to-accent-dim/35"
-        />
+        <div className="relative h-32 w-full overflow-hidden border-b border-surface-border">
+          <img
+            src={twitterBannerImg}
+            alt="Banner de X"
+            decoding="async"
+            draggable={false}
+            className="h-full w-full object-cover object-[50%_35%]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent"
+          />
+        </div>
 
         <div className="flex flex-wrap items-end justify-between gap-3 px-4 pb-4">
-          <div className="-mt-9 flex items-end gap-3.5">
-            <img
-              src={meImg}
-              alt="Santino Maturo"
-              draggable={false}
-              className="h-18 w-18 shrink-0 rounded-full border-2 border-void-50 bg-surface pt-1 object-contain shadow-dock"
-            />
+          <div className="-mt-10 flex items-end gap-3.5">
+            <button
+              type="button"
+              onClick={() =>
+                openImage({
+                  src: twitterProfileImg,
+                  alt: 'Santino Maturo',
+                  title: 'twitter-profile.webp',
+                })
+              }
+              aria-label="Ver foto de perfil en grande"
+              className="relative z-10 h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-void-50 bg-surface shadow-dock transition-transform duration-150 hover:scale-105"
+            >
+              <img
+                src={twitterProfileImg}
+                alt="Santino Maturo"
+                decoding="async"
+                draggable={false}
+                className="h-full w-full object-cover"
+              />
+            </button>
             <div className="pb-0.5">
               <h2 className="text-base font-medium text-ink">Santino Maturo</h2>
-              <p className="text-xs text-ink-muted">@sant1mat</p>
+              <p className="text-xs text-ink-muted">{tweetsData.handle}</p>
             </div>
           </div>
 
           <a
-            href={X_URL}
+            href={tweetsData.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
@@ -42,31 +82,14 @@ export function XWindow() {
         </div>
       </div>
 
-      <article className="flex flex-col gap-2.5 rounded-icon border border-surface-border bg-surface p-4">
-        <div className="flex items-center gap-1.5 text-xs text-ink-muted">
-          <Pin aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
-          <span>Fijado</span>
-        </div>
-
-        <p className="text-sm leading-relaxed text-ink">
-          Técnico Programador y estudiante de Sistemas. Desarrollo fullstack con
-          foco en backend, explorando sistemas fuera del navegador y compartiendo
-          avances de proyectos y tecnología.
-        </p>
-
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {['#TypeScript', '#Java', '#SpringBoot', '#React', '#Backend'].map(
-            (tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-surface-border bg-void-50/70 px-2 py-0.5 text-xs text-ink-muted"
-              >
-                {tag}
-              </span>
-            ),
-          )}
-        </div>
-      </article>
+      <section
+        data-theme={resolvedTheme}
+        className="x-tweets-wrapper flex flex-col gap-3"
+      >
+        {TWEET_IDS.map((id) => (
+          <Tweet key={id} id={id} />
+        ))}
+      </section>
     </div>
   )
 }

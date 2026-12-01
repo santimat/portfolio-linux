@@ -116,7 +116,7 @@ function getWindowConfig(win: WindowItem): WindowConfig | null {
     case 'social-x':
       return {
         content: <XWindow />,
-        initialSize: { width: 560, height: 430 },
+        initialSize: { width: 580, height: 580 },
       }
     default:
       return null
