@@ -21,10 +21,10 @@ export function Settings({ className }: SettingsProps) {
     setIsOpen(false)
   }
 
-  const handleOpenInfo = () => {
+  const handleOpenStack = () => {
     openWindow({
-      id: 'info',
-      title: 'Info',
+      id: 'stack',
+      title: 'Stack',
       icon: Info,
     })
     setIsOpen(false)
@@ -101,7 +101,7 @@ export function Settings({ className }: SettingsProps) {
             <button
               type="button"
               role="menuitem"
-              onClick={handleOpenInfo}
+              onClick={handleOpenStack}
               className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-ink transition-colors hover:bg-surface-hover"
             >
               <Info
@@ -109,7 +109,7 @@ export function Settings({ className }: SettingsProps) {
                 className="h-3.5 w-3.5 shrink-0 text-ink-muted"
                 strokeWidth={2}
               />
-              <span>Info</span>
+              <span>Stack</span>
             </button>
           </motion.div>
         )}

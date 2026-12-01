@@ -1,4 +1,4 @@
-import { Cpu, Layers, Sparkles, Terminal, ListTree } from 'lucide-react'
+import { Cpu, Layers, ListTree, Sparkles, Terminal } from 'lucide-react'
 
 const TECH_GROUPS = [
   {
@@ -12,9 +12,9 @@ const TECH_GROUPS = [
     items: ['Tailwind CSS v4', 'Framer Motion', 'Lucide Icons', 'Space Grotesk'],
   },
   {
-    title: 'Estado y escritorio',
+    title: 'Estado, escritorio e integraciones',
     icon: Cpu,
-    items: ['Zustand', 'react-rnd'],
+    items: ['Zustand', 'react-rnd', 'YouTube IFrame API', 'react-tweet'],
   },
   {
     title: 'Desarrollo asistido por IA',
@@ -28,13 +28,11 @@ const TECH_GROUPS = [
   },
 ]
 
-export function InfoWindow() {
+export function StackWindow() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-base font-medium text-ink">
-          Información del proyecto
-        </h2>
+        <h2 className="text-base font-medium text-ink">Stack del proyecto</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Portfolio interactivo inspirado en un escritorio Linux moderno,
           construido con las siguientes tecnologías.
@@ -76,4 +74,4 @@ export function InfoWindow() {
   )
 }
 
-export default InfoWindow
+export default StackWindow

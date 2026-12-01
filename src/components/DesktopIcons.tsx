@@ -31,10 +31,10 @@ interface GridMetrics {
 
 const DESKTOP_ITEMS: DesktopItem[] = [
   {
-    id: 'info',
+    id: 'stack',
     label: 'Stack',
-    windowId: 'info',
-    windowTitle: 'Info',
+    windowId: 'stack',
+    windowTitle: 'Stack',
     windowIcon: Info,
     icon: infoIcon,
     invert: true,

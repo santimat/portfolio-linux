@@ -14,8 +14,8 @@ import { MusicWidget } from '@/components/MusicWidget'
 import { SnapPreviewOverlay } from '@/components/SnapPreviewOverlay'
 import { Window } from '@/components/Window'
 import { AboutWindow } from '@/components/windows/AboutWindow'
-import { InfoWindow } from '@/components/windows/InfoWindow'
 import { ProjectsWindow } from '@/components/windows/ProjectsWindow'
+import { StackWindow } from '@/components/windows/StackWindow'
 import { BROWSER_WINDOW_PREFIX } from '@/hooks/useBrowserWindow'
 import { IMAGE_VIEWER_PREFIX } from '@/hooks/useImageViewer'
 import { useWindows, type WindowItem } from '@/hooks/useWindows'
@@ -89,9 +89,9 @@ function getWindowConfig(win: WindowItem): WindowConfig | null {
         content: <AppearanceWindow />,
         initialSize: { width: 540, height: 470 },
       }
-    case 'info':
+    case 'stack':
       return {
-        content: <InfoWindow />,
+        content: <StackWindow />,
         initialSize: { width: 600, height: 630 },
         centerOnOpen: true,
       }
@@ -144,8 +144,8 @@ export function MainView() {
       defaultSize: layout.projects.size,
     })
     openWindow({
-      id: 'info',
-      title: 'Info',
+      id: 'stack',
+      title: 'Stack',
       icon: Info,
       defaultPosition: layout.info.position,
       defaultSize: layout.info.size,
