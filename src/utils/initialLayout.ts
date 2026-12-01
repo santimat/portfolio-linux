@@ -7,7 +7,7 @@ export function getInitialDesktopLayout() {
   const desktopHeight =
     typeof window !== 'undefined' ? window.innerHeight - TOP_PANEL_HEIGHT : 868
 
-  const leftOffset = 128
+  const leftOffset = 200
   const rightMargin = Math.max(24, Math.round(desktopWidth * 0.09))
   const topMargin = 20
   const bottomMargin = 24
