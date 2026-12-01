@@ -73,7 +73,7 @@ export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
           alt="Sobre mí"
           decoding="async"
           draggable={false}
-          className="h-full w-full object-cover object-top"
+          className="h-full w-full object-contain"
         />
       </motion.button>
       <span
