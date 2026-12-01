@@ -11,6 +11,7 @@ const HIDE_DELAY_MS = 280
 export function Dock() {
   const hasVisibleWindow = useHasVisibleWindows()
 
+  const [hasInteracted, setHasInteracted] = useState(false)
   const [isRevealed, setIsRevealed] = useState(false)
   const isHoveredRef = useRef(false)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -37,7 +38,39 @@ export function Dock() {
   }, [clearHideTimer])
 
   useEffect(() => {
-    if (!hasVisibleWindow) {
+    if (hasInteracted) return
+
+    const handleFirstInteraction = () => {
+      setHasInteracted(true)
+      if (!isHoveredRef.current) {
+        scheduleHide()
+      }
+    }
+
+    window.addEventListener('pointerdown', handleFirstInteraction, {
+      once: true,
+      passive: true,
+    })
+    window.addEventListener('keydown', handleFirstInteraction, {
+      once: true,
+      passive: true,
+    })
+    window.addEventListener('wheel', handleFirstInteraction, {
+      once: true,
+      passive: true,
+    })
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction)
+      window.removeEventListener('keydown', handleFirstInteraction)
+      window.removeEventListener('wheel', handleFirstInteraction)
+    }
+  }, [hasInteracted, scheduleHide])
+
+  const shouldAutoHide = hasVisibleWindow && hasInteracted
+
+  useEffect(() => {
+    if (!shouldAutoHide) {
       clearHideTimer()
       return
     }
@@ -58,13 +91,13 @@ export function Dock() {
       window.removeEventListener('mousemove', handleMouseMove)
       clearHideTimer()
     }
-  }, [hasVisibleWindow, revealDock, scheduleHide, clearHideTimer])
+  }, [shouldAutoHide, revealDock, scheduleHide, clearHideTimer])
 
-  const isVisible = !hasVisibleWindow || isRevealed
+  const isVisible = !shouldAutoHide || isRevealed
 
   return (
     <>
-      {hasVisibleWindow && !isVisible && (
+      {shouldAutoHide && !isVisible && (
         <div
           aria-hidden="true"
           onMouseEnter={revealDock}
@@ -88,7 +121,7 @@ export function Dock() {
         }}
         onMouseLeave={() => {
           isHoveredRef.current = false
-          if (hasVisibleWindow) {
+          if (shouldAutoHide) {
             scheduleHide()
           }
         }}
