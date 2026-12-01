@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import {
   Award,
   Folder,
+  Image,
   Info,
   type LucideIcon,
   MessageSquare,
@@ -12,6 +13,7 @@ import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
+import { useTheme } from '@/hooks/useTheme'
 import { useWindowActions } from '@/hooks/useWindows'
 
 interface HomeAppItem {
@@ -70,8 +72,20 @@ const HOME_APPS: HomeAppItem[] = [
   },
 ]
 
-export const MobileHomeGrid = memo(function MobileHomeGrid() {
+interface MobileHomeGridProps {
+  onOpenWallpaperPicker: () => void
+}
+
+export const MobileHomeGrid = memo(function MobileHomeGrid({
+  onOpenWallpaperPicker,
+}: MobileHomeGridProps) {
   const { openWindow } = useWindowActions()
+  const { wallpaperId } = useTheme()
+  const isDarkPhoto = wallpaperId === 'spiderman'
+
+  const labelClass = isDarkPhoto
+    ? 'w-full truncate text-center text-[11px] font-medium leading-tight text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]'
+    : 'w-full truncate text-center text-[11px] font-medium leading-tight text-ink drop-shadow-sm'
 
   return (
     <section
@@ -116,12 +130,29 @@ export const MobileHomeGrid = memo(function MobileHomeGrid() {
                 />
               )}
             </span>
-            <span className="w-full truncate text-center text-[11px] font-medium leading-tight text-ink drop-shadow-sm">
-              {app.label}
-            </span>
+            <span className={labelClass}>{app.label}</span>
           </motion.button>
         )
       })}
+
+      {/* Acceso directo al selector iOS de fondos con vista previa en vivo */}
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.9 }}
+        transition={{ duration: 0.14, ease: 'easeOut' }}
+        onClick={onOpenWallpaperPicker}
+        aria-label="Cambiar fondo de pantalla"
+        className="flex cursor-pointer flex-col items-center gap-1.5"
+      >
+        <span className="flex h-15 w-15 items-center justify-center rounded-[16px] border border-surface-border bg-surface bg-glass-panel p-3.5 shadow-dock shadow-glass-inset backdrop-blur-glass">
+          <Image
+            aria-hidden="true"
+            className="h-7 w-7 text-ink"
+            strokeWidth={1.85}
+          />
+        </span>
+        <span className={labelClass}>Fondos</span>
+      </motion.button>
     </section>
   )
 })

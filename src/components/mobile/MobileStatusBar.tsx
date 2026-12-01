@@ -7,7 +7,13 @@ const timeFormatter = new Intl.DateTimeFormat(undefined, {
   hour12: true,
 })
 
-export const MobileStatusBar = memo(function MobileStatusBar() {
+interface MobileStatusBarProps {
+  overDarkWallpaper?: boolean
+}
+
+export const MobileStatusBar = memo(function MobileStatusBar({
+  overDarkWallpaper = false,
+}: MobileStatusBarProps) {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -15,8 +21,14 @@ export const MobileStatusBar = memo(function MobileStatusBar() {
     return () => clearInterval(interval)
   }, [])
 
+  const toneClass = overDarkWallpaper
+    ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
+    : 'text-ink'
+
   return (
-    <header className="relative z-40 grid h-11 shrink-0 select-none grid-cols-3 items-center px-5 pt-1 text-xs font-semibold text-ink">
+    <header
+      className={`relative z-40 grid h-11 shrink-0 select-none grid-cols-3 items-center px-5 pt-1 text-xs font-semibold transition-colors ${toneClass}`}
+    >
       <time
         dateTime={now.toISOString()}
         className="justify-self-start whitespace-nowrap tabular-nums tracking-tight"
@@ -32,7 +44,7 @@ export const MobileStatusBar = memo(function MobileStatusBar() {
 
       <div
         aria-hidden="true"
-        className="flex items-center gap-1.5 justify-self-end text-ink"
+        className="flex items-center gap-1.5 justify-self-end"
       >
         <Signal className="h-3.5 w-3.5" strokeWidth={2.2} />
         <Wifi className="h-3.5 w-3.5" strokeWidth={2.2} />

@@ -1,4 +1,5 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { WallpaperThumbnail } from '@/components/wallpapers/WallpaperThumbnail'
 import { type ThemeMode, useTheme } from '@/hooks/useTheme'
 
 const THEME_OPTIONS: {
@@ -17,8 +18,11 @@ export function AppearanceWindow() {
     currentAccent,
     presets,
     themeMode,
+    wallpaperId,
+    wallpapers,
     setAccent,
     setThemeMode,
+    setWallpaper,
   } = useTheme()
 
   return (
@@ -67,6 +71,65 @@ export function AppearanceWindow() {
               >
                 <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>{option.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="wallpaper-heading"
+        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-3.5"
+      >
+        <div>
+          <h3 id="wallpaper-heading" className="text-sm font-medium text-ink">
+            Fondo de pantalla
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Elegí entre patrones ASCII, gradientes geométricos o imagen.
+          </p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Seleccionar fondo de pantalla"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+        >
+          {wallpapers.map((wp) => {
+            const isSelected = wp.id === wallpaperId
+
+            return (
+              <button
+                key={wp.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => setWallpaper(wp.id)}
+                className={`group relative flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors ${
+                  isSelected
+                    ? 'border-surface-border-hover bg-surface-active shadow-glass-inset'
+                    : 'border-surface-border/70 bg-void-50/40 hover:border-surface-border-hover hover:bg-surface-hover'
+                }`}
+              >
+                <div className="relative w-full">
+                  <WallpaperThumbnail id={wp.id} />
+                  {isSelected && (
+                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white shadow-accent-glow">
+                      <Check
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5"
+                        strokeWidth={3}
+                      />
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`px-0.5 text-xs leading-tight ${
+                    isSelected ? 'font-medium text-ink' : 'text-ink-muted'
+                  }`}
+                >
+                  {wp.name}
+                </span>
               </button>
             )
           })}

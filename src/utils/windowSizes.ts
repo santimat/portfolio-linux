@@ -31,7 +31,7 @@ export function getWindowSizeConfig(win: WindowItem): WindowSizeConfig {
       }
     case 'appearance':
       return {
-        initialSize: { width: 540, height: 470 },
+        initialSize: { width: 560, height: 600 },
       }
     case 'stack':
       return {

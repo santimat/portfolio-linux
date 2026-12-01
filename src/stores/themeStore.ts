@@ -2,6 +2,13 @@ import { create } from 'zustand'
 
 export type ThemeMode = 'system' | 'dark' | 'light'
 export type ResolvedTheme = 'dark' | 'light'
+export type WallpaperId =
+  | 'ascii-waves'
+  | 'ascii-matrix'
+  | 'aurora'
+  | 'dot-grid'
+  | 'mesh-rings'
+  | 'spiderman'
 
 export interface AccentPreset {
   id: string
@@ -9,6 +16,11 @@ export interface AccentPreset {
   accent: string
   accentDim: string
   rgb: string
+}
+
+export interface WallpaperPreset {
+  id: WallpaperId
+  name: string
 }
 
 export const ACCENT_PRESETS: AccentPreset[] = [
@@ -63,13 +75,28 @@ export const ACCENT_PRESETS: AccentPreset[] = [
   },
 ]
 
+export const WALLPAPER_PRESETS: WallpaperPreset[] = [
+  { id: 'ascii-waves', name: 'ASCII Olas' },
+  { id: 'ascii-matrix', name: 'ASCII Matriz' },
+  { id: 'aurora', name: 'Aurora' },
+  { id: 'dot-grid', name: 'Grilla' },
+  { id: 'mesh-rings', name: 'Anillos' },
+  { id: 'spiderman', name: 'Spider-Man' },
+]
+
 const ACCENT_STORAGE_KEY = 'desktop-accent-id'
 const THEME_STORAGE_KEY = 'desktop-theme-mode'
+const WALLPAPER_STORAGE_KEY = 'desktop-wallpaper-id'
 const DEFAULT_ACCENT_ID = ACCENT_PRESETS[0].id
 const DEFAULT_THEME_MODE: ThemeMode = 'dark'
+const DEFAULT_WALLPAPER_ID: WallpaperId = 'ascii-waves'
 
 function findPreset(id: string | null): AccentPreset {
   return ACCENT_PRESETS.find((preset) => preset.id === id) ?? ACCENT_PRESETS[0]
+}
+
+function isValidWallpaperId(value: string | null): value is WallpaperId {
+  return WALLPAPER_PRESETS.some((preset) => preset.id === value)
 }
 
 function getSystemTheme(): ResolvedTheme {
@@ -127,12 +154,24 @@ function getInitialThemeMode(): ThemeMode {
   }
 }
 
+function getInitialWallpaperId(): WallpaperId {
+  if (typeof window === 'undefined') return DEFAULT_WALLPAPER_ID
+  try {
+    const saved = window.localStorage.getItem(WALLPAPER_STORAGE_KEY)
+    return isValidWallpaperId(saved) ? saved : DEFAULT_WALLPAPER_ID
+  } catch {
+    return DEFAULT_WALLPAPER_ID
+  }
+}
+
 interface ThemeState {
   accentId: string
   themeMode: ThemeMode
   resolvedTheme: ResolvedTheme
+  wallpaperId: WallpaperId
   setAccent: (id: string) => void
   setThemeMode: (mode: ThemeMode) => void
+  setWallpaper: (id: WallpaperId) => void
 }
 
 const initialThemeMode = getInitialThemeMode()
@@ -141,6 +180,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
   accentId: getInitialAccentId(),
   themeMode: initialThemeMode,
   resolvedTheme: resolveTheme(initialThemeMode),
+  wallpaperId: getInitialWallpaperId(),
 
   setAccent: (id) => {
     const preset = findPreset(id)
@@ -162,6 +202,16 @@ export const useThemeStore = create<ThemeState>((set) => ({
       // Ignore storage errors in restricted environments
     }
     set({ themeMode: mode, resolvedTheme: resolved })
+  },
+
+  setWallpaper: (id) => {
+    const validId = isValidWallpaperId(id) ? id : DEFAULT_WALLPAPER_ID
+    try {
+      window.localStorage.setItem(WALLPAPER_STORAGE_KEY, validId)
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+    set({ wallpaperId: validId })
   },
 }))
 

@@ -1,12 +1,19 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { useTheme } from '@/hooks/useTheme'
 
-const ASCII_CHARS = ' .,:;-~=+*!()}{[]?/|czouvpU2#&@'
+export type AsciiVariant = 'waves' | 'matrix'
+
+interface AsciiBackgroundProps {
+  variant?: AsciiVariant
+}
+
+const WAVES_CHARS = ' .,:;-~=+*!()}{[]?/|czouvpU2#&@'
+const MATRIX_CHARS = ' .:-+=/\\|01<>[]░▒▓'
 const CELL_WIDTH = 11
 const CELL_HEIGHT = 16
-const REVEAL_RADIUS = 80
+const REVEAL_RADIUS = 115
 const TRAIL_LIFETIME_MS = 950
-const MAX_TRAIL_POINTS = 10
+const MAX_TRAIL_POINTS = 18
 
 interface TrailPoint {
   x: number
@@ -14,7 +21,7 @@ interface TrailPoint {
   createdAt: number
 }
 
-function sampleField(col: number, row: number): number {
+function sampleWavesField(col: number, row: number): number {
   const x = col * 0.065
   const y = row * 0.11
 
@@ -27,7 +34,20 @@ function sampleField(col: number, row: number): number {
   return Math.min(1, Math.max(0, (combined + 1) * 0.5))
 }
 
-export function AsciiBackground() {
+function sampleMatrixField(col: number, row: number): number {
+  const colHash = Math.sin(col * 12.9898) * 43758.5453
+  const colPhase = (colHash - Math.floor(colHash)) * Math.PI * 2
+  const stream = Math.sin(row * 0.22 + colPhase)
+  const diagonal = Math.cos((col - row * 1.4) * 0.18)
+  const gridPulse = (col % 6 === 0 || row % 5 === 0) ? 0.25 : 0
+
+  const combined = (stream * 0.55 + diagonal * 0.45 + 1) * 0.5 + gridPulse
+  return Math.min(1, Math.max(0, combined))
+}
+
+export const AsciiBackground = memo(function AsciiBackground({
+  variant = 'waves',
+}: AsciiBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { currentAccent, resolvedTheme } = useTheme()
 
@@ -54,6 +74,9 @@ export function AsciiBackground() {
       ? 'rgba(244, 242, 238, 0.92)'
       : 'rgba(8, 9, 11, 0.9)'
 
+    const chars = variant === 'matrix' ? MATRIX_CHARS : WAVES_CHARS
+    const sampler = variant === 'matrix' ? sampleMatrixField : sampleWavesField
+
     const renderAsciiBuffer = () => {
       offscreen.width = Math.ceil(width * dpr)
       offscreen.height = Math.ceil(height * dpr)
@@ -74,12 +97,12 @@ export function AsciiBackground() {
       for (let row = 0; row < rows; row++) {
         const py = row * CELL_HEIGHT
         for (let col = 0; col < cols; col++) {
-          const density = sampleField(col, row)
+          const density = sampler(col, row)
           const charIndex = Math.min(
-            ASCII_CHARS.length - 1,
-            Math.floor(density * ASCII_CHARS.length),
+            chars.length - 1,
+            Math.floor(density * chars.length),
           )
-          const char = ASCII_CHARS[charIndex]
+          const char = chars[charIndex]
           if (char === ' ') continue
 
           const alpha = isLight
@@ -226,7 +249,7 @@ export function AsciiBackground() {
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseleave', handleMouseLeave)
     }
-  }, [currentAccent.rgb, resolvedTheme])
+  }, [currentAccent.rgb, resolvedTheme, variant])
 
   return (
     <canvas
@@ -235,6 +258,6 @@ export function AsciiBackground() {
       className="pointer-events-none absolute inset-0 h-full w-full blur-[0.75px]"
     />
   )
-}
+})
 
 export default AsciiBackground
