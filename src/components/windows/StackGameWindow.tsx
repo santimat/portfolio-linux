@@ -1,0 +1,233 @@
+import { RotateCcw, Sparkles, Trophy } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type GamePhase,
+  StackGameEngine,
+} from '@/components/stack-game/stackGameEngine'
+import { useTheme } from '@/hooks/useTheme'
+
+const BEST_SCORE_STORAGE_KEY = 'portfolio-stack-game-best'
+const RESTART_GUARD_MS = 350
+
+function readStoredBestScore(): number {
+  if (typeof window === 'undefined') return 0
+  try {
+    const raw = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY)
+    const parsed = raw ? Number.parseInt(raw, 10) : 0
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+function saveStoredBestScore(score: number) {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(score))
+  } catch {
+    // Ignorar errores de almacenamiento (modo privado / cuota)
+  }
+}
+
+export function StackGameWindow() {
+  const { currentAccent, resolvedTheme } = useTheme()
+  const canvasHostRef = useRef<HTMLDivElement>(null)
+  const engineRef = useRef<StackGameEngine | null>(null)
+  const gameOverAtRef = useRef(0)
+
+  const initialAccentRef = useRef(currentAccent.accent)
+  const initialIsLightRef = useRef(resolvedTheme === 'light')
+
+  const [phase, setPhase] = useState<GamePhase>('idle')
+  const [score, setScore] = useState(0)
+  const [combo, setCombo] = useState(0)
+  const [bestScore, setBestScore] = useState<number>(readStoredBestScore)
+  const [isNewRecord, setIsNewRecord] = useState(false)
+
+  useEffect(() => {
+    const host = canvasHostRef.current
+    if (!host) return
+
+    const engine = new StackGameEngine(
+      host,
+      initialAccentRef.current,
+      initialIsLightRef.current,
+      {
+        onScoreChange: (nextScore, nextCombo) => {
+          setScore(nextScore)
+          setCombo(nextCombo)
+          setBestScore((prevBest) => {
+            if (nextScore > prevBest) {
+              saveStoredBestScore(nextScore)
+              setIsNewRecord(true)
+              return nextScore
+            }
+            return prevBest
+          })
+        },
+        onPhaseChange: (nextPhase) => {
+          setPhase(nextPhase)
+          if (nextPhase === 'gameover') {
+            gameOverAtRef.current = performance.now()
+          } else if (nextPhase === 'playing') {
+            setIsNewRecord(false)
+          }
+        },
+      },
+    )
+
+    engineRef.current = engine
+
+    return () => {
+      engine.dispose()
+      engineRef.current = null
+    }
+  }, [])
+
+  // Sincroniza en vivo el color de acento y el tema con los bloques 3D
+  useEffect(() => {
+    engineRef.current?.setTheme(currentAccent.accent, resolvedTheme === 'light')
+  }, [currentAccent.accent, resolvedTheme])
+
+  const triggerAction = useCallback(() => {
+    const engine = engineRef.current
+    if (!engine) return
+
+    if (
+      engine.getPhase() === 'gameover' &&
+      performance.now() - gameOverAtRef.current < RESTART_GUARD_MS
+    ) {
+      return
+    }
+
+    engine.action()
+  }, [])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code !== 'Space' || event.repeat) return
+
+      const activeTag = document.activeElement?.tagName
+      if (
+        activeTag === 'INPUT' ||
+        activeTag === 'TEXTAREA' ||
+        activeTag === 'SELECT'
+      ) {
+        return
+      }
+
+      event.preventDefault()
+      triggerAction()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [triggerAction])
+
+  return (
+    <div className="relative flex h-full min-h-[430px] flex-1 flex-col overflow-hidden rounded-xl border border-surface-border bg-void/45 select-none">
+      {/* Canvas 3D interactivo */}
+      <div
+        ref={canvasHostRef}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return
+          triggerAction()
+        }}
+        className="absolute inset-0 cursor-pointer touch-manipulation"
+      />
+
+      {/* HUD superior */}
+      <div className="pointer-events-none relative z-10 flex items-start justify-between p-4">
+        <div className="flex flex-col">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            Puntaje
+          </span>
+          <span className="text-4xl font-bold leading-none tabular-nums tracking-tight text-ink drop-shadow-sm">
+            {score}
+          </span>
+        </div>
+
+        <div className="flex flex-col items-end gap-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md">
+            <Trophy
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-accent"
+              strokeWidth={2}
+            />
+            <span className="tabular-nums">Récord: {bestScore}</span>
+          </div>
+
+          {combo >= 2 && phase === 'playing' && (
+            <div className="inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/20 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
+              <Sparkles aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
+              <span>Perfecto ×{combo}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Overlay inicial */}
+      {phase === 'idle' && (
+        <div className="pointer-events-none relative z-10 mt-auto flex flex-col items-center gap-2.5 pb-6 text-center">
+          <div className="rounded-xl border border-surface-border bg-void-50/80 px-4 py-3 shadow-window backdrop-blur-md">
+            <p className="text-sm font-semibold text-ink">Stack Game 3D</p>
+            <p className="mt-1 text-xs text-ink-muted">
+              Apretá{' '}
+              <kbd className="rounded border border-surface-border-hover bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                Espacio
+              </kbd>{' '}
+              o tocá la pantalla para apilar
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Overlay de Game Over */}
+      {phase === 'gameover' && (
+        <div className="relative z-10 m-auto flex flex-col items-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border border-surface-border bg-void-50/85 px-6 py-5 text-center shadow-window backdrop-blur-glass">
+            {isNewRecord && score > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-accent-glow">
+                <Trophy aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
+                Nuevo récord
+              </span>
+            )}
+
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
+                Fin de la partida
+              </p>
+              <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
+                {score} {score === 1 ? 'bloque' : 'bloques'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => engineRef.current?.restart()}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
+              <span>Jugar de nuevo</span>
+            </button>
+
+            <span className="text-[11px] text-ink-faint">
+              O apretá Espacio para reiniciar
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Hint discreto mientras jugás */}
+      {phase === 'playing' && (
+        <div className="pointer-events-none relative z-10 mt-auto pb-3 text-center">
+          <span className="rounded-full bg-void-50/55 px-2.5 py-1 text-[11px] text-ink-muted backdrop-blur-xs">
+            Espacio / Click para soltar
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default StackGameWindow

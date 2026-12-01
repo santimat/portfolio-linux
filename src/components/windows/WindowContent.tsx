@@ -20,6 +20,9 @@ const ImageViewerWindow = lazy(
   () => import('@/components/windows/ImageViewerWindow'),
 )
 const LinkedInWindow = lazy(() => import('@/components/windows/LinkedInWindow'))
+const StackGameWindow = lazy(
+  () => import('@/components/windows/StackGameWindow'),
+)
 const XWindow = lazy(() => import('@/components/windows/XWindow'))
 
 interface WindowContentProps {
@@ -55,6 +58,9 @@ export function WindowContent({ windowItem }: WindowContentProps) {
         break
       case 'stack':
         content = <StackWindow />
+        break
+      case 'stack-game':
+        content = <StackGameWindow />
         break
       case 'projects':
         content = <ProjectsWindow />

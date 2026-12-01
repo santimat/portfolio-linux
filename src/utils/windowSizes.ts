@@ -38,6 +38,11 @@ export function getWindowSizeConfig(win: WindowItem): WindowSizeConfig {
         initialSize: { width: 600, height: 630 },
         centerOnOpen: true,
       }
+    case 'stack-game':
+      return {
+        initialSize: { width: 480, height: 600 },
+        centerOnOpen: true,
+      }
     case 'projects':
       return {
         initialSize: { width: 680, height: 460 },

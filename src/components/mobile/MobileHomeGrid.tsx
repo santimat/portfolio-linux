@@ -4,6 +4,7 @@ import {
   Folder,
   Image,
   Info,
+  Layers,
   type LucideIcon,
   MessageSquare,
   Palette,
@@ -13,6 +14,7 @@ import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
+import stackGameIcon from '@/assets/icons/stack-game.svg'
 import { useTheme } from '@/hooks/useTheme'
 import { useWindowActions } from '@/hooks/useWindows'
 
@@ -69,6 +71,15 @@ const HOME_APPS: HomeAppItem[] = [
     windowId: 'appearance',
     windowTitle: 'Apariencia',
     windowIcon: Palette,
+  },
+  {
+    id: 'stack-game',
+    label: 'Stack Game',
+    windowId: 'stack-game',
+    windowTitle: 'Stack Game',
+    windowIcon: Layers,
+    iconSrc: stackGameIcon,
+    invert: true,
   },
 ]
 
