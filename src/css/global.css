@@ -1,0 +1,360 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../assets/fonts/SpaceGrotesk-Variable.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  /* Tipografía */
+  --font-sans: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  /* Capas de fondo */
+  --color-void: #08090b;
+  --color-void-50: #0d0f12;
+  --color-void-100: #121418;
+
+  /* Superficie de vidrio */
+  --color-surface: rgba(255, 255, 255, 0.04);
+  --color-surface-hover: rgba(255, 255, 255, 0.07);
+  --color-surface-active: rgba(255, 255, 255, 0.1);
+  --color-surface-border: rgba(255, 255, 255, 0.08);
+  --color-surface-border-hover: rgba(255, 255, 255, 0.14);
+
+  /* Texto */
+  --color-ink: #f5f2eb;
+  --color-ink-muted: #c2beb5;
+  --color-ink-faint: #848078;
+
+  /* Acento único */
+  --color-accent: #8E1523;
+  --color-accent-dim: #6D101B;
+  --color-accent-glow: rgba(142, 21, 35, 0.35);
+
+  /* Estados */
+  --color-state-danger: #f87171;
+  --color-state-warning: #fbbf24;
+  --color-state-success: #4ade80;
+
+  /* Sombras */
+  --shadow-window: 0 20px 60px -15px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-window-focus: 0 24px 70px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-dock: 0 10px 40px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-accent-glow: 0 0 20px 2px rgba(142, 21, 35, 0.25);
+  --shadow-glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+
+  /* Blur */
+  --blur-xs: 2px;
+  --blur-glass: 20px;
+
+  /* Radios */
+  --radius-window: 14px;
+  --radius-dock: 20px;
+  --radius-icon: 10px;
+}
+
+/* Los backgroundImage (gradientes) no tienen namespace en @theme todavía,
+   así que van como utilidades custom con @utility */
+@utility bg-desktop-gradient {
+  background-image: linear-gradient(135deg, #121418 0%, #0d0f12 45%, #08090b 100%);
+}
+
+@keyframes desktop-wave-1 {
+  0%,
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1, 1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(7%, 4%, 0) scale(1.12, 0.92) rotate(5deg);
+  }
+  66% {
+    transform: translate3d(1%, -7%, 0) scale(0.95, 1.08) rotate(-4deg);
+  }
+}
+
+@keyframes desktop-wave-2 {
+  0%,
+  100% {
+    transform: translate3d(5%, 4%, 0) scale(1, 1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(-7%, -5%, 0) scale(1.1, 0.94) rotate(-6deg);
+  }
+  66% {
+    transform: translate3d(-2%, 7%, 0) scale(0.93, 1.1) rotate(4deg);
+  }
+}
+
+@keyframes desktop-wave-3 {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8%, 6%, 0) scale(1.15, 0.9) rotate(7deg);
+  }
+}
+
+.desktop-wave-1 {
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 50%,
+    color-mix(in srgb, var(--color-accent) 36%, transparent),
+    transparent 68%
+  );
+  animation: desktop-wave-1 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.desktop-wave-2 {
+  background: radial-gradient(
+    ellipse 58% 48% at 50% 50%,
+    color-mix(in srgb, var(--color-accent-dim) 32%, transparent),
+    transparent 66%
+  );
+  animation: desktop-wave-2 23s ease-in-out infinite;
+  will-change: transform;
+}
+
+.desktop-wave-3 {
+  background: radial-gradient(
+    ellipse 52% 42% at 50% 50%,
+    color-mix(in srgb, var(--color-accent) 18%, transparent),
+    transparent 65%
+  );
+  animation: desktop-wave-3 28s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-wave-1,
+  .desktop-wave-2,
+  .desktop-wave-3 {
+    animation: none;
+  }
+}
+
+@utility bg-glass-panel {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+
+@utility bg-glass-panel-hover {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+}
+
+/* Modo claro */
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-void: #f4f2ee;
+  --color-void-50: #faf8f5;
+  --color-void-100: #ece9e3;
+
+  --color-surface: rgba(255, 255, 255, 0.62);
+  --color-surface-hover: rgba(255, 255, 255, 0.8);
+  --color-surface-active: rgba(255, 255, 255, 0.92);
+  --color-surface-border: rgba(18, 20, 24, 0.1);
+  --color-surface-border-hover: rgba(18, 20, 24, 0.2);
+
+  --color-ink: #17181c;
+  --color-ink-muted: #4c505a;
+  --color-ink-faint: #7b808c;
+
+  --shadow-window: 0 20px 50px -15px rgba(15, 18, 24, 0.16), 0 0 0 1px rgba(18, 20, 24, 0.08);
+  --shadow-window-focus: 0 24px 64px -12px rgba(15, 18, 24, 0.22), 0 0 0 1px rgba(18, 20, 24, 0.14);
+  --shadow-dock: 0 10px 32px -10px rgba(15, 18, 24, 0.18), 0 0 0 1px rgba(18, 20, 24, 0.08);
+  --shadow-glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+}
+
+:root[data-theme='light'] .bg-desktop-gradient {
+  background-image: linear-gradient(135deg, #f7f5f0 0%, #efece6 48%, #e8e4dc 100%);
+}
+
+:root[data-theme='light'] .bg-glass-panel {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+}
+
+:root[data-theme='light'] .bg-glass-panel-hover {
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.56));
+}
+
+.icon-adaptive {
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+}
+
+:root[data-theme='light'] .icon-adaptive {
+  filter: brightness(0);
+  opacity: 0.85;
+}
+
+/* Cursores personalizados (KDE Breeze SVG) */
+:root {
+  --cursor-default: url('../assets/cursors/default.svg') 4 2, default;
+  --cursor-pointer: url('../assets/cursors/pointer.svg') 12 5, pointer;
+  --cursor-text: url('../assets/cursors/text.svg') 12 12, text;
+  --cursor-grab: url('../assets/cursors/openhand.svg') 12 12, grab;
+  --cursor-grabbing: url('../assets/cursors/dnd-move.svg') 12 12, grabbing;
+  --cursor-not-allowed: url('../assets/cursors/not-allowed.svg') 12 12, not-allowed;
+  --cursor-ew-resize: url('../assets/cursors/size_hor.svg') 12 12, ew-resize;
+  --cursor-ns-resize: url('../assets/cursors/size_ver.svg') 12 12, ns-resize;
+  --cursor-nwse-resize: url('../assets/cursors/size_fdiag.svg') 12 12, nwse-resize;
+  --cursor-nesw-resize: url('../assets/cursors/size_bdiag.svg') 12 12, nesw-resize;
+}
+
+@layer base {
+  html,
+  body {
+    cursor: var(--cursor-default);
+  }
+
+  a,
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='radio'] {
+    cursor: var(--cursor-pointer);
+  }
+
+  input[type='text'],
+  input[type='search'],
+  input[type='email'],
+  textarea {
+    cursor: var(--cursor-text);
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: var(--cursor-not-allowed);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 65%, transparent);
+    color: var(--color-ink);
+  }
+
+  :root[data-theme='light'] ::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+    color: var(--color-ink);
+  }
+}
+
+.cursor-default {
+  cursor: var(--cursor-default);
+}
+
+.cursor-text,
+.select-text p,
+.select-text h1,
+.select-text h2,
+.select-text h3,
+.select-text li,
+.select-text code {
+  cursor: var(--cursor-text);
+}
+
+.cursor-pointer,
+.cursor-pointer *,
+.select-text a,
+.select-text a *,
+.select-text button:not(:disabled),
+.select-text button:not(:disabled) * {
+  cursor: var(--cursor-pointer);
+}
+
+.cursor-grab {
+  cursor: var(--cursor-grab);
+}
+
+.cursor-grabbing {
+  cursor: var(--cursor-grabbing);
+}
+
+.cursor-not-allowed {
+  cursor: var(--cursor-not-allowed);
+}
+
+/* Overrides de estilos inline de react-rnd */
+[style*='cursor: auto'],
+[style*='cursor: default'] {
+  cursor: var(--cursor-default) !important;
+}
+
+/* Bordes de redimensionamiento de react-rnd */
+[style*='cursor: col-resize'],
+[style*='cursor: ew-resize'],
+[style*='cursor: e-resize'],
+[style*='cursor: w-resize'] {
+  cursor: var(--cursor-ew-resize) !important;
+}
+
+[style*='cursor: row-resize'],
+[style*='cursor: ns-resize'],
+[style*='cursor: n-resize'],
+[style*='cursor: s-resize'] {
+  cursor: var(--cursor-ns-resize) !important;
+}
+
+[style*='cursor: nwse-resize'],
+[style*='cursor: nw-resize'],
+[style*='cursor: se-resize'] {
+  cursor: var(--cursor-nwse-resize) !important;
+}
+
+[style*='cursor: nesw-resize'],
+[style*='cursor: ne-resize'],
+[style*='cursor: sw-resize'] {
+  cursor: var(--cursor-nesw-resize) !important;
+}
+
+/* Scrollbar integrada estilo vidrio */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 150ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+:root[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background-color: rgba(18, 20, 24, 0.18);
+}
+
+:root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(18, 20, 24, 0.32);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--color-accent) 75%, rgba(255, 255, 255, 0.25));
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+

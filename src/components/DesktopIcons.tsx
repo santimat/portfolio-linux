@@ -1,0 +1,234 @@
+import type { LucideIcon } from 'lucide-react'
+import { Award, Folder, Info } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import certificateIcon from '@/assets/icons/certificate.svg'
+import folderIcon from '@/assets/icons/folder.svg'
+import infoIcon from '@/assets/icons/info.svg'
+import { DesktopIcon } from '@/components/DesktopIcon'
+import { useWindows } from '@/hooks/useWindows'
+
+interface DesktopItem {
+  id: string
+  label: string
+  windowId: string
+  windowTitle: string
+  windowIcon: LucideIcon
+  icon: string
+  invert?: boolean
+}
+
+interface GridCell {
+  col: number
+  row: number
+}
+
+interface GridMetrics {
+  cols: number
+  rows: number
+  cellWidth: number
+  cellHeight: number
+}
+
+const DESKTOP_ITEMS: DesktopItem[] = [
+  {
+    id: 'info',
+    label: 'Stack',
+    windowId: 'info',
+    windowTitle: 'Info',
+    windowIcon: Info,
+    icon: infoIcon,
+    invert: true,
+  },
+  {
+    id: 'projects',
+    label: 'Proyectos',
+    windowId: 'projects',
+    windowTitle: 'Proyectos',
+    windowIcon: Folder,
+    icon: folderIcon,
+    invert: true,
+  },
+  {
+    id: 'certificates',
+    label: 'Certificados',
+    windowId: 'certificates',
+    windowTitle: 'Certificados',
+    windowIcon: Award,
+    icon: certificateIcon,
+    invert: true,
+  },
+]
+
+const ICON_SIZE = 88
+const TARGET_CELL_WIDTH = 96
+const TARGET_CELL_HEIGHT = 104
+const PADDING_X = 16
+const PADDING_TOP = 16
+const DOCK_RESERVE = 88
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max)
+}
+
+function computeGridMetrics(width: number, height: number): GridMetrics {
+  const usableWidth = Math.max(TARGET_CELL_WIDTH, width - PADDING_X * 2)
+  const usableHeight = Math.max(
+    TARGET_CELL_HEIGHT,
+    height - PADDING_TOP - DOCK_RESERVE,
+  )
+
+  const cols = Math.max(1, Math.floor(usableWidth / TARGET_CELL_WIDTH))
+  const rows = Math.max(1, Math.floor(usableHeight / TARGET_CELL_HEIGHT))
+
+  return {
+    cols,
+    rows,
+    cellWidth: usableWidth / cols,
+    cellHeight: usableHeight / rows,
+  }
+}
+
+function cellToPosition(cell: GridCell, grid: GridMetrics) {
+  const col = clamp(cell.col, 0, grid.cols - 1)
+  const row = clamp(cell.row, 0, grid.rows - 1)
+
+  return {
+    x: Math.round(PADDING_X + col * grid.cellWidth + (grid.cellWidth - ICON_SIZE) / 2),
+    y: Math.round(PADDING_TOP + row * grid.cellHeight + (grid.cellHeight - ICON_SIZE) / 2),
+  }
+}
+
+function positionToCell(
+  position: { x: number; y: number },
+  grid: GridMetrics,
+): GridCell {
+  const centerX = position.x + ICON_SIZE / 2 - PADDING_X
+  const centerY = position.y + ICON_SIZE / 2 - PADDING_TOP
+
+  return {
+    col: clamp(Math.floor(centerX / grid.cellWidth), 0, grid.cols - 1),
+    row: clamp(Math.floor(centerY / grid.cellHeight), 0, grid.rows - 1),
+  }
+}
+
+function getInitialCells(): Record<string, GridCell> {
+  const cells: Record<string, GridCell> = {}
+  DESKTOP_ITEMS.forEach((item, index) => {
+    cells[item.id] = { col: 0, row: index }
+  })
+  return cells
+}
+
+interface DesktopIconsProps {
+  selectedId: string | null
+  onSelect: (id: string | null) => void
+}
+
+export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
+  const { openWindow } = useWindows()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [cells, setCells] = useState<Record<string, GridCell>>(getInitialCells)
+  const [dropPreview, setDropPreview] = useState<GridCell | null>(null)
+  const [grid, setGrid] = useState<GridMetrics>(() =>
+    computeGridMetrics(
+      typeof window !== 'undefined' ? window.innerWidth : 1280,
+      typeof window !== 'undefined' ? window.innerHeight - 32 : 720,
+    ),
+  )
+
+  useEffect(() => {
+    const element = containerRef.current
+    if (!element) return
+
+    const updateGrid = () => {
+      const rect = element.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        setGrid(computeGridMetrics(rect.width, rect.height))
+      }
+    }
+
+    updateGrid()
+    const observer = new ResizeObserver(updateGrid)
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [])
+
+  const handleDrop = (itemId: string, rawPosition: { x: number; y: number }) => {
+    const targetCell = positionToCell(rawPosition, grid)
+    setDropPreview(null)
+
+    setCells((prev) => {
+      const currentCell = prev[itemId]
+      const occupantEntry = Object.entries(prev).find(
+        ([id, cell]) =>
+          id !== itemId &&
+          cell.col === targetCell.col &&
+          cell.row === targetCell.row,
+      )
+
+      if (occupantEntry) {
+        const [occupantId] = occupantEntry
+        return {
+          ...prev,
+          [itemId]: targetCell,
+          [occupantId]: currentCell,
+        }
+      }
+
+      return {
+        ...prev,
+        [itemId]: targetCell,
+      }
+    })
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      aria-label="Íconos del escritorio"
+      className="pointer-events-none absolute inset-0 z-0"
+    >
+      {dropPreview && (
+        <div
+          aria-hidden="true"
+          style={{
+            left: PADDING_X + dropPreview.col * grid.cellWidth,
+            top: PADDING_TOP + dropPreview.row * grid.cellHeight,
+            width: grid.cellWidth,
+            height: grid.cellHeight,
+          }}
+          className="pointer-events-none absolute p-1 transition-all duration-100"
+        >
+          <div className="h-full w-full rounded-icon border border-dashed border-surface-border-hover bg-surface/60 backdrop-blur-xs" />
+        </div>
+      )}
+
+      {DESKTOP_ITEMS.map((item) => (
+        <DesktopIcon
+          key={item.id}
+          label={item.label}
+          icon={item.icon}
+          invert={item.invert}
+          position={cellToPosition(cells[item.id], grid)}
+          isSelected={selectedId === item.id}
+          onSelect={() => onSelect(item.id)}
+          onDragMove={(rawPosition) => {
+            setDropPreview(positionToCell(rawPosition, grid))
+          }}
+          onDragEnd={(rawPosition) => handleDrop(item.id, rawPosition)}
+          onOpen={() => {
+            onSelect(null)
+            openWindow({
+              id: item.windowId,
+              title: item.windowTitle,
+              icon: item.windowIcon,
+            })
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+export default DesktopIcons

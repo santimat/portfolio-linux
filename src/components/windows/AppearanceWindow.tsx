@@ -1,0 +1,153 @@
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { useTheme } from '@/hooks/useTheme'
+import type { ThemeMode } from '@/stores/themeStore'
+
+const THEME_OPTIONS: {
+  id: ThemeMode
+  label: string
+  icon: typeof Monitor
+}[] = [
+  { id: 'system', label: 'Sistema', icon: Monitor },
+  { id: 'dark', label: 'Oscuro', icon: Moon },
+  { id: 'light', label: 'Claro', icon: Sun },
+]
+
+export function AppearanceWindow() {
+  const {
+    accentId,
+    currentAccent,
+    presets,
+    themeMode,
+    setAccent,
+    setThemeMode,
+  } = useTheme()
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <h2 className="text-base font-medium text-ink">Apariencia</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Personalizá el estilo visual del escritorio.
+        </p>
+      </div>
+
+      <section
+        aria-labelledby="theme-mode-heading"
+        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-3.5"
+      >
+        <div>
+          <h3 id="theme-mode-heading" className="text-sm font-medium text-ink">
+            Tema
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Elegí entre modo oscuro, claro o seguir la preferencia del sistema.
+          </p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Seleccionar tema"
+          className="grid grid-cols-3 gap-2"
+        >
+          {THEME_OPTIONS.map((option) => {
+            const Icon = option.icon
+            const isSelected = option.id === themeMode
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => setThemeMode(option.id)}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                  isSelected
+                    ? 'border-surface-border-hover bg-surface-active text-ink shadow-glass-inset'
+                    : 'border-transparent bg-void-50/40 text-ink-muted hover:border-surface-border hover:bg-surface-hover hover:text-ink'
+                }`}
+              >
+                <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
+                <span>{option.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="accent-color-heading"
+        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-3.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3
+              id="accent-color-heading"
+              className="text-sm font-medium text-ink"
+            >
+              Color base
+            </h3>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Afecta el degradado del fondo y los acentos del sistema.
+            </p>
+          </div>
+          <span className="rounded-md border border-surface-border bg-void-50/70 px-2 py-0.5 font-mono text-xs text-ink-muted">
+            {currentAccent.accent}
+          </span>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Seleccionar color base"
+          className="grid grid-cols-4 gap-2 sm:grid-cols-7"
+        >
+          {presets.map((preset) => {
+            const isSelected = preset.id === accentId
+
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                aria-label={preset.name}
+                title={preset.name}
+                onClick={() => setAccent(preset.id)}
+                className={`group flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border p-2 transition-colors ${
+                  isSelected
+                    ? 'border-surface-border-hover bg-surface-active'
+                    : 'border-transparent hover:border-surface-border hover:bg-surface-hover'
+                }`}
+              >
+                <span
+                  style={{ backgroundColor: preset.accent }}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border transition-transform group-hover:scale-105 ${
+                    isSelected
+                      ? 'border-white/70 shadow-accent-glow'
+                      : 'border-white/20'
+                  }`}
+                >
+                  {isSelected && (
+                    <Check
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-white"
+                      strokeWidth={2.5}
+                    />
+                  )}
+                </span>
+                <span
+                  className={`text-xs leading-none transition-colors ${
+                    isSelected ? 'font-medium text-ink' : 'text-ink-muted'
+                  }`}
+                >
+                  {preset.name}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export default AppearanceWindow
