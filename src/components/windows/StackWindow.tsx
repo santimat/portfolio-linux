@@ -14,7 +14,15 @@ const TECH_GROUPS = [
   {
     title: 'Estado, escritorio e integraciones',
     icon: Cpu,
-    items: ['Zustand', 'react-rnd', 'YouTube IFrame API', 'react-tweet'],
+    items: [
+      'Zustand',
+      'react-rnd',
+      'YouTube IFrame API',
+      'react-tweet',
+      'Sonner',
+      'Supabase',
+      'Upstash Redis',
+    ],
   },
   {
     title: 'Desarrollo asistido por IA',

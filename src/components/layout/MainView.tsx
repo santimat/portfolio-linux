@@ -28,6 +28,7 @@ const BrowserWindow = lazy(() => import('@/components/windows/BrowserWindow'))
 const CertificatesWindow = lazy(
   () => import('@/components/windows/CertificatesWindow'),
 )
+const FeedbackWindow = lazy(() => import('@/components/windows/FeedbackWindow'))
 const GitHubWindow = lazy(() => import('@/components/windows/GitHubWindow'))
 const ImageViewerWindow = lazy(
   () => import('@/components/windows/ImageViewerWindow'),
@@ -104,6 +105,11 @@ function getWindowConfig(win: WindowItem): WindowConfig | null {
       return {
         content: <CertificatesWindow />,
         initialSize: { width: 720, height: 460 },
+      }
+    case 'feedback':
+      return {
+        content: <FeedbackWindow />,
+        initialSize: { width: 580, height: 540 },
       }
     case 'social-github':
       return {

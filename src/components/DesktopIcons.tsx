@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react'
-import { Award, Folder, Info } from 'lucide-react'
+import { Award, Folder, Info, MessageSquare } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import certificateIcon from '@/assets/icons/certificate.svg'
+import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
 import { DesktopIcon } from '@/components/DesktopIcon'
@@ -55,6 +56,15 @@ const DESKTOP_ITEMS: DesktopItem[] = [
     windowTitle: 'Certificados',
     windowIcon: Award,
     icon: certificateIcon,
+    invert: true,
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    windowId: 'feedback',
+    windowTitle: 'Feedback',
+    windowIcon: MessageSquare,
+    icon: feedbackIcon,
     invert: true,
   },
 ]
