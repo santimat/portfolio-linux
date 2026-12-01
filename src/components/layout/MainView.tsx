@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { DesktopIcons } from '@/components/DesktopIcons'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
+import { MusicWidget } from '@/components/MusicWidget'
 import { SnapPreviewOverlay } from '@/components/SnapPreviewOverlay'
 import { Window } from '@/components/Window'
 import { AboutWindow } from '@/components/windows/AboutWindow'
@@ -18,6 +19,7 @@ import { ProjectsWindow } from '@/components/windows/ProjectsWindow'
 import { BROWSER_WINDOW_PREFIX } from '@/hooks/useBrowserWindow'
 import { IMAGE_VIEWER_PREFIX } from '@/hooks/useImageViewer'
 import { useWindows, type WindowItem } from '@/hooks/useWindows'
+import { getInitialDesktopLayout } from '@/utils/initialLayout'
 
 const AppearanceWindow = lazy(
   () => import('@/components/windows/AppearanceWindow'),
@@ -132,49 +134,28 @@ export function MainView() {
     if (hasOpenedInitialRef.current) return
     hasOpenedInitialRef.current = true
 
-    const desktopWidth = window.innerWidth
-    const desktopHeight = window.innerHeight - 32
-    const leftOffset = 128
-    const rightMargin = Math.max(24, Math.round(desktopWidth * 0.09))
-    const topMargin = 28
-    const bottomMargin = 24
-    const gap = 20
-
-    const bentoWidth = Math.max(660, desktopWidth - leftOffset - rightMargin)
-    const bentoHeight = Math.max(540, desktopHeight - topMargin - bottomMargin)
-
-    const leftColWidth = Math.round(bentoWidth * 0.59)
-    const rightColWidth = bentoWidth - leftColWidth - gap
-    const projectsHeight = Math.min(
-      270,
-      Math.max(220, Math.round(bentoHeight * 0.28)),
-    )
-    const aboutHeight = bentoHeight - projectsHeight - gap
-    const infoHeight = Math.min(
-      bentoHeight,
-      Math.max(520, Math.round(bentoHeight * 0.78)),
-    )
+    const layout = getInitialDesktopLayout()
 
     openWindow({
       id: 'projects',
       title: 'Proyectos',
       icon: Folder,
-      defaultPosition: { x: leftOffset, y: topMargin },
-      defaultSize: { width: leftColWidth, height: projectsHeight },
+      defaultPosition: layout.projects.position,
+      defaultSize: layout.projects.size,
     })
     openWindow({
       id: 'info',
       title: 'Info',
       icon: Info,
-      defaultPosition: { x: leftOffset + leftColWidth + gap, y: topMargin },
-      defaultSize: { width: rightColWidth, height: infoHeight },
+      defaultPosition: layout.info.position,
+      defaultSize: layout.info.size,
     })
     openWindow({
       id: 'about',
       title: 'Sobre mí',
       icon: User,
-      defaultPosition: { x: leftOffset, y: topMargin + projectsHeight + gap },
-      defaultSize: { width: leftColWidth, height: aboutHeight },
+      defaultPosition: layout.about.position,
+      defaultSize: layout.about.size,
     })
   }, [openWindow])
 
@@ -195,6 +176,8 @@ export function MainView() {
           selectedId={selectedIconId}
           onSelect={setSelectedIconId}
         />
+
+        <MusicWidget />
 
         <SnapPreviewOverlay />
 
