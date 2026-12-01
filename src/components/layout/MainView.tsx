@@ -99,7 +99,7 @@ function getWindowConfig(win: WindowItem): WindowConfig | null {
     case 'projects':
       return {
         content: <ProjectsWindow />,
-        initialSize: { width: 680, height: 460 },
+        initialSize: { width: 680, height: 550 },
       }
     case 'certificates':
       return {

@@ -21,8 +21,8 @@ export function getInitialDesktopLayout() {
   const rightColX = leftOffset + leftColWidth + gap
 
   const projectsHeight = Math.min(
-    255,
-    Math.max(215, Math.round(bentoHeight * 0.25)),
+    260,
+    Math.max(260, Math.round(bentoHeight * 0.25)),
   )
   const aboutHeight = bentoHeight - projectsHeight - gap
 
