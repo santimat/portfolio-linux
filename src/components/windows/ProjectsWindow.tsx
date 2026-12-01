@@ -1,6 +1,7 @@
 import { BriefcaseBusiness, FolderOpen } from 'lucide-react'
 import gestiONIcon from '@/assets/icons/gestiON.svg'
 import nagareImg from '@/assets/img/nagare.webp'
+import unluCorrelativas from "@/assets/icons/unlu-correlativas.svg"
 import { ProjectCard, type ProjectItem } from '@/components/ProjectCard'
 import { useBrowserWindow } from '@/hooks/useBrowserWindow'
 
@@ -19,6 +20,13 @@ const PROJECTS: ProjectItem[] = [
       'Portfolio en formato PDF generado dinámicamente a partir de JSON.',
     url: 'https://santinomaturo.dev',
     icon: BriefcaseBusiness,
+  },
+  {
+    id:"unlu-correlativas",
+    name: "Unlu Correlativas",
+    description: "Mapa interactivo para visualizar plan de estudio de las carreras de la UNLU",
+    url: "https://unlu-correlativas.vercel.app/",
+    iconSrc: unluCorrelativas,
   },
   {
     id: 'nagare-landing',
