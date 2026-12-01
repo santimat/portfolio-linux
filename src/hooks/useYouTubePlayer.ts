@@ -96,7 +96,7 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
   const hostRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YTPlayerInstance | null>(null)
   const isPlayingRef = useRef(false)
-  const volumeRef = useRef(70)
+  const volumeRef = useRef(50)
   const isMutedRef = useRef(false)
   const trackIndexRef = useRef(0)
 
