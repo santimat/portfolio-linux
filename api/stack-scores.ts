@@ -85,9 +85,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'GET') {
-    const rawGame = Array.isArray(req.query.game)
-      ? req.query.game[0]
-      : req.query.game
+    const queryGame =
+      req.query?.game ??
+      (req.url
+        ? new URL(req.url, 'http://localhost').searchParams.get('game')
+        : undefined)
+    const rawGame = Array.isArray(queryGame) ? queryGame[0] : queryGame
     const game = resolveGameId(rawGame)
     if (!game) {
       return res.status(400).json({ error: 'Juego no válido.' })

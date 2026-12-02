@@ -32,10 +32,25 @@ function localApiPlugin(mode: string): Plugin {
               }
             }
 
+            const parsedUrl = new URL(req.url ?? '/', 'http://localhost')
+            const query: Record<string, string | string[]> = {}
+            for (const [key, value] of parsedUrl.searchParams.entries()) {
+              const existing = query[key]
+              if (existing === undefined) {
+                query[key] = value
+              } else if (Array.isArray(existing)) {
+                existing.push(value)
+              } else {
+                query[key] = [existing, value]
+              }
+            }
+
             const mod = await server.ssrLoadModule(modulePath)
             const handler = mod.default as (
               request: {
                 method?: string
+                url?: string
+                query: Record<string, string | string[]>
                 headers: Record<string, string | string[] | undefined>
                 body: unknown
               },
@@ -49,6 +64,8 @@ function localApiPlugin(mode: string): Plugin {
 
             const apiReq = {
               method: req.method,
+              url: req.url,
+              query,
               headers: req.headers,
               body: parsedBody,
             }
