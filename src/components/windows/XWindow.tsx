@@ -38,8 +38,8 @@ export function XWindow() {
           />
         </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-3 px-4 pb-4">
-          <div className="-mt-10 flex items-end gap-3.5">
+        <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-end sm:gap-3.5">
             <button
               type="button"
               onClick={() =>
@@ -50,7 +50,7 @@ export function XWindow() {
                 })
               }
               aria-label="Ver foto de perfil en grande"
-              className="relative z-10 h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-void-50 bg-surface shadow-dock transition-transform duration-150 hover:scale-105"
+              className="relative z-10 -mt-10 h-20 w-20 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-void-50 bg-surface shadow-dock transition-transform duration-150 hover:scale-105"
             >
               <img
                 src={twitterProfileImg}
@@ -60,9 +60,13 @@ export function XWindow() {
                 className="h-full w-full object-cover"
               />
             </button>
-            <div className="pb-0.5">
-              <h2 className="text-base font-medium text-ink">Santino Maturo</h2>
-              <p className="text-xs text-ink-muted">{tweetsData.handle}</p>
+            <div className="min-w-0 sm:pt-2.5 sm:pb-0.5">
+              <h2 className="text-base font-medium leading-snug text-ink">
+                Santino Maturo
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                {tweetsData.handle}
+              </p>
             </div>
           </div>
 
@@ -70,7 +74,7 @@ export function XWindow() {
             href={tweetsData.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+            className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
           >
             <span>Abrir en X</span>
             <ExternalLink

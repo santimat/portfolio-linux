@@ -56,8 +56,13 @@ export function AboutWindow() {
             className="h-full w-full object-contain"
           />
         </button>
-        <div>
-          <h2 className="text-lg font-medium text-ink">Santino Maturo <span className="text-ink-muted">Software Developer</span></h2>
+        <div className="min-w-0">
+          <h2 className="flex flex-wrap items-baseline gap-x-2 text-lg font-medium leading-snug text-ink">
+            <span>Santino Maturo</span>
+            <span className="text-sm font-normal text-ink-muted sm:text-base">
+              Software Developer
+            </span>
+          </h2>
           <p className="mt-0.5 text-sm text-ink-muted">@santimat</p>
         </div>
       </div>
