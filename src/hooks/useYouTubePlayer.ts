@@ -57,6 +57,8 @@ declare global {
 
 let ytApiPromise: Promise<YTNamespace> | null = null
 
+const PLAYER_READY_TIMEOUT_MS = 12_000
+
 function loadYouTubeIframeAPI(): Promise<YTNamespace> {
   if (typeof window === 'undefined') {
     return Promise.reject(new Error('No window'))
@@ -68,7 +70,7 @@ function loadYouTubeIframeAPI(): Promise<YTNamespace> {
 
   if (ytApiPromise) return ytApiPromise
 
-  ytApiPromise = new Promise<YTNamespace>((resolve) => {
+  ytApiPromise = new Promise<YTNamespace>((resolve, reject) => {
     const previousCallback = window.onYouTubeIframeAPIReady
     window.onYouTubeIframeAPIReady = () => {
       previousCallback?.()
@@ -85,6 +87,12 @@ function loadYouTubeIframeAPI(): Promise<YTNamespace> {
       const script = document.createElement('script')
       script.src = 'https://www.youtube.com/iframe_api'
       script.async = true
+      // Si el script no carga (bloqueador, sin red), permite reintentar
+      script.onerror = () => {
+        script.remove()
+        ytApiPromise = null
+        reject(new Error('No se pudo cargar la API de YouTube'))
+      }
       document.head.appendChild(script)
     }
   })
@@ -108,6 +116,8 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
   const [duration, setDuration] = useState(0)
   const [volume, setVolumeState] = useState(70)
   const [isMuted, setIsMuted] = useState(false)
+  const [hasError, setHasError] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
 
   const currentTrack = tracks[trackIndex] ?? tracks[0]
 
@@ -139,6 +149,12 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
     if (!host || tracks.length === 0) return
 
     let disposed = false
+    let ready = false
+
+    // Si en este tiempo el reproductor no quedó listo, se muestra el error
+    const readyTimeout = window.setTimeout(() => {
+      if (!disposed && !ready) setHasError(true)
+    }, PLAYER_READY_TIMEOUT_MS)
 
     loadYouTubeIframeAPI()
       .then((YT) => {
@@ -170,6 +186,8 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
                 target.mute()
               }
               setDuration(target.getDuration() || 0)
+              ready = true
+              setHasError(false)
               setIsReady(true)
             },
             onStateChange: ({ data, target }) => {
@@ -204,15 +222,22 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
         })
       })
       .catch(() => {
-        // Ignore API load failure
+        if (!disposed) setHasError(true)
       })
 
     return () => {
       disposed = true
+      window.clearTimeout(readyTimeout)
       playerRef.current?.destroy()
       playerRef.current = null
     }
-  }, [tracks, loadTrackByIndex])
+  }, [tracks, loadTrackByIndex, loadAttempt])
+
+  const retry = useCallback(() => {
+    setHasError(false)
+    setIsReady(false)
+    setLoadAttempt((attempt) => attempt + 1)
+  }, [])
 
   // Poll progress only while playing
   useEffect(() => {
@@ -317,5 +342,7 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
     seek,
     setVolume,
     toggleMute,
+    hasError,
+    retry,
   }
 }

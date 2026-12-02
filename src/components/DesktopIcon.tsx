@@ -1,33 +1,62 @@
-import { useRef } from 'react'
+import { type KeyboardEvent, useRef } from 'react'
 import { Rnd } from 'react-rnd'
 
+export type IconDirection = 'up' | 'down' | 'left' | 'right'
+
 interface DesktopIconProps {
+  id: string
   label: string
   icon: string
   invert?: boolean
   position: { x: number; y: number }
   isSelected: boolean
+  isTabStop: boolean
   onSelect: () => void
   onOpen: () => void
+  onNavigate: (direction: IconDirection) => void
   onDragMove: (position: { x: number; y: number }) => void
   onDragEnd: (position: { x: number; y: number }) => void
 }
 
 const DRAG_THRESHOLD = 4
 
+const ARROW_DIRECTIONS: Record<string, IconDirection> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+}
+
 export function DesktopIcon({
+  id,
   label,
   icon,
   invert = false,
   position,
   isSelected,
+  isTabStop,
   onSelect,
   onOpen,
+  onNavigate,
   onDragMove,
   onDragEnd,
 }: DesktopIconProps) {
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
   const didDragRef = useRef(false)
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      onOpen()
+      return
+    }
+
+    const direction = ARROW_DIRECTIONS[event.key]
+    if (direction) {
+      event.preventDefault()
+      onNavigate(direction)
+    }
+  }
 
   return (
     <Rnd
@@ -63,28 +92,31 @@ export function DesktopIcon({
     >
       <button
         type="button"
+        data-desktop-icon={id}
+        tabIndex={isTabStop ? 0 : -1}
+        title="Doble clic para abrir"
         onClick={(event) => {
           event.stopPropagation()
           onSelect()
         }}
+        onFocus={onSelect}
         onDoubleClick={(event) => {
           event.stopPropagation()
           if (didDragRef.current) return
           onOpen()
         }}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            onOpen()
-          }
-        }}
+        onKeyDown={handleKeyDown}
         aria-label={`Abrir ${label}`}
-        className="group flex h-22 w-22 cursor-pointer flex-col items-center justify-center gap-1.5 p-2 focus-visible:outline-none"
+        aria-pressed={isSelected}
+        className={`group flex h-22 w-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-icon p-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent ${
+          isSelected ? 'bg-surface-active' : 'hover:bg-surface-hover'
+        }`}
       >
         <span
-          className={`flex h-12 w-12 items-center justify-center rounded-icon border bg-surface bg-glass-panel p-2.5 shadow-dock backdrop-blur-glass transition-all duration-150 group-hover:scale-105 group-hover:border-surface-border-hover group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.4)] ${
+          className={`flex h-12 w-12 items-center justify-center rounded-icon border bg-surface bg-glass-panel p-2.5 shadow-dock backdrop-blur-glass transition-colors duration-150 ${
             isSelected
-              ? 'scale-105 border-surface-border-hover'
-              : 'border-surface-border'
+              ? 'border-surface-border-hover'
+              : 'border-surface-border group-hover:border-surface-border-hover'
           }`}
         >
           <img
@@ -97,7 +129,13 @@ export function DesktopIcon({
             }`}
           />
         </span>
-        <span className="w-full truncate text-center text-xs font-medium leading-tight text-ink drop-shadow-sm">
+        <span
+          className={`max-w-full truncate rounded px-1.5 text-center text-xs font-medium leading-[18px] transition-colors duration-150 ${
+            isSelected
+              ? 'bg-accent text-white'
+              : 'text-ink drop-shadow-sm'
+          }`}
+        >
           {label}
         </span>
       </button>

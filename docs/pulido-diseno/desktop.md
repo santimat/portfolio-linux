@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
 
 ---
 
@@ -65,11 +65,17 @@ Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8
 
 **Problema:** al hover, el ícono usa `drop-shadow(0 0 10px rgba(255,255,255,0.4))`, un glow blanco fijo que no respeta el tema claro. La selección se marca solo con escala y borde. "Juegos" y "Proyectos" comparten `folder.svg`. Para abrir hace falta doble clic, y nada lo indica.
 
-- [ ] Hover y selección: fondo `surface-hover` detrás del ícono y del label (como en Nautilus o Dolphin) en lugar del glow. Label seleccionado con fondo de acento.
-- [ ] Foco con teclado visible (por la Etapa 0) y navegación con flechas entre íconos.
-- [ ] Ícono propio para Juegos.
-- [ ] Doble clic: se mantiene, pero el `title` o un tooltip después de 600ms dice "Doble clic para abrir". Un solo clic selecciona.
-- [ ] `MusicWidget`: alinear su radio, padding y tipografía con las ventanas. Agregar un grip o zona de arrastre visible y los estados de carga y error (los mismos que en M7).
+- [x] Hover y selección: fondo `surface-hover` detrás del ícono y del label (como en Nautilus o Dolphin) en lugar del glow. Label seleccionado con fondo de acento.
+- [x] Foco con teclado visible (por la Etapa 0) y navegación con flechas entre íconos.
+- [x] Ícono propio para Juegos.
+- [x] Doble clic: se mantiene, pero el `title` o un tooltip después de 600ms dice "Doble clic para abrir". Un solo clic selecciona.
+- [x] `MusicWidget`: alinear su radio, padding y tipografía con las ventanas. Agregar un grip o zona de arrastre visible y los estados de carga y error (los mismos que en M7).
+
+**Hecho (2026-12-02):**
+- Íconos: fondo `surface-hover` al pasar el mouse y `surface-active` + etiqueta en color de acento al seleccionar (sin el glow blanco). Foco visible, Tab entra a un solo ícono (roving tabindex), flechas para moverse por la grilla y Enter para abrir. `title` "Doble clic para abrir".
+- Juegos usa `src/assets/icons/games.svg` en desktop y también en el homescreen mobile.
+- Widget de música: padding y sombra alineados con las ventanas, grip visible arriba, estado "Cargando reproductor…" y error con "Reintentar" (el hook detecta si la API de YouTube no carga o no queda lista en 12 s).
+- Pendiente de verificar a ojo: el estado de error del widget (no se pudo simular el bloqueo de YouTube en el navegador de pruebas).
 
 **Listo cuando:** en tema claro no queda ningún glow blanco y con teclado se puede seleccionar y abrir cualquier ícono.
 

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
+import gamesIcon from '@/assets/icons/games.svg'
 import infoIcon from '@/assets/icons/info.svg'
-import { DesktopIcon } from '@/components/DesktopIcon'
+import { DesktopIcon, type IconDirection } from '@/components/DesktopIcon'
 import { useWindowActions } from '@/hooks/useWindows'
 import {
   DESKTOP_DOCK_RESERVE,
@@ -80,7 +81,7 @@ const DESKTOP_ITEMS: DesktopItem[] = [
     windowId: 'games',
     windowTitle: 'Juegos',
     windowIcon: Gamepad2,
-    icon: folderIcon,
+    icon: gamesIcon,
     invert: true,
   },
 ]
@@ -135,6 +136,47 @@ function positionToCell(
     col: clamp(Math.floor(centerX / grid.cellWidth), 0, grid.cols - 1),
     row: clamp(Math.floor(centerY / grid.cellHeight), 0, grid.rows - 1),
   }
+}
+
+// Ícono más cercano en la dirección pedida (prioriza la misma fila/columna)
+function findNeighbor(
+  fromId: string,
+  direction: IconDirection,
+  cells: Record<string, GridCell>,
+): string | null {
+  const from = cells[fromId]
+  if (!from) return null
+
+  let bestId: string | null = null
+  let bestScore = Number.POSITIVE_INFINITY
+
+  for (const [id, cell] of Object.entries(cells)) {
+    if (id === fromId) continue
+    const dCol = cell.col - from.col
+    const dRow = cell.row - from.row
+
+    const primary =
+      direction === 'up'
+        ? -dRow
+        : direction === 'down'
+          ? dRow
+          : direction === 'left'
+            ? -dCol
+            : dCol
+    if (primary <= 0) continue
+
+    const secondary =
+      direction === 'up' || direction === 'down'
+        ? Math.abs(dCol)
+        : Math.abs(dRow)
+    const score = primary + secondary * 2
+    if (score < bestScore) {
+      bestScore = score
+      bestId = id
+    }
+  }
+
+  return bestId
 }
 
 function getInitialCells(): Record<string, GridCell> {
@@ -209,9 +251,25 @@ export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
     })
   }
 
+  const handleNavigate = (fromId: string, direction: IconDirection) => {
+    const nextId = findNeighbor(fromId, direction, cells)
+    if (!nextId) return
+    onSelect(nextId)
+    containerRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-desktop-icon="${nextId}"]`)
+      ?.focus()
+  }
+
+  // Un solo ícono entra en el orden de tabulación (el seleccionado o el primero)
+  const tabStopId =
+    selectedId && DESKTOP_ITEMS.some((item) => item.id === selectedId)
+      ? selectedId
+      : DESKTOP_ITEMS[0]?.id
+
   return (
     <div
       ref={containerRef}
+      role="group"
       aria-label="Íconos del escritorio"
       className="pointer-events-none absolute inset-0 z-0"
     >
@@ -233,12 +291,15 @@ export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
       {DESKTOP_ITEMS.map((item) => (
         <DesktopIcon
           key={item.id}
+          id={item.id}
           label={item.label}
           icon={item.icon}
           invert={item.invert}
           position={cellToPosition(cells[item.id], grid)}
           isSelected={selectedId === item.id}
+          isTabStop={tabStopId === item.id}
           onSelect={() => onSelect(item.id)}
+          onNavigate={(direction) => handleNavigate(item.id, direction)}
           onDragMove={(rawPosition) => {
             setDropPreview(positionToCell(rawPosition, grid))
           }}

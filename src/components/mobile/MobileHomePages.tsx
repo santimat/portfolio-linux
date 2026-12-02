@@ -12,6 +12,7 @@ import { memo, useCallback, useRef, useState } from 'react'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
+import gamesIcon from '@/assets/icons/games.svg'
 import infoIcon from '@/assets/icons/info.svg'
 import { MobileAppIcon } from '@/components/mobile/MobileAppIcon'
 import { MobileHeroWidget } from '@/components/mobile/MobileHeroWidget'
@@ -55,7 +56,7 @@ const PRIMARY_APPS: HomeAppConfig[] = [
     windowId: 'games',
     windowTitle: 'Juegos',
     windowIcon: Gamepad2,
-    iconSrc: folderIcon,
+    iconSrc: gamesIcon,
     invert: true,
     accentGlow: true,
   },
