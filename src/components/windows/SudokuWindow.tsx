@@ -391,9 +391,17 @@ export function SudokuWindow() {
   const bestForDifficulty = bestTimes[difficulty]
 
   // Colores derivados del acento activo del sistema
+  const isRedAccent = currentAccent.id === 'crimson'
   const accentTextColor = isLight
     ? 'var(--color-accent)'
     : 'color-mix(in srgb, var(--color-accent) 46%, #ffffff)'
+  // Con el acento rojo (Carmesí) usamos azul clásico para los números ingresados
+  // así no se confunden con los errores en rojo.
+  const userDigitColor = isRedAccent
+    ? isLight
+      ? '#2563eb'
+      : '#60a5fa'
+    : accentTextColor
   const boxBorderColor = `color-mix(in srgb, var(--color-accent) ${isLight ? '38%' : '48%'}, var(--color-surface-border-hover))`
   const outerBorderColor = `color-mix(in srgb, var(--color-accent) ${isLight ? '45%' : '55%'}, var(--color-surface-border))`
 
@@ -559,7 +567,7 @@ export function SudokuWindow() {
                     } ${isWrong || isConflictGiven ? 'text-state-danger' : ''}`}
                     style={
                       !isGiven && !isWrong && !isConflictGiven
-                        ? { color: accentTextColor }
+                        ? { color: userDigitColor }
                         : undefined
                     }
                   >
@@ -580,7 +588,7 @@ export function SudokuWindow() {
                           }`}
                           style={
                             highlightNote
-                              ? { color: accentTextColor }
+                              ? { color: userDigitColor }
                               : undefined
                           }
                         >
