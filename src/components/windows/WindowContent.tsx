@@ -15,6 +15,7 @@ const CertificatesWindow = lazy(
   () => import('@/components/windows/CertificatesWindow'),
 )
 const FeedbackWindow = lazy(() => import('@/components/windows/FeedbackWindow'))
+const GamesWindow = lazy(() => import('@/components/windows/GamesWindow'))
 const GitHubWindow = lazy(() => import('@/components/windows/GitHubWindow'))
 const ImageViewerWindow = lazy(
   () => import('@/components/windows/ImageViewerWindow'),
@@ -23,6 +24,7 @@ const LinkedInWindow = lazy(() => import('@/components/windows/LinkedInWindow'))
 const StackGameWindow = lazy(
   () => import('@/components/windows/StackGameWindow'),
 )
+const SudokuWindow = lazy(() => import('@/components/windows/SudokuWindow'))
 const XWindow = lazy(() => import('@/components/windows/XWindow'))
 
 interface WindowContentProps {
@@ -59,8 +61,14 @@ export function WindowContent({ windowItem }: WindowContentProps) {
       case 'stack':
         content = <StackWindow />
         break
+      case 'games':
+        content = <GamesWindow />
+        break
       case 'stack-game':
         content = <StackGameWindow />
+        break
+      case 'sudoku':
+        content = <SudokuWindow />
         break
       case 'projects':
         content = <ProjectsWindow />

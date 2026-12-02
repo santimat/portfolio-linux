@@ -43,7 +43,7 @@ export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
               ¿Cómo te llamás?
             </h2>
             <p className="text-[11px] text-ink-muted">
-              Se guarda una sola vez para el Top 10.
+              Se guarda una sola vez para el Top 10 de los juegos.
             </p>
           </div>
         </div>

@@ -1,11 +1,11 @@
 import { RotateCcw, Sparkles, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PlayerNamePrompt } from '@/components/stack-game/PlayerNamePrompt'
+import { GameLeaderboard } from '@/components/games/GameLeaderboard'
+import { PlayerNamePrompt } from '@/components/games/PlayerNamePrompt'
 import {
   type GamePhase,
   StackGameEngine,
 } from '@/components/stack-game/stackGameEngine'
-import { StackLeaderboard } from '@/components/stack-game/StackLeaderboard'
 import { useStackLeaderboard } from '@/hooks/useStackLeaderboard'
 import { useTheme } from '@/hooks/useTheme'
 
@@ -294,8 +294,9 @@ export function StackGameWindow() {
       )}
 
       {/* Modal Top 10 */}
-      <StackLeaderboard
+      <GameLeaderboard
         isOpen={isLeaderboardOpen}
+        title="Top 10 Stack Game"
         scores={scores}
         currentPlayerName={playerName}
         isLoading={isLoading}

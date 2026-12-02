@@ -1,9 +1,9 @@
 import {
   Award,
   Folder,
+  Gamepad2,
   Image,
   Info,
-  Layers,
   type LucideIcon,
   MessageSquare,
   Palette,
@@ -13,7 +13,6 @@ import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
-import stackGameIcon from '@/assets/icons/stack-game.svg'
 import { MobileAppIcon } from '@/components/mobile/MobileAppIcon'
 import { MobileHeroWidget } from '@/components/mobile/MobileHeroWidget'
 import { MobileMusicWidget } from '@/components/mobile/MobileMusicWidget'
@@ -51,12 +50,12 @@ const PRIMARY_APPS: HomeAppConfig[] = [
     invert: true,
   },
   {
-    id: 'stack-game',
-    label: 'Stack Game',
-    windowId: 'stack-game',
-    windowTitle: 'Stack Game',
-    windowIcon: Layers,
-    iconSrc: stackGameIcon,
+    id: 'games',
+    label: 'Juegos',
+    windowId: 'games',
+    windowTitle: 'Juegos',
+    windowIcon: Gamepad2,
+    iconSrc: folderIcon,
     invert: true,
     accentGlow: true,
   },
@@ -130,7 +129,7 @@ export const MobileHomePages = memo(function MobileHomePages({
         onScroll={handleScroll}
         className="flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {/* Página 1: Principal — Hero visual + Proyectos, Certificados y Stack Game */}
+        {/* Página 1: Principal — Hero visual + Proyectos, Certificados y Juegos */}
         <section
           aria-label="Pantalla principal"
           className="flex w-full shrink-0 snap-center snap-always flex-col justify-start overflow-y-auto px-5 pb-4 pt-3"

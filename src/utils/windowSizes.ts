@@ -38,9 +38,21 @@ export function getWindowSizeConfig(win: WindowItem): WindowSizeConfig {
         initialSize: { width: 600, height: 630 },
         centerOnOpen: true,
       }
+    case 'games':
+      return {
+        initialSize: { width: 520, height: 340 },
+        centerOnOpen: true,
+      }
     case 'stack-game':
       return {
         initialSize: { width: 480, height: 600 },
+        centerOnOpen: true,
+      }
+    case 'sudoku':
+      return {
+        initialSize: { width: 520, height: 660 },
+        minWidth: 380,
+        minHeight: 540,
         centerOnOpen: true,
       }
     case 'projects':

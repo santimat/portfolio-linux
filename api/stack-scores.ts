@@ -5,9 +5,31 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 const NAME_MIN = 2
 const NAME_MAX = 24
-const SCORE_MIN = 1
-const SCORE_MAX = 1000
 const TOP_LIMIT = 10
+
+type ScoreOrder = 'asc' | 'desc'
+
+interface GameScoreRule {
+  order: ScoreOrder
+  minScore: number
+  maxScore: number
+}
+
+const GAME_RULES: Record<string, GameScoreRule> = {
+  'stack-game': { order: 'desc', minScore: 1, maxScore: 1000 },
+  'sudoku-easy': { order: 'asc', minScore: 1, maxScore: 86400 },
+  'sudoku-medium': { order: 'asc', minScore: 1, maxScore: 86400 },
+  'sudoku-hard': { order: 'asc', minScore: 1, maxScore: 86400 },
+}
+
+const DEFAULT_GAME = 'stack-game'
+
+function resolveGameId(raw: unknown): string | null {
+  if (raw === undefined || raw === null || raw === '') return DEFAULT_GAME
+  if (typeof raw !== 'string') return null
+  const normalized = raw.trim().toLowerCase()
+  return normalized in GAME_RULES ? normalized : null
+}
 
 function getClientIp(req: VercelRequest): string {
   const forwarded = req.headers['x-forwarded-for']
@@ -49,8 +71,8 @@ function getRateLimiter() {
   const redis = new Redis({ url, token })
   return new Ratelimit({
     redis,
-    limiter: Ratelimit.slidingWindow(15, '10 m'),
-    prefix: 'portfolio:stack-scores',
+    limiter: Ratelimit.slidingWindow(20, '10 m'),
+    prefix: 'portfolio:game-scores',
   })
 }
 
@@ -63,10 +85,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   if (req.method === 'GET') {
+    const rawGame = Array.isArray(req.query.game)
+      ? req.query.game[0]
+      : req.query.game
+    const game = resolveGameId(rawGame)
+    if (!game) {
+      return res.status(400).json({ error: 'Juego no válido.' })
+    }
+
+    const rule = GAME_RULES[game]
     const { data, error } = await supabase
       .from('stack_scores')
-      .select('id, name, score, updated_at')
-      .order('score', { ascending: false })
+      .select('id, game, name, score, updated_at')
+      .eq('game', game)
+      .order('score', { ascending: rule.order === 'asc' })
       .order('updated_at', { ascending: true })
       .limit(TOP_LIMIT)
 
@@ -90,6 +122,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? (JSON.parse(req.body) as Record<string, unknown>)
         : ((req.body ?? {}) as Record<string, unknown>)
 
+    const game = resolveGameId(body.game)
+    if (!game) {
+      return res.status(400).json({ error: 'Juego no válido.' })
+    }
+
+    const rule = GAME_RULES[game]
     const rawName = typeof body.name === 'string' ? body.name.trim() : ''
     const name = rawName.replace(/\s+/g, ' ')
     const score =
@@ -103,7 +141,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })
     }
 
-    if (!Number.isInteger(score) || score < SCORE_MIN || score > SCORE_MAX) {
+    if (
+      !Number.isInteger(score) ||
+      score < rule.minScore ||
+      score > rule.maxScore
+    ) {
       return res.status(400).json({
         error: 'El puntaje enviado no es válido.',
       })
@@ -127,10 +169,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    // Buscamos si ya existe un récord para ese nombre (case-insensitive)
+    // Buscamos si ya existe un récord para ese nombre en este juego (case-insensitive)
     const { data: existing, error: selectError } = await supabase
       .from('stack_scores')
-      .select('id, name, score, updated_at')
+      .select('id, game, name, score, updated_at')
+      .eq('game', game)
       .ilike('name', name)
       .maybeSingle()
 
@@ -147,11 +190,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     let savedItem = existing
     let updated = false
 
+    const isBetterScore = existing
+      ? rule.order === 'asc'
+        ? score < existing.score
+        : score > existing.score
+      : true
+
     if (!existing) {
       const { data: inserted, error: insertError } = await supabase
         .from('stack_scores')
-        .insert({ name, score })
-        .select('id, name, score, updated_at')
+        .insert({ game, name, score })
+        .select('id, game, name, score, updated_at')
         .single()
 
       if (insertError || !inserted) {
@@ -165,7 +214,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       savedItem = inserted
       updated = true
-    } else if (score > existing.score) {
+    } else if (isBetterScore) {
       const { data: updatedRow, error: updateError } = await supabase
         .from('stack_scores')
         .update({
@@ -174,7 +223,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           updated_at: new Date().toISOString(),
         })
         .eq('id', existing.id)
-        .select('id, name, score, updated_at')
+        .select('id, game, name, score, updated_at')
         .single()
 
       if (updateError || !updatedRow) {
@@ -192,8 +241,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const { data: topItems } = await supabase
       .from('stack_scores')
-      .select('id, name, score, updated_at')
-      .order('score', { ascending: false })
+      .select('id, game, name, score, updated_at')
+      .eq('game', game)
+      .order('score', { ascending: rule.order === 'asc' })
       .order('updated_at', { ascending: true })
       .limit(TOP_LIMIT)
 

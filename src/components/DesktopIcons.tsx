@@ -1,11 +1,10 @@
 import type { LucideIcon } from 'lucide-react'
-import { Award, Folder, Info, Layers, MessageSquare } from 'lucide-react'
+import { Award, Folder, Gamepad2, Info, MessageSquare } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
-import stackGameIcon from '@/assets/icons/stack-game.svg'
 import { DesktopIcon } from '@/components/DesktopIcon'
 import { useWindowActions } from '@/hooks/useWindows'
 
@@ -69,12 +68,12 @@ const DESKTOP_ITEMS: DesktopItem[] = [
     invert: true,
   },
   {
-    id: 'stack-game',
-    label: 'Stack Game',
-    windowId: 'stack-game',
-    windowTitle: 'Stack Game',
-    windowIcon: Layers,
-    icon: stackGameIcon,
+    id: 'games',
+    label: 'Juegos',
+    windowId: 'games',
+    windowTitle: 'Juegos',
+    windowIcon: Gamepad2,
+    icon: folderIcon,
     invert: true,
   },
 ]

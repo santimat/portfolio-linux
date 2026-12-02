@@ -1,12 +1,16 @@
 import { RefreshCw, Trophy, X } from 'lucide-react'
-import type { StackScoreEntry } from '@/hooks/useStackLeaderboard'
+import type { ReactNode } from 'react'
+import type { GameScoreEntry } from '@/hooks/useGameLeaderboard'
 
-interface StackLeaderboardProps {
+interface GameLeaderboardProps {
   isOpen: boolean
-  scores: StackScoreEntry[]
+  title?: string
+  scores: GameScoreEntry[]
   currentPlayerName: string
   isLoading: boolean
   error: string | null
+  formatScore?: (score: number) => string
+  headerExtra?: ReactNode
   onRefresh: () => void
   onClose: () => void
 }
@@ -18,15 +22,18 @@ function getRankBadgeClass(index: number) {
   return 'border-surface-border bg-surface text-ink-muted'
 }
 
-export function StackLeaderboard({
+export function GameLeaderboard({
   isOpen,
+  title = 'Top 10 Récords',
   scores,
   currentPlayerName,
   isLoading,
   error,
+  formatScore = (score) => String(score),
+  headerExtra,
   onRefresh,
   onClose,
-}: StackLeaderboardProps) {
+}: GameLeaderboardProps) {
   if (!isOpen) return null
 
   const normalizedCurrent = currentPlayerName.trim().toLowerCase()
@@ -37,7 +44,7 @@ export function StackLeaderboard({
       className="absolute inset-0 z-30 flex items-center justify-center bg-void/60 p-4 backdrop-blur-sm"
     >
       <section
-        aria-label="Top 10 récords"
+        aria-label={title}
         className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-surface-border bg-void-50/95 shadow-window backdrop-blur-glass"
       >
         {/* Header */}
@@ -48,7 +55,7 @@ export function StackLeaderboard({
               className="h-4 w-4 text-accent"
               strokeWidth={2.2}
             />
-            <h2 className="text-sm font-semibold text-ink">Top 10 Récords</h2>
+            <h2 className="text-sm font-semibold text-ink">{title}</h2>
           </div>
 
           <div className="flex items-center gap-1">
@@ -75,6 +82,12 @@ export function StackLeaderboard({
             </button>
           </div>
         </div>
+
+        {headerExtra && (
+          <div className="border-b border-surface-border px-4 py-2.5">
+            {headerExtra}
+          </div>
+        )}
 
         {/* Lista */}
         <div className="flex-1 overflow-y-auto p-3">
@@ -128,7 +141,7 @@ export function StackLeaderboard({
                     </div>
 
                     <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-ink">
-                      {entry.score}
+                      {formatScore(entry.score)}
                     </span>
                   </li>
                 )
@@ -141,4 +154,4 @@ export function StackLeaderboard({
   )
 }
 
-export default StackLeaderboard
+export default GameLeaderboard
