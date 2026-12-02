@@ -1,19 +1,41 @@
+import {
+  BriefcaseBusiness,
+  Code2,
+  Database,
+  Layout,
+  type LucideIcon,
+  Mail,
+  Server,
+} from 'lucide-react'
+import githubIcon from '@/assets/icons/github.svg'
+import linkedinIcon from '@/assets/icons/linkedin.svg'
 import meImg from '@/assets/img/me.webp'
 import { useImageViewer } from '@/hooks/useImageViewer'
+import { useWindowActions } from '@/hooks/useWindows'
+import { handleEmailContact } from '@/utils/contact'
 
-const TECHNOLOGIES = [
-  'TypeScript',
-  'Java',
-  "Python",
-  "Pandas",
-  "DataBricks",
-  "Data Analysis",
-  'Spring Boot',
-  'React.js',
-  'TailwindCSS',
-  'Zustand',
-  'SQL',
-  'JPA',
+interface TechGroup {
+  title: string
+  icon: LucideIcon
+  items: string[]
+}
+
+const TECH_GROUPS: TechGroup[] = [
+  {
+    title: 'Backend',
+    icon: Server,
+    items: ['Java', 'Spring Boot', 'JPA', 'SQL'],
+  },
+  {
+    title: 'Frontend',
+    icon: Layout,
+    items: ['TypeScript', 'React.js', 'TailwindCSS', 'Zustand'],
+  },
+  {
+    title: 'Datos',
+    icon: Database,
+    items: ['Python', 'Pandas', 'Databricks', 'Análisis de datos'],
+  },
 ]
 
 const EDUCATION = [
@@ -31,12 +53,19 @@ const EDUCATION = [
   },
 ]
 
+const SECTION_CLASS =
+  'flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4'
+const SECTION_TITLE_CLASS =
+  'text-xs font-semibold uppercase tracking-wider text-ink-muted'
+
 export function AboutWindow() {
   const { openImage } = useImageViewer()
+  const { openWindow } = useWindowActions()
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-5">
+      {/* Encabezado: quién sos, qué hacés y cómo contactarte */}
+      <header className="flex flex-col gap-4 @[520px]:flex-row @[520px]:items-center @[520px]:gap-5">
         <button
           type="button"
           onClick={() =>
@@ -47,123 +76,183 @@ export function AboutWindow() {
             })
           }
           aria-label="Ver foto de perfil en grande"
-          className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1 transition-transform duration-150 hover:scale-105 hover:border-ink/40"
+          className="relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-[border-color,transform] duration-150 hover:scale-[1.03] hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <img
             src={meImg}
-            alt="Foto de perfil"
+            alt=""
             draggable={false}
             className="h-full w-full object-contain"
           />
         </button>
-        <div className="min-w-0">
-          <h2 className="flex flex-wrap items-baseline gap-x-2 text-lg font-medium leading-snug text-ink">
-            <span>Santino Maturo</span>
-            <span className="text-sm font-normal text-ink-muted sm:text-base">
-              Software Developer
-            </span>
-          </h2>
-          <p className="mt-0.5 text-sm text-ink-muted">@santimat</p>
+
+        <div className="flex min-w-0 flex-col gap-3">
+          <div>
+            <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-ink">
+              Santino Maturo
+            </h2>
+            <p className="mt-1 text-[15px] text-ink-muted">
+              Software Developer · Fullstack con foco en backend
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleEmailContact()}
+              className="flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-white shadow-accent-glow transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Mail aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+              Escribime
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openWindow({ id: 'social-github', title: 'GitHub', icon: Code2 })
+              }
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <img
+                src={githubIcon}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="h-4 w-4 object-contain"
+              />
+              GitHub
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                openWindow({
+                  id: 'social-linkedin',
+                  title: 'LinkedIn',
+                  icon: BriefcaseBusiness,
+                })
+              }
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <img
+                src={linkedinIcon}
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="icon-adaptive h-4 w-4 object-contain"
+              />
+              LinkedIn
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
+
+      {/* En ventanas anchas: bio y tecnologías en una fila pareja, estudios abajo */}
+      <div className="grid gap-4 @[800px]:grid-cols-2">
+        <section aria-labelledby="about-me-heading" className={SECTION_CLASS}>
+          <h3 id="about-me-heading" className={SECTION_TITLE_CLASS}>
+            Sobre mí
+          </h3>
+
+          <div className="space-y-3 text-sm leading-relaxed text-ink-muted">
+            <p>
+              Soy <span className="text-ink">Técnico Programador</span> y{' '}
+              <span className="text-ink">
+                estudiante de Sistemas de Información
+              </span>
+              . Mi enfoque principal está en el desarrollo web{' '}
+              <span className="text-ink">fullstack</span>, con un mayor interés
+              por el <span className="text-ink">backend</span>, donde disfruto
+              diseñar arquitecturas limpias, construir APIs y trabajar en la
+              lógica detrás de cada aplicación.
+            </p>
+            <p>
+              Aunque mis inicios fueron en el mundo web, me interesa mucho
+              experimentar con el desarrollo de sistemas fuera del navegador y
+              profundizar en cómo funcionan las cosas por dentro. Soy un
+              apasionado de la tecnología en todas sus formas y siempre busco
+              aprender algo nuevo.
+            </p>
+          </div>
+        </section>
 
       <section
-        aria-labelledby="about-me-heading"
-        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4"
-      >
-        <h3 id="about-me-heading" className="text-sm font-medium text-ink">
-          Sobre mí
-        </h3>
+          aria-labelledby="technologies-heading"
+          className={SECTION_CLASS}
+        >
+          <h3 id="technologies-heading" className={SECTION_TITLE_CLASS}>
+            Tecnologías
+          </h3>
 
-        <div className="space-y-2.5 text-sm leading-relaxed text-ink-muted">
-          <p>
-            Soy <span className="text-ink">Técnico Programador</span> y{' '}
-            <span className="text-ink">estudiante de Sistemas de Información</span>. Mi enfoque
-            principal está en el desarrollo web{' '}
-            <span className="text-ink">fullstack</span>, con un mayor interés
-            por el <span className="text-ink">backend</span>, donde disfruto
-            diseñar arquitecturas limpias, construir APIs y trabajar en la
-            lógica detrás de cada aplicación.
-          </p>
-          <p>
-            Aunque mis inicios fueron en el mundo web, me interesa mucho
-            experimentar con el desarrollo de sistemas fuera del navegador y
-            profundizar en cómo funcionan las cosas por dentro. Soy un
-            apasionado de la tecnología en todas sus formas y siempre busco
-            aprender algo nuevo.
-          </p>
-        </div>
+          <div className="flex flex-col gap-3">
+            {TECH_GROUPS.map((group) => {
+              const Icon = group.icon
+              return (
+                <div key={group.title} className="flex flex-col gap-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
+                    <Icon
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-ink-muted"
+                      strokeWidth={2}
+                    />
+                    {group.title}
+                  </div>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {group.items.map((tech) => (
+                      <li
+                        key={tech}
+                        className="rounded-md border border-surface-border bg-void-50/70 px-2.5 py-0.5 text-xs text-ink"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </div>
+        </section>
 
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {[
-            'Técnico Programador',
-            'Estudiante de Sistemas',
-            'Fullstack · Foco Backend',
-            'Sistemas fuera del navegador',
-          ].map((tag) => (
+        <section
+          aria-labelledby="education-heading"
+          className={`${SECTION_CLASS} @[800px]:col-span-2`}
+        >
+          <h3 id="education-heading" className={SECTION_TITLE_CLASS}>
+            Estudios
+          </h3>
+
+          {/* Línea de tiempo: punto verde = finalizada, acento = en curso */}
+          <ol className="relative flex flex-col gap-4 pl-5 @[800px]:grid @[800px]:grid-cols-2 @[800px]:gap-6">
             <span
-              key={tag}
-              className="rounded-md border border-surface-border bg-void-50/70 px-2.5 py-0.5 text-xs text-ink"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="technologies-heading"
-        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4"
-      >
-        <h3 id="technologies-heading" className="text-sm font-medium text-ink">
-          Tecnologías
-        </h3>
-
-        <div className="flex flex-wrap gap-2">
-          {TECHNOLOGIES.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-md border border-surface-border bg-void-50/70 px-3 py-1 text-xs font-medium text-ink"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="education-heading"
-        className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4"
-      >
-        <h3 id="education-heading" className="text-sm font-medium text-ink">
-          Estudios
-        </h3>
-
-        <div className="flex flex-col gap-2.5">
-          {EDUCATION.map((item) => (
-            <div
-              key={item.degree}
-              className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-surface-border bg-void-50/50 px-3.5 py-2.5"
-            >
-              <div>
-                <p className="text-sm font-medium text-ink">{item.degree}</p>
+              aria-hidden="true"
+              className="absolute bottom-2 left-[5px] top-2 w-px bg-surface-border @[800px]:hidden"
+            />
+            {EDUCATION.map((item) => (
+              <li key={item.degree} className="relative">
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-5 top-1 h-3 w-3 rounded-full ring-4 ring-surface ${
+                    item.completed
+                      ? 'bg-state-success'
+                      : 'bg-accent shadow-accent-glow'
+                  }`}
+                />
+                <p className="text-sm font-medium leading-snug text-ink">
+                  {item.degree}
+                </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   {item.institution}
                 </p>
-              </div>
-              <span
-                className={`shrink-0 rounded-md border px-2.5 py-0.5 text-xs font-medium ${
-                  item.completed
-                    ? 'border-state-success/30 bg-state-success/10 text-state-success'
-                    : 'border-surface-border-hover bg-surface-active text-ink'
-                }`}
-              >
-                {item.status}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+                <p
+                  className={`mt-1 text-xs font-medium ${
+                    item.completed ? 'text-state-success' : 'text-ink'
+                  }`}
+                >
+                  {item.status}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </div>
   )
 }

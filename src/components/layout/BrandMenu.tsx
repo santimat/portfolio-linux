@@ -8,37 +8,12 @@ import {
   MessageSquare,
   User,
 } from 'lucide-react'
-import { toast } from 'sonner'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
 import xIcon from '@/assets/icons/x.svg'
 import { PanelMenu } from '@/components/layout/PanelMenu'
 import { useWindowActions } from '@/hooks/useWindows'
-
-const CONTACT_EMAIL = 'santinomaturo1@gmail.com'
-
-// Copia el email y lo muestra siempre en un toast, con acceso directo al
-// cliente de correo (si el portapapeles falla, el email igual queda visible)
-async function handleEmailContact() {
-  let copied = false
-  try {
-    await navigator.clipboard.writeText(CONTACT_EMAIL)
-    copied = true
-  } catch {
-    copied = false
-  }
-
-  toast(copied ? 'Email copiado' : 'Mi email', {
-    description: CONTACT_EMAIL,
-    duration: 8000,
-    action: {
-      label: 'Abrir correo',
-      onClick: () => {
-        window.location.href = `mailto:${CONTACT_EMAIL}`
-      },
-    },
-  })
-}
+import { handleEmailContact } from '@/utils/contact'
 
 interface BrandMenuProps {
   className?: string

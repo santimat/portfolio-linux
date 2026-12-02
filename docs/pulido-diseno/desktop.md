@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
 
 ---
 
@@ -85,11 +85,19 @@ Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☐ · D6 ☐ · D7 ☐ · D8
 
 **Problema:** el avatar mide 64px, el nombre va en `text-lg` y "Software Developer" en `text-sm`: la jerarquía es débil para la pieza más importante. Las tres secciones usan la misma card con el mismo peso, y "Estudios" tiene cards dentro de una card. Los tags de la bio ("Técnico Programador", "Estudiante de Sistemas"…) repiten lo que ya dice el texto.
 
-- [ ] Header: avatar de 96px o más, nombre en 24–28px semibold, rol en `ink-muted` y una fila de acciones (Contacto, CV, GitHub y LinkedIn) como botones reales.
-- [ ] Sacar los tags redundantes de la bio, o reemplazarlos por algo que no esté en el texto.
-- [ ] Tecnologías: agruparlas (Backend, Frontend, Datos) en lugar de listar 12 chips iguales.
-- [ ] Estudios: una lista o timeline sin cards anidadas, con el estado como texto o un punto de color, no como un badge con borde.
-- [ ] Con más de 800px de ancho, layout en 2 columnas (bio a la izquierda; tecnologías y estudios a la derecha) usando container queries.
+- [x] Header: avatar de 96px o más, nombre en 24–28px semibold, rol en `ink-muted` y una fila de acciones (Contacto, CV, GitHub y LinkedIn) como botones reales.
+- [x] Sacar los tags redundantes de la bio, o reemplazarlos por algo que no esté en el texto.
+- [x] Tecnologías: agruparlas (Backend, Frontend, Datos) en lugar de listar 12 chips iguales.
+- [x] Estudios: una lista o timeline sin cards anidadas, con el estado como texto o un punto de color, no como un badge con borde.
+- [x] Con más de 800px de ancho, layout en 2 columnas (bio a la izquierda; tecnologías y estudios a la derecha) usando container queries.
+
+**Hecho (2026-12-02):**
+- Header: avatar de 96px, nombre en 26px semibold, rol "Software Developer · Fullstack con foco en backend" y acciones Escribime (copia el email, mismo helper que el menú: `src/utils/contact.ts`), GitHub y LinkedIn.
+- Se quitaron los tags redundantes de la bio.
+- Tecnologías agrupadas en Backend, Frontend y Datos ("DataBricks" → "Databricks", "Data Analysis" → "Análisis de datos").
+- Estudios como línea de tiempo sin cards anidadas (punto verde = finalizada, acento = en curso).
+- Desde 800px de ancho de ventana: Sobre mí y Tecnologías en una fila pareja, Estudios abajo en dos columnas. En mobile queda en una columna.
+- CV: pendiente hasta tener el archivo.
 
 **Listo cuando:** en 3 segundos se identifica quién sos, qué hacés y cómo contactarte, y no hay cards dentro de cards.
 
