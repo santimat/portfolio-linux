@@ -79,6 +79,7 @@ export function SocialLinks({ openMenuId, onOpenMenu }: SocialLinksProps) {
         return (
           <div
             key={item.id}
+            data-dock-item={item.windowId}
             className="group relative flex flex-col items-center"
           >
             {!isMenuOpen && (

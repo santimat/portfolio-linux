@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☐ · D3 ☐ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☐ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
 
 ---
 
@@ -26,12 +26,14 @@ Avance: D1 ☑ · D2 ☐ · D3 ☐ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8
 
 **Problema:** los 3 botones de la barra de título son círculos neutros de 20px que solo muestran color al hover, así que no se reconoce cuál es cuál hasta pasar el mouse. El título va en 13px, centrado en una grilla de 3 columnas. Entre la ventana enfocada y la desenfocada solo cambian un poco el borde y la sombra. El contenido tiene `px-4 pt-4`, igual en una ventana de 480 que en una de 960.
 
-- [ ] Decidir el lenguaje de los controles, porque hoy están a la izquierda como en macOS dentro de un "escritorio Linux": o se adopta el estilo GNOME/KDE (derecha, ícono visible) o se mantiene la izquierda con color siempre visible en la ventana enfocada. Elegir uno y aplicarlo también al snap menu.
-- [ ] Área de hit de 28px para cada control (el visual puede quedar en 14–16px).
-- [ ] Ventana desenfocada: título en `ink-muted`, controles atenuados y una sombra más chata. La enfocada tiene que distinguirse a simple vista.
-- [ ] Ícono de la app junto al título (ya existe `windowItem.icon`).
-- [ ] Padding del contenido que responda al ancho: `px-5` desde ~640px y `px-6` desde ~900px (con container queries sobre la ventana).
-- [ ] Animación de minimizar hacia el ícono del dock, no una escala en el lugar.
+- [x] Decidir el lenguaje de los controles, porque hoy están a la izquierda como en macOS dentro de un "escritorio Linux": o se adopta el estilo GNOME/KDE (derecha, ícono visible) o se mantiene la izquierda con color siempre visible en la ventana enfocada. Elegir uno y aplicarlo también al snap menu.
+- [x] Área de hit de 28px para cada control (el visual puede quedar en 14–16px).
+- [x] Ventana desenfocada: título en `ink-muted`, controles atenuados y una sombra más chata. La enfocada tiene que distinguirse a simple vista.
+- [x] Ícono de la app junto al título (ya existe `windowItem.icon`).
+- [x] Padding del contenido que responda al ancho: `px-5` desde ~640px y `px-6` desde ~900px (con container queries sobre la ventana).
+- [x] Animación de minimizar hacia el ícono del dock, no una escala en el lugar.
+
+**Hecho (2026-12-02):** controles a la izquierda con color siempre visible en la ventana enfocada (gris en las demás, se colorean al pasar el mouse), área de clic de 24×28, ícono junto al título, sombra `--shadow-window-idle` para desenfocadas, padding por container query y minimizar hacia el ítem del dock (`data-dock-item`). Verificado en 1440×900.
 
 **Listo cuando:** con 3 ventanas abiertas se sabe cuál está activa sin buscarla y los controles se identifican sin hover.
 

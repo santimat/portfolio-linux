@@ -34,7 +34,10 @@ export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
   }
 
   return (
-    <div className="group relative flex flex-col items-center">
+    <div
+      data-dock-item="about"
+      className="group relative flex flex-col items-center"
+    >
       {!isMenuOpen && (
         <span
           role="tooltip"

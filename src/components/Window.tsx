@@ -40,6 +40,14 @@ const SCALE_IN_EASE = [0.22, 1, 0.36, 1] as const
 const SCALE_OUT_EASE = [0.4, 0, 0.2, 1] as const
 const TOP_PANEL_HEIGHT = 32
 
+// Botones de la barra de título: área de clic amplia y punto de color chico
+const CONTROL_BUTTON_CLASS =
+  'flex h-7 w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ink/60'
+const CONTROL_DOT_CLASS =
+  'flex h-3 w-3 items-center justify-center rounded-full shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)] transition-colors duration-150'
+const CONTROL_GLYPH_CLASS =
+  'h-2 w-2 text-black/60 opacity-0 transition-opacity duration-150 group-hover/controls:opacity-100 group-focus-within/controls:opacity-100'
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
 }
@@ -62,6 +70,34 @@ function getPointerCoordinates(
   }
 
   return null
+}
+
+// Desplazamiento desde el centro de la ventana hasta su ítem en el dock,
+// para que minimizar "caiga" en el dock y restaurar salga desde ahí
+function getMinimizeOffset(
+  windowId: string,
+  rect: { x: number; y: number; width: number; height: number },
+) {
+  if (typeof window === 'undefined') return { x: 0, y: 48 }
+
+  const centerX = rect.x + rect.width / 2
+  const centerY = TOP_PANEL_HEIGHT + rect.y + rect.height / 2
+
+  const target = document.querySelector<HTMLElement>(
+    `[data-dock-item="${CSS.escape(windowId)}"]`,
+  )
+  const targetRect = target?.getBoundingClientRect()
+  const hasTarget = targetRect !== undefined && targetRect.width > 0
+
+  const targetX = hasTarget
+    ? targetRect.left + targetRect.width / 2
+    : window.innerWidth / 2
+  const targetY = Math.min(
+    hasTarget ? targetRect.top + targetRect.height / 2 : window.innerHeight,
+    window.innerHeight - 24,
+  )
+
+  return { x: targetX - centerX, y: targetY - centerY }
 }
 
 function getDesktopDimensions() {
@@ -190,6 +226,16 @@ export const Window = memo(function Window({
       : size
 
   const isEdgeDocked = isMaximized || snapZone !== null
+
+  const visualRect = {
+    ...effectivePosition,
+    ...(isMaximized ? desktopSize : (snappedBounds ?? size)),
+  }
+  const minimizeOffset = isMinimized
+    ? getMinimizeOffset(windowItem.id, visualRect)
+    : { x: 0, y: 0 }
+
+  const TitleIcon = windowItem.icon
 
   return (
     <Rnd
@@ -323,13 +369,17 @@ export const Window = memo(function Window({
           isMinimized
             ? {
                 opacity: 0,
-                scale: 0.75,
-                transition: { duration: 0.2, ease: SCALE_OUT_EASE },
+                scale: 0.18,
+                x: minimizeOffset.x,
+                y: minimizeOffset.y,
+                transition: { duration: 0.3, ease: SCALE_OUT_EASE },
               }
             : {
                 opacity: 1,
                 scale: 1,
-                transition: { duration: 0.24, ease: SCALE_IN_EASE },
+                x: 0,
+                y: 0,
+                transition: { duration: 0.28, ease: SCALE_IN_EASE },
               }
         }
         exit={{
@@ -337,34 +387,58 @@ export const Window = memo(function Window({
           scale: 0.8,
           transition: { duration: 0.18, ease: SCALE_OUT_EASE },
         }}
-        className={`flex h-full w-full origin-center flex-col overflow-hidden border bg-surface bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-shadow ${
+        className={`@container flex h-full w-full origin-center flex-col overflow-hidden border bg-surface bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-shadow duration-200 ${
           isEdgeDocked ? 'rounded-none' : 'rounded-window'
         } ${
           isFocused
             ? 'border-surface-border-hover shadow-window-focus'
-            : 'border-surface-border shadow-window'
+            : 'border-surface-border shadow-window-idle'
         }`}
       >
         <div
           onDoubleClick={() => toggleMaximizeWindow(windowItem.id)}
           className="window-drag-handle grid h-10 shrink-0 grid-cols-3 items-center px-3"
         >
-          <div className="window-no-drag relative col-start-1 flex items-center gap-1.5 justify-self-start">
+          <div className="window-no-drag group/controls relative col-start-1 flex items-center justify-self-start">
             <button
               type="button"
               onClick={() => closeWindow(windowItem.id)}
               aria-label={`Cerrar ${windowItem.title}`}
-              className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-surface text-ink-muted transition-colors hover:bg-state-danger/20 hover:text-state-danger"
+              className={CONTROL_BUTTON_CLASS}
             >
-              <X aria-hidden="true" className="h-3 w-3" strokeWidth={2.25} />
+              <span
+                className={`${CONTROL_DOT_CLASS} ${
+                  isFocused
+                    ? 'bg-state-danger'
+                    : 'bg-ink/20 group-hover/controls:bg-state-danger'
+                }`}
+              >
+                <X
+                  aria-hidden="true"
+                  className={CONTROL_GLYPH_CLASS}
+                  strokeWidth={3}
+                />
+              </span>
             </button>
             <button
               type="button"
               onClick={() => minimizeWindow(windowItem.id)}
               aria-label={`Minimizar ${windowItem.title}`}
-              className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-surface text-ink-muted transition-colors hover:bg-state-warning/20 hover:text-state-warning"
+              className={CONTROL_BUTTON_CLASS}
             >
-              <Minus aria-hidden="true" className="h-3 w-3" strokeWidth={2.25} />
+              <span
+                className={`${CONTROL_DOT_CLASS} ${
+                  isFocused
+                    ? 'bg-state-warning'
+                    : 'bg-ink/20 group-hover/controls:bg-state-warning'
+                }`}
+              >
+                <Minus
+                  aria-hidden="true"
+                  className={CONTROL_GLYPH_CLASS}
+                  strokeWidth={3}
+                />
+              </span>
             </button>
             <div
               className="relative"
@@ -379,21 +453,29 @@ export const Window = memo(function Window({
                   toggleMaximizeWindow(windowItem.id)
                 }}
                 aria-label={`${isMaximized ? 'Restaurar' : 'Maximizar'} ${windowItem.title}`}
-                className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-surface text-ink-muted transition-colors hover:bg-state-success/20 hover:text-state-success"
+                className={CONTROL_BUTTON_CLASS}
               >
-                {isMaximized ? (
-                  <Minimize
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5"
-                    strokeWidth={2.25}
-                  />
-                ) : (
-                  <Maximize
-                    aria-hidden="true"
-                    className="h-2.5 w-2.5"
-                    strokeWidth={2.25}
-                  />
-                )}
+                <span
+                  className={`${CONTROL_DOT_CLASS} ${
+                    isFocused
+                      ? 'bg-state-success'
+                      : 'bg-ink/20 group-hover/controls:bg-state-success'
+                  }`}
+                >
+                  {isMaximized ? (
+                    <Minimize
+                      aria-hidden="true"
+                      className={CONTROL_GLYPH_CLASS}
+                      strokeWidth={3}
+                    />
+                  ) : (
+                    <Maximize
+                      aria-hidden="true"
+                      className={CONTROL_GLYPH_CLASS}
+                      strokeWidth={3}
+                    />
+                  )}
+                </span>
               </button>
 
               <SnapLayoutMenu
@@ -411,12 +493,23 @@ export const Window = memo(function Window({
             </div>
           </div>
 
-          <span className="col-start-2 truncate justify-self-center text-[13px] font-medium tracking-tight text-ink">
-            {windowItem.title}
+          <span
+            className={`col-start-2 flex min-w-0 items-center gap-1.5 justify-self-center text-[13px] font-medium tracking-tight transition-colors duration-200 ${
+              isFocused ? 'text-ink' : 'text-ink-faint'
+            }`}
+          >
+            {TitleIcon && (
+              <TitleIcon
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0"
+                strokeWidth={2}
+              />
+            )}
+            <span className="truncate">{windowItem.title}</span>
           </span>
         </div>
 
-        <div className="flex-1 overflow-auto px-4 pt-4 text-[15px] select-text">
+        <div className="flex-1 overflow-auto px-4 pt-4 text-[15px] select-text @[640px]:px-5 @[900px]:px-6 @[900px]:pt-5">
           <div className="flex min-h-full flex-col pb-6">{children}</div>
         </div>
       </motion.section>

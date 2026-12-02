@@ -50,6 +50,7 @@ export function RunningAppsDock({
           return (
             <motion.div
               key={win.id}
+              data-dock-item={win.id}
               initial={{ opacity: 0, scale: 0.7, width: 0 }}
               animate={{ opacity: 1, scale: 1, width: 'auto' }}
               exit={{ opacity: 0, scale: 0.7, width: 0 }}
