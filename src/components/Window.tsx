@@ -362,6 +362,7 @@ export const Window = memo(function Window({
       }}
     >
       <motion.section
+        data-window-frame
         aria-label={windowItem.title}
         aria-hidden={isMinimized}
         initial={{ opacity: 0, scale: 0.8 }}

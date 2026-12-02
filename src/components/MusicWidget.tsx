@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { MusicAttribution } from '@/components/music/MusicAttribution'
 import { MusicPlaybackControls } from '@/components/music/MusicPlaybackControls'
@@ -7,6 +7,7 @@ import { MusicTrackInfo } from '@/components/music/MusicTrackInfo'
 import { MusicVolumeControl } from '@/components/music/MusicVolumeControl'
 import tracksData from '@/data/music.json'
 import { type TrackItem, useYouTubePlayer } from '@/hooks/useYouTubePlayer'
+import { useMusicStatusStore } from '@/stores/musicStatusStore'
 import { getInitialDesktopLayout } from '@/utils/initialLayout'
 
 const TRACKS: TrackItem[] = tracksData
@@ -34,6 +35,22 @@ export const MusicWidget = memo(function MusicWidget() {
     setVolume,
     toggleMute,
   } = useYouTubePlayer(TRACKS)
+
+  // Comparte el estado con la barra superior (indicador "sonando")
+  const setMusicStatus = useMusicStatusStore((state) => state.setStatus)
+  useEffect(() => {
+    setMusicStatus({
+      isPlaying,
+      title: currentTrack.title,
+      artist: currentTrack.artist,
+      toggle: togglePlay,
+    })
+  }, [isPlaying, currentTrack.title, currentTrack.artist, togglePlay, setMusicStatus])
+
+  useEffect(() => {
+    return () =>
+      setMusicStatus({ isPlaying: false, title: '', artist: '', toggle: null })
+  }, [setMusicStatus])
 
   return (
     <Rnd

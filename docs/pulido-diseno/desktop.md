@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☑ · D3 ☐ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
 
 ---
 
@@ -43,11 +43,19 @@ Avance: D1 ☑ · D2 ☑ · D3 ☐ · D4 ☐ · D5 ☐ · D6 ☐ · D7 ☐ · D8
 
 **Problema:** `TopPanel` usa 13px con el reloj al centro y Ajustes a la derecha, y no hay nada que lo identifique como tu espacio. En el dock, el auto-hide se activa recién con la primera interacción, lo que puede hacer que "desaparezca" de golpe. Las separaciones son líneas de 1px.
 
-- [ ] TopPanel: a la izquierda, tu nombre o marca (o un menú "Santino" con Sobre mí, CV y Contacto), además de la app activa. Así funciona como navegación y no solo como decoración.
-- [ ] Indicadores de estado reales (tema, música sonando) en lugar de íconos de sistema genéricos.
-- [ ] Dock: magnificación sutil al hover (≤ 1.2×, solo con `prefers-reduced-motion: no-preference`), tooltips consistentes y un punto de "abierta" o "enfocada" que se distinga bien.
-- [ ] Auto-hide: mostrar una pista (una línea de 3px abajo) mientras el dock está oculto. Revisar si el auto-hide aporta en pantallas de 900px de alto o más; quizás solo debería activarse si una ventana se superpone con él.
-- [ ] Al hacer clic en una app del dock con la ventana enfocada se minimiza (comportamiento actual). Confirmar que sea intencional y consistente con el menú contextual.
+- [x] TopPanel: a la izquierda, tu nombre o marca (o un menú "Santino" con Sobre mí, CV y Contacto), además de la app activa. Así funciona como navegación y no solo como decoración.
+- [x] Indicadores de estado reales (tema, música sonando) en lugar de íconos de sistema genéricos.
+- [x] Dock: magnificación sutil al hover (≤ 1.2×, solo con `prefers-reduced-motion: no-preference`), tooltips consistentes y un punto de "abierta" o "enfocada" que se distinga bien.
+- [x] Auto-hide: mostrar una pista (una línea de 3px abajo) mientras el dock está oculto. Revisar si el auto-hide aporta en pantallas de 900px de alto o más; quizás solo debería activarse si una ventana se superpone con él.
+- [x] Al hacer clic en una app del dock con la ventana enfocada se minimiza (comportamiento actual). Confirmar que sea intencional y consistente con el menú contextual.
+
+**Hecho (2026-12-02):**
+- Barra superior: menú "Santino Maturo" (Sobre mí, Proyectos, Certificados, Feedback, GitHub, LinkedIn, X), app activa, indicador de música sonando (clic para pausar) y botón de tema. Menús con navegación por flechas y `Esc` (`PanelMenu`).
+- La bienvenida pasó del toast al centro de la barra (7 s, se descarta al primer clic): ya no tapa ventanas. En mobile sigue el toast.
+- Dock: componente común `DockButton` con magnificación ≤1.2× según cercanía (sin animación con "reducir movimiento"), tooltips iguales, enfocada = píldora de acento y abierta = punto.
+- Auto-ocultado solo si una ventana visible se superpone con el dock; mientras está oculto se ve una línea de pista abajo.
+- Clic en la app enfocada la minimiza en los tres tipos de ítem (comportamiento unificado).
+- Contacto: "Escribime" en el menú copia el email al portapapeles y ofrece abrir el cliente de correo. Pendiente: sumar el CV cuando exista.
 
 **Listo cuando:** se puede llegar a contacto y CV desde la barra superior, y el dock nunca "se pierde" sin dejar rastro.
 

@@ -15,7 +15,10 @@ function AppShellFallback() {
 function App() {
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
 
+  // En desktop la bienvenida aparece en la barra superior (TopPanel)
   useEffect(() => {
+    if (!isMobile) return
+
     const timer = window.setTimeout(() => {
       toast('Bienvenido al portfolio', {
         id: 'welcome-portfolio',
@@ -23,11 +26,10 @@ function App() {
           'Reorganizá ventanas, entrá a las carpetas y no te olvides de dejar tu feedback',
         duration: 7000,
       })
-      // Espera a que terminen de abrirse las ventanas iniciales
-    }, 1100)
+    }, 350)
 
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [isMobile])
 
   return (
     <>

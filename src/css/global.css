@@ -129,7 +129,27 @@
   will-change: transform;
 }
 
+/* Ecualizador del indicador de música en la barra superior */
+@keyframes panel-eq {
+  0%,
+  100% {
+    height: 30%;
+  }
+  50% {
+    height: 100%;
+  }
+}
+
+.panel-eq-bar {
+  height: 60%;
+  animation: panel-eq 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .panel-eq-bar {
+    animation: none;
+  }
+
   .desktop-wave-1,
   .desktop-wave-2,
   .desktop-wave-3 {
