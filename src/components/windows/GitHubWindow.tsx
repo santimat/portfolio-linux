@@ -17,7 +17,7 @@ export function GitHubWindow() {
         user={user}
       />
 
-      <GitHubStats user={user} />
+      <GitHubStats user={user} isLoading={isLoading} />
 
       <GitHubRepoList
         repos={repos}

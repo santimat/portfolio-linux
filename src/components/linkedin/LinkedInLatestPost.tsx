@@ -1,4 +1,4 @@
-import { ExternalLink, Newspaper } from 'lucide-react'
+import { ArrowUpRight, Newspaper } from 'lucide-react'
 import { memo } from 'react'
 
 interface LinkedInLatestPostProps {
@@ -23,7 +23,7 @@ export const LinkedInLatestPost = memo(function LinkedInLatestPost({
         href={postUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center justify-between gap-3 rounded-lg border border-surface-border bg-void-50/50 px-3.5 py-3 transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+        className="group flex items-center justify-between gap-3 rounded-lg border border-surface-border bg-void-50/50 px-3.5 py-3 transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="min-w-0">
           <p className="text-sm font-medium text-ink">
@@ -33,7 +33,7 @@ export const LinkedInLatestPost = memo(function LinkedInLatestPost({
             {postUrl}
           </p>
         </div>
-        <ExternalLink
+        <ArrowUpRight
           aria-hidden="true"
           className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-ink"
           strokeWidth={2}

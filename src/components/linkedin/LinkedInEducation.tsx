@@ -28,28 +28,35 @@ export const LinkedInEducation = memo(function LinkedInEducation() {
         <h3>Formación</h3>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <ol className="relative flex flex-col gap-3.5 pl-5">
+        <span
+          aria-hidden="true"
+          className="absolute bottom-2 left-[5px] top-2 w-px bg-surface-border"
+        />
         {EDUCATION_ITEMS.map((item) => (
-          <div
-            key={item.degree}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-surface-border bg-void-50/50 px-3 py-2"
-          >
-            <div>
-              <p className="text-sm font-medium text-ink">{item.degree}</p>
-              <p className="text-xs text-ink-muted">{item.institution}</p>
-            </div>
+          <li key={item.degree} className="relative">
             <span
-              className={`rounded-md border px-2 py-0.5 text-xs ${
+              aria-hidden="true"
+              className={`absolute -left-5 top-1 h-3 w-3 rounded-full ring-4 ring-surface ${
                 item.completed
-                  ? 'border-state-success/30 bg-state-success/10 text-state-success'
-                  : 'border-surface-border-hover bg-surface-active text-ink'
+                  ? 'bg-state-success'
+                  : 'bg-accent shadow-accent-glow'
+              }`}
+            />
+            <p className="text-sm font-medium leading-snug text-ink">
+              {item.degree}
+            </p>
+            <p className="mt-0.5 text-xs text-ink-muted">{item.institution}</p>
+            <p
+              className={`mt-1 text-xs font-medium ${
+                item.completed ? 'text-state-success' : 'text-ink'
               }`}
             >
               {item.status}
-            </span>
-          </div>
+            </p>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   )
 })

@@ -1,17 +1,25 @@
 import { motion } from 'framer-motion'
-import { Loader2, Send } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
-import type { SubmitFeedbackInput } from '@/hooks/useFeedback'
+import { AlertCircle, Clock, Loader2, Send } from 'lucide-react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import type {
+  SubmitFeedbackInput,
+  SubmitFeedbackResult,
+} from '@/hooks/useFeedback'
 
 const NAME_MAX = 40
 const MESSAGE_MAX = 300
 
+const FIELD_CLASS =
+  'rounded-lg border border-surface-border bg-void-50/70 px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors hover:border-surface-border-hover focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 aria-invalid:border-state-danger/60'
+
 interface FeedbackFormProps {
   isFormOpen: boolean
   isSubmitting: boolean
-  onSubmit: (input: SubmitFeedbackInput) => Promise<boolean>
+  onSubmit: (input: SubmitFeedbackInput) => Promise<SubmitFeedbackResult>
   onSuccess: () => void
 }
+
+type FormStatus = Extract<SubmitFeedbackResult, { ok: false }> | null
 
 export function FeedbackForm({
   isFormOpen,
@@ -22,19 +30,33 @@ export function FeedbackForm({
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
+  const [status, setStatus] = useState<FormStatus>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+
+  // Al abrir el formulario, el foco va directo al primer campo
+  useEffect(() => {
+    nameRef.current?.focus()
+  }, [])
 
   if (!isFormOpen) return null
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const ok = await onSubmit({ name, message, website })
-    if (ok) {
+    setStatus(null)
+    const result = await onSubmit({ name, message, website })
+    if (result.ok) {
       setName('')
       setMessage('')
       setWebsite('')
       onSuccess()
+      return
     }
+    setStatus(result)
   }
+
+  const nameCount = name.length
+  const messageCount = message.length
+  const isValidationError = status?.kind === 'validation'
 
   return (
     <motion.form
@@ -44,7 +66,8 @@ export function FeedbackForm({
       onSubmit={(event) => {
         void handleSubmit(event)
       }}
-      className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-3.5"
+      aria-busy={isSubmitting}
+      className="flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4"
     >
       {/* Honeypot invisible anti-bots */}
       <input
@@ -57,16 +80,21 @@ export function FeedbackForm({
         className="hidden"
       />
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="feedback-name" className="font-medium text-ink">
             Nombre
           </label>
-          <span className="font-mono text-[11px] tabular-nums text-ink-faint">
-            {name.length}/{NAME_MAX}
+          <span
+            className={`font-mono text-[11px] tabular-nums ${
+              nameCount >= NAME_MAX ? 'text-state-warning' : 'text-ink-faint'
+            }`}
+          >
+            {nameCount}/{NAME_MAX}
           </span>
         </div>
         <input
+          ref={nameRef}
           id="feedback-name"
           type="text"
           required
@@ -75,17 +103,22 @@ export function FeedbackForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Tu nombre o @usuario"
-          className="rounded-lg border border-surface-border bg-void-50/70 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-surface-border-hover focus:outline-none"
+          aria-invalid={isValidationError && name.trim().length < 2}
+          className={FIELD_CLASS}
         />
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="feedback-message" className="font-medium text-ink">
             Comentario
           </label>
-          <span className="font-mono text-[11px] tabular-nums text-ink-faint">
-            {message.length}/{MESSAGE_MAX}
+          <span
+            className={`font-mono text-[11px] tabular-nums ${
+              messageCount >= MESSAGE_MAX ? 'text-state-warning' : 'text-ink-faint'
+            }`}
+          >
+            {messageCount}/{MESSAGE_MAX}
           </span>
         </div>
         <textarea
@@ -97,15 +130,50 @@ export function FeedbackForm({
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           placeholder="¿Qué te pareció el portfolio?"
-          className="resize-none rounded-lg border border-surface-border bg-void-50/70 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-surface-border-hover focus:outline-none"
+          aria-invalid={isValidationError && message.trim().length < 3}
+          className={`resize-none ${FIELD_CLASS}`}
         />
       </div>
 
-      <div className="flex items-center justify-end">
+      {status && (
+        <div
+          role="alert"
+          className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-relaxed ${
+            status.kind === 'rate-limit'
+              ? 'border-state-warning/30 bg-state-warning/10 text-ink'
+              : 'border-state-danger/30 bg-state-danger/10 text-ink'
+          }`}
+        >
+          {status.kind === 'rate-limit' ? (
+            <Clock
+              aria-hidden="true"
+              className="mt-px h-3.5 w-3.5 shrink-0 text-state-warning"
+              strokeWidth={2}
+            />
+          ) : (
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-px h-3.5 w-3.5 shrink-0 text-state-danger"
+              strokeWidth={2}
+            />
+          )}
+          <span>
+            {status.kind === 'rate-limit' && (
+              <strong className="font-medium">Límite de envíos alcanzado. </strong>
+            )}
+            {status.message}
+          </span>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[11px] text-ink-faint">
+          Se publica en el muro con tu nombre.
+        </p>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-accent/80 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <Loader2
@@ -116,7 +184,7 @@ export function FeedbackForm({
           ) : (
             <Send aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
           )}
-          <span>{isSubmitting ? 'Enviando...' : 'Publicar'}</span>
+          <span>{isSubmitting ? 'Enviando…' : 'Publicar'}</span>
         </button>
       </div>
     </motion.form>

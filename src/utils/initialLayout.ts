@@ -18,8 +18,6 @@ const MAX_COMPOSITION_WIDTH = 1280
 const MAX_COMPOSITION_HEIGHT = 720
 const RIGHT_COLUMN_RATIO = 0.44
 
-// Alto que necesita Proyectos para mostrar sus cards (2 filas) sin hueco
-const PROJECTS_CONTENT_HEIGHT = 424
 const PROJECTS_MIN_HEIGHT = 260
 
 const ABOUT_MIN_WIDTH = 520
@@ -76,9 +74,10 @@ export function getInitialDesktopLayout(): InitialDesktopLayout {
     const aboutWidth = width - GAP - rightWidth
     const rightX = left + aboutWidth + GAP
 
+    // Proyectos ocupa todo el alto libre de la columna: sus cards tienen preview
     const projectsHeight = Math.max(
       PROJECTS_MIN_HEIGHT,
-      Math.min(PROJECTS_CONTENT_HEIGHT, height - MUSIC_WIDGET_HEIGHT - GAP),
+      height - MUSIC_WIDGET_HEIGHT - GAP,
     )
 
     return {

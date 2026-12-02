@@ -63,7 +63,7 @@ export function AppearanceWindow() {
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setThemeMode(option.id)}
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isSelected
                     ? 'border-surface-border-hover bg-surface-active text-ink shadow-glass-inset'
                     : 'border-transparent bg-void-50/40 text-ink-muted hover:border-surface-border hover:bg-surface-hover hover:text-ink'
@@ -71,6 +71,13 @@ export function AppearanceWindow() {
               >
                 <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>{option.label}</span>
+                {isSelected && (
+                  <Check
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-accent"
+                    strokeWidth={2.5}
+                  />
+                )}
               </button>
             )
           })}
@@ -93,7 +100,7 @@ export function AppearanceWindow() {
         <div
           role="radiogroup"
           aria-label="Seleccionar fondo de pantalla"
-          className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+          className="grid grid-cols-2 gap-2.5 @[440px]:grid-cols-3"
         >
           {wallpapers.map((wp) => {
             const isSelected = wp.id === wallpaperId
@@ -105,7 +112,7 @@ export function AppearanceWindow() {
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setWallpaper(wp.id)}
-                className={`group relative flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors ${
+                className={`group relative flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isSelected
                     ? 'border-surface-border-hover bg-surface-active shadow-glass-inset'
                     : 'border-surface-border/70 bg-void-50/40 hover:border-surface-border-hover hover:bg-surface-hover'
@@ -160,7 +167,7 @@ export function AppearanceWindow() {
         <div
           role="radiogroup"
           aria-label="Seleccionar color base"
-          className="grid grid-cols-4 gap-2 sm:grid-cols-7"
+          className="grid grid-cols-4 gap-2 @[560px]:grid-cols-7"
         >
           {presets.map((preset) => {
             const isSelected = preset.id === accentId
@@ -174,7 +181,7 @@ export function AppearanceWindow() {
                 aria-label={preset.name}
                 title={preset.name}
                 onClick={() => setAccent(preset.id)}
-                className={`group flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border p-2 transition-colors ${
+                className={`group flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border p-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isSelected
                     ? 'border-surface-border-hover bg-surface-active'
                     : 'border-transparent hover:border-surface-border hover:bg-surface-hover'

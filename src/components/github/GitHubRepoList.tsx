@@ -1,4 +1,4 @@
-import { BookMarked, ExternalLink } from 'lucide-react'
+import { ArrowUpRight, BookMarked } from 'lucide-react'
 import { memo } from 'react'
 import { GitHubRepoCard } from '@/components/github/GitHubRepoCard'
 import type { GitHubErrorReason, GitHubRepo } from '@/hooks/useGitHubProfile'
@@ -28,7 +28,7 @@ export const GitHubRepoList = memo(function GitHubRepoList({
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 @[480px]:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
@@ -47,10 +47,10 @@ export const GitHubRepoList = memo(function GitHubRepoList({
             href={`${profileUrl}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 font-medium text-ink transition-colors hover:bg-surface-hover"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <span>Ver repositorios en GitHub</span>
-            <ExternalLink
+            <ArrowUpRight
               aria-hidden="true"
               className="h-3.5 w-3.5"
               strokeWidth={2}
@@ -58,7 +58,7 @@ export const GitHubRepoList = memo(function GitHubRepoList({
           </a>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 @[480px]:grid-cols-2">
           {repos.map((repo) => (
             <GitHubRepoCard key={repo.id} repo={repo} />
           ))}

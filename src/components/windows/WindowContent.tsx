@@ -41,7 +41,9 @@ export function WindowContent({ windowItem }: WindowContentProps) {
       typeof windowItem.payload?.alt === 'string'
         ? windowItem.payload.alt
         : windowItem.title
-    content = src ? <ImageViewerWindow src={src} alt={alt} /> : null
+    content = src ? (
+      <ImageViewerWindow windowId={windowItem.id} src={src} alt={alt} />
+    ) : null
   } else if (windowItem.id.startsWith(BROWSER_WINDOW_PREFIX)) {
     const url =
       typeof windowItem.payload?.url === 'string' ? windowItem.payload.url : ''

@@ -1,4 +1,4 @@
-import { Cpu, Layers, ListTree, Sparkles, Terminal } from 'lucide-react'
+import { Cpu, Layers, Sparkles, Terminal } from 'lucide-react'
 
 const TECH_GROUPS = [
   {
@@ -25,14 +25,9 @@ const TECH_GROUPS = [
     ],
   },
   {
-    title: 'Desarrollo asistido por IA',
+    title: 'Herramientas',
     icon: Sparkles,
-    items: ['Gemini 4 Neon (Antigravity)'],
-  },
-  {
-    title: 'Entorno de desarrollo',
-    icon: ListTree,
-    items: ['Orca IDE'],
+    items: ['Gemini 4 Neon (Antigravity)', 'Orca IDE'],
   },
 ]
 

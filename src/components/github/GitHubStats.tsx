@@ -4,12 +4,26 @@ import type { GitHubUser } from '@/hooks/useGitHubProfile'
 
 interface GitHubStatsProps {
   user: GitHubUser | null
+  isLoading?: boolean
 }
 
 export const GitHubStats = memo(function GitHubStats({
   user,
+  isLoading = false,
 }: GitHubStatsProps) {
-  if (!user) return null
+  if (!user) {
+    if (!isLoading) return null
+    return (
+      <div aria-hidden="true" className="grid grid-cols-3 gap-2.5">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-[62px] animate-pulse rounded-icon border border-surface-border bg-surface"
+          />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className="grid grid-cols-3 gap-2.5">

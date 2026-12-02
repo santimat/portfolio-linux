@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☐ · D7 ☐ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☑ · D7 ☑ · D8 ☐ · D9 ☐
 
 ---
 
@@ -107,11 +107,20 @@ Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☐ · D7 ☐ · D8
 
 **Problema:** `ProjectCard` muestra un ícono de 36px, el nombre y una descripción truncada a 2 líneas: no hay imagen, ni tecnologías, ni rol, y nada indica que abre un sitio. Se lee como una carpeta de archivos y no como una vidriera. La barra `~/Desktop/Proyectos` suma metáfora pero no información.
 
-- [ ] Card de proyecto con un preview (captura del sitio en `src/assets/img/projects/`), nombre, una línea de valor, 2–4 tecnologías como `<Chip>` y un ↗ al hover.
-- [ ] Un proyecto destacado ocupa 2 columnas.
-- [ ] Barra de ruta: dejarla, ya que encaja con la metáfora de desktop, pero sumarle un toggle de vista grilla/lista funcional o sacarla.
-- [ ] Revisar `BrowserWindow`: estado de carga del iframe, mensaje si el sitio bloquea el embebido (X-Frame-Options) y botón "Abrir en pestaña nueva" siempre visible.
-- [ ] Certificados: mismo tratamiento de cards y visor de imagen (`ImageViewerWindow`) con zoom y cierre con `Esc`.
+- [x] Card de proyecto con un preview (captura del sitio en `src/assets/img/projects/`), nombre, una línea de valor, 2–4 tecnologías como `<Chip>` y un ↗ al hover.
+- [x] Un proyecto destacado ocupa 2 columnas.
+- [x] Barra de ruta: dejarla, ya que encaja con la metáfora de desktop, pero sumarle un toggle de vista grilla/lista funcional o sacarla.
+- [x] Revisar `BrowserWindow`: estado de carga del iframe, mensaje si el sitio bloquea el embebido (X-Frame-Options) y botón "Abrir en pestaña nueva" siempre visible.
+- [x] Certificados: mismo tratamiento de cards y visor de imagen (`ImageViewerWindow`) con zoom y cierre con `Esc`.
+
+**Hecho (2026-12-02):**
+- Cards con preview (capturas en `src/assets/img/projects/*.jpg`, 960×600), ícono, nombre, descripción, tecnologías, dominio y ↗ al pasar el mouse. Sin captura, cae al ícono sobre un fondo de acento.
+- Grilla con columnas `minmax(220px, 1fr)` (certificados: 180px): al maximizar se agregan columnas en vez de agrandar las cards, así no se ven gigantes ni borrosas.
+- gestiON destacado: ocupa dos columnas con preview panorámica cuando entran dos; en una columna, preview normal. Proyectos ahora ocupa todo el alto libre de su columna en el layout inicial.
+- `FolderBar` compartida (Proyectos, Certificados, Juegos) con toggle grilla/lista funcional en Proyectos (se recuerda en `localStorage`).
+- Navegador: overlay de carga, aviso con "Abrir en pestaña nueva" y "Reintentar" si tarda más de 9 s, y botón "Abrir en pestaña nueva" siempre visible.
+- Certificados: mismas cards; visor con zoom 2× (clic en la imagen o botón) y `Esc` (primero saca el zoom, después cierra).
+- Pendiente: completar tecnologías de cada proyecto (solo se cargó lo verificable: Astro en tres sitios) y revisar la URL de "Portfolio PDF via JSON", que hoy abre este mismo portfolio.
 
 **Listo cuando:** la ventana de Proyectos se entiende sin abrir ningún proyecto y cada card explica qué es y con qué está hecho.
 
@@ -119,11 +128,19 @@ Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☐ · D7 ☐ · D8
 
 ## D7 — Ventanas secundarias (Stack, Juegos, Feedback, Apariencia, redes)
 
-- [ ] Stack: el grupo "Desarrollo asistido por IA" y "Entorno de desarrollo" tienen un solo ítem cada uno. Fusionarlos en "Herramientas" para que no haya cards casi vacías.
-- [ ] Juegos: cards alineadas con las de Proyectos (D6), con preview y récord personal si existe.
-- [ ] Feedback: formulario con labels visibles, foco claro, estados de envío, éxito, error y rate-limit, y lista de feedbacks con el mismo `<SectionCard>`.
-- [ ] Apariencia: confirmar que las previews de acento y de fondo se aplican en vivo y que el control seleccionado se distingue sin depender solo del color.
-- [ ] GitHub, LinkedIn y X: header consistente entre las tres (avatar, nombre, botón "Ver perfil ↗") y skeletons mientras cargan.
+- [x] Stack: el grupo "Desarrollo asistido por IA" y "Entorno de desarrollo" tienen un solo ítem cada uno. Fusionarlos en "Herramientas" para que no haya cards casi vacías.
+- [x] Juegos: cards alineadas con las de Proyectos (D6), con preview y récord personal si existe.
+- [x] Feedback: formulario con labels visibles, foco claro, estados de envío, éxito, error y rate-limit, y lista de feedbacks con el mismo `<SectionCard>`.
+- [x] Apariencia: confirmar que las previews de acento y de fondo se aplican en vivo y que el control seleccionado se distingue sin depender solo del color.
+- [x] GitHub, LinkedIn y X: header consistente entre las tres (avatar, nombre, botón "Ver perfil ↗") y skeletons mientras cargan.
+
+**Hecho (2026-12-02):**
+- Stack: fusionados "Desarrollo asistido por IA" y "Entorno de desarrollo" en "Herramientas" (`StackWindow.tsx`).
+- Juegos: `FolderBar` compartida, cards alineadas con Proyectos (preview en `src/assets/img/games/*.jpg`, ícono, descripción, tags, ↗ al hover/focus) y badge de récord personal en Stack Game si el jugador figura en el Top 10.
+- Feedback: labels visibles con contadores de caracteres, foco automático al abrir el formulario, reseteo limpio al cerrar/reabrir, estados inline de validación, error y rate-limit (429), spinner al enviar, toast de éxito y lista de comentarios con el mismo sistema de cards.
+- Apariencia: previews de fondos y acentos reactivos en vivo (CSS vars), grillas por container queries (`@[440px]` / `@[560px]`) e indicador de selección con ícono `<Check>` y borde/peso tipográfico en los tres radiogroups (tema, fondo y color base).
+- Redes (GitHub, LinkedIn y X): encabezado unificado `SocialProfileHeader` (banner o gradiente de acento, avatar ampliable, nombre, subtítulo y botón "Ver perfil en … ↗"), skeletons de carga en `GitHubStats` y `GitHubRepoList` (grilla con container query `@[480px]:grid-cols-2`), y formación en LinkedIn alineada al timeline sin cards anidadas de D5.
+- Verificado en navegador en tema oscuro y claro, más `pnpm build` y `pnpm lint` sin errores ni warnings.
 
 **Listo cuando:** todas las ventanas comparten el mismo sistema de cards, chips, encabezados y estados.
 

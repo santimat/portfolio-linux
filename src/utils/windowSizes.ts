@@ -40,7 +40,7 @@ export function getWindowSizeConfig(win: WindowItem): WindowSizeConfig {
       }
     case 'games':
       return {
-        initialSize: { width: 520, height: 340 },
+        initialSize: { width: 560, height: 440 },
         centerOnOpen: true,
       }
     case 'stack-game':

@@ -31,12 +31,12 @@ export const FeedbackCard = memo(function FeedbackCard({
   item,
 }: FeedbackCardProps) {
   return (
-    <li className="flex flex-col gap-2 rounded-icon border border-surface-border bg-surface p-3.5">
+    <li className="flex flex-col gap-2 rounded-icon border border-surface-border bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-surface-border bg-void-50/70 text-[11px] font-medium text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/15 text-xs font-semibold text-ink"
           >
             {getInitials(item.name)}
           </span>

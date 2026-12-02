@@ -29,7 +29,8 @@ export function FeedbackWindow() {
         <button
           type="button"
           onClick={() => setIsFormOpen((prev) => !prev)}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover"
+          aria-expanded={isFormOpen}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {isFormOpen ? (
             <>
@@ -49,12 +50,14 @@ export function FeedbackWindow() {
         </button>
       </div>
 
-      <FeedbackForm
-        isFormOpen={isFormOpen}
-        isSubmitting={isSubmitting}
-        onSubmit={submitFeedback}
-        onSuccess={() => setIsFormOpen(false)}
-      />
+      {isFormOpen && (
+        <FeedbackForm
+          isFormOpen={isFormOpen}
+          isSubmitting={isSubmitting}
+          onSubmit={submitFeedback}
+          onSuccess={() => setIsFormOpen(false)}
+        />
+      )}
 
       {isLoading ? (
         <div className="flex flex-col gap-2.5">
@@ -73,7 +76,7 @@ export function FeedbackWindow() {
             onClick={() => {
               void fetchFeedback()
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 font-medium text-ink transition-colors hover:bg-surface-hover"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <RefreshCw
               aria-hidden="true"
@@ -93,7 +96,7 @@ export function FeedbackWindow() {
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2.5">
+        <ul aria-label={`${items.length} comentarios`} className="flex flex-col gap-2.5">
           {items.map((item) => (
             <FeedbackCard key={item.id} item={item} />
           ))}

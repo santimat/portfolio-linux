@@ -8,6 +8,10 @@ export interface FeedbackEntry {
   created_at: string
 }
 
+export type SubmitFeedbackResult =
+  | { ok: true }
+  | { ok: false; kind: 'validation' | 'rate-limit' | 'error'; message: string }
+
 export interface SubmitFeedbackInput {
   name: string
   message: string
@@ -86,18 +90,28 @@ export function useFeedback() {
   }, [])
 
   const submitFeedback = useCallback(
-    async ({ name, message, website }: SubmitFeedbackInput) => {
+    async ({
+      name,
+      message,
+      website,
+    }: SubmitFeedbackInput): Promise<SubmitFeedbackResult> => {
       const trimmedName = name.trim()
       const trimmedMessage = message.trim()
 
       if (trimmedName.length < 2 || trimmedName.length > 40) {
-        toast.error('El nombre debe tener entre 2 y 40 caracteres.')
-        return false
+        return {
+          ok: false,
+          kind: 'validation',
+          message: 'El nombre debe tener entre 2 y 40 caracteres.',
+        }
       }
 
       if (trimmedMessage.length < 3 || trimmedMessage.length > 300) {
-        toast.error('El comentario debe tener entre 3 y 300 caracteres.')
-        return false
+        return {
+          ok: false,
+          kind: 'validation',
+          message: 'El comentario debe tener entre 3 y 300 caracteres.',
+        }
       }
 
       setIsSubmitting(true)
@@ -119,17 +133,19 @@ export function useFeedback() {
         }
 
         if (response.status === 429) {
-          toast.warning('Límite de envíos alcanzado', {
-            description: `Podés dejar hasta 3 comentarios cada 10 minutos. Probá de nuevo en ${formatRetryWait(data.retryAfterSeconds)}.`,
-          })
-          return false
+          return {
+            ok: false,
+            kind: 'rate-limit',
+            message: `Podés dejar hasta 3 comentarios cada 10 minutos. Probá de nuevo en ${formatRetryWait(data.retryAfterSeconds)}.`,
+          }
         }
 
         if (!response.ok || !data.item) {
-          toast.error('No se pudo enviar el feedback', {
-            description: data.error ?? 'Intentá nuevamente en unos instantes.',
-          })
-          return false
+          return {
+            ok: false,
+            kind: 'error',
+            message: data.error ?? 'No se pudo enviar. Intentá nuevamente en unos instantes.',
+          }
         }
 
         const createdItem = data.item
@@ -138,12 +154,13 @@ export function useFeedback() {
         toast.success('¡Gracias por tu feedback!', {
           description: 'Tu comentario ya se publicó en el muro.',
         })
-        return true
+        return { ok: true }
       } catch {
-        toast.error('Error de conexión', {
-          description: 'No se pudo conectar con el servidor.',
-        })
-        return false
+        return {
+          ok: false,
+          kind: 'error',
+          message: 'No se pudo conectar con el servidor. Revisá tu conexión.',
+        }
       } finally {
         setIsSubmitting(false)
       }
