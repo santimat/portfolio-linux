@@ -1,38 +1,23 @@
-import { User } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
 import { MobileAppSheet } from '@/components/mobile/MobileAppSheet'
 import { MobileDock } from '@/components/mobile/MobileDock'
-import { MobileHomeGrid } from '@/components/mobile/MobileHomeGrid'
-import { MobileMusicWidget } from '@/components/mobile/MobileMusicWidget'
+import { MobileHomePages } from '@/components/mobile/MobileHomePages'
 import { MobileStatusBar } from '@/components/mobile/MobileStatusBar'
 import { MobileWallpaperSheet } from '@/components/mobile/MobileWallpaperSheet'
 import { useActiveApp } from '@/hooks/useActiveApp'
 import { useSyncFavicon } from '@/hooks/useSyncFavicon'
 import { useTheme } from '@/hooks/useTheme'
-import { useWindowActions, useWindows } from '@/hooks/useWindows'
+import { useWindows } from '@/hooks/useWindows'
 
 export function MobileShell() {
-  const { openWindow } = useWindowActions()
   const { windows } = useWindows()
   const { wallpaperId } = useTheme()
   const { label, Icon } = useActiveApp()
   const iconRef = useRef<SVGSVGElement>(null)
-  const hasOpenedInitialRef = useRef(false)
   const [isWallpaperOpen, setIsWallpaperOpen] = useState(false)
 
   useSyncFavicon(iconRef, label)
-
-  useEffect(() => {
-    if (hasOpenedInitialRef.current) return
-    hasOpenedInitialRef.current = true
-
-    openWindow({
-      id: 'about',
-      title: 'Sobre mí',
-      icon: User,
-    })
-  }, [openWindow])
 
   const openWallpaperPicker = useCallback(() => {
     setIsWallpaperOpen(true)
@@ -54,18 +39,15 @@ export function MobileShell() {
 
       <MobileStatusBar overDarkWallpaper={overDarkWallpaper} />
 
-      {/* iOS Homescreen */}
+      {/* iOS Homescreen multi-página */}
       <main
-        className={`relative z-10 flex flex-1 flex-col justify-between overflow-y-auto px-5 pb-2 pt-3 transition-all duration-300 ${
+        className={`relative z-10 flex flex-1 flex-col overflow-hidden transition-all duration-300 ${
           isWallpaperOpen
             ? 'pointer-events-none scale-[0.96] opacity-15'
             : 'scale-100 opacity-100'
         }`}
       >
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
-          <MobileMusicWidget />
-          <MobileHomeGrid onOpenWallpaperPicker={openWallpaperPicker} />
-        </div>
+        <MobileHomePages onOpenWallpaperPicker={openWallpaperPicker} />
       </main>
 
       <div
