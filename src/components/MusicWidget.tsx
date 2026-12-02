@@ -10,12 +10,12 @@ import { type TrackItem, useYouTubePlayer } from '@/hooks/useYouTubePlayer'
 import { getInitialDesktopLayout } from '@/utils/initialLayout'
 
 const TRACKS: TrackItem[] = tracksData
-const WIDGET_WIDTH = 310
 
 export const MusicWidget = memo(function MusicWidget() {
-  const [position, setPosition] = useState(
-    () => getInitialDesktopLayout().musicWidget.position,
+  const [initialLayout] = useState(
+    () => getInitialDesktopLayout().musicWidget,
   )
+  const [position, setPosition] = useState(initialLayout.position)
 
   const {
     hostRef,
@@ -41,7 +41,7 @@ export const MusicWidget = memo(function MusicWidget() {
       enableResizing={false}
       cancel=".widget-no-drag"
       position={position}
-      size={{ width: WIDGET_WIDTH, height: 'auto' }}
+      size={{ width: initialLayout.width, height: 'auto' }}
       onDragStop={(_event, data) => {
         setPosition({ x: data.x, y: data.y })
       }}

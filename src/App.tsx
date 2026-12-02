@@ -23,7 +23,8 @@ function App() {
           'Reorganizá ventanas, entrá a las carpetas y no te olvides de dejar tu feedback',
         duration: 7000,
       })
-    }, 350)
+      // Espera a que terminen de abrirse las ventanas iniciales
+    }, 1100)
 
     return () => window.clearTimeout(timer)
   }, [])

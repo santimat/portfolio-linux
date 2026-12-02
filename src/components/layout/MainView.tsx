@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { Folder, Info, User } from 'lucide-react'
+import { Folder, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { DesktopIcons } from '@/components/DesktopIcons'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
@@ -22,20 +22,16 @@ export function MainView() {
 
     const layout = getInitialDesktopLayout()
 
-    openWindow({
-      id: 'projects',
-      title: 'Proyectos',
-      icon: Folder,
-      defaultPosition: layout.projects.position,
-      defaultSize: layout.projects.size,
-    })
-    openWindow({
-      id: 'stack',
-      title: 'Stack',
-      icon: Info,
-      defaultPosition: layout.info.position,
-      defaultSize: layout.info.size,
-    })
+    // Proyectos se abre primero para que Sobre mí quede enfocada encima
+    if (layout.projects) {
+      openWindow({
+        id: 'projects',
+        title: 'Proyectos',
+        icon: Folder,
+        defaultPosition: layout.projects.position,
+        defaultSize: layout.projects.size,
+      })
+    }
     openWindow({
       id: 'about',
       title: 'Sobre mí',

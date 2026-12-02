@@ -7,6 +7,13 @@ import folderIcon from '@/assets/icons/folder.svg'
 import infoIcon from '@/assets/icons/info.svg'
 import { DesktopIcon } from '@/components/DesktopIcon'
 import { useWindowActions } from '@/hooks/useWindows'
+import {
+  DESKTOP_DOCK_RESERVE,
+  DESKTOP_GRID_CELL_HEIGHT,
+  DESKTOP_GRID_CELL_WIDTH,
+  DESKTOP_GRID_PADDING_TOP,
+  DESKTOP_GRID_PADDING_X,
+} from '@/utils/desktopGrid'
 
 interface DesktopItem {
   id: string
@@ -79,11 +86,11 @@ const DESKTOP_ITEMS: DesktopItem[] = [
 ]
 
 const ICON_SIZE = 88
-const TARGET_CELL_WIDTH = 96
-const TARGET_CELL_HEIGHT = 104
-const PADDING_X = 16
-const PADDING_TOP = 16
-const DOCK_RESERVE = 88
+const TARGET_CELL_WIDTH = DESKTOP_GRID_CELL_WIDTH
+const TARGET_CELL_HEIGHT = DESKTOP_GRID_CELL_HEIGHT
+const PADDING_X = DESKTOP_GRID_PADDING_X
+const PADDING_TOP = DESKTOP_GRID_PADDING_TOP
+const DOCK_RESERVE = DESKTOP_DOCK_RESERVE
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max)
