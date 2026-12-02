@@ -1,0 +1,209 @@
+import { createClient } from '@supabase/supabase-js'
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
+import type { VercelRequest, VercelResponse } from '@vercel/node'
+
+const NAME_MIN = 2
+const NAME_MAX = 24
+const SCORE_MIN = 1
+const SCORE_MAX = 1000
+const TOP_LIMIT = 10
+
+function getClientIp(req: VercelRequest): string {
+  const forwarded = req.headers['x-forwarded-for']
+  if (typeof forwarded === 'string' && forwarded.length > 0) {
+    return forwarded.split(',')[0].trim()
+  }
+  if (Array.isArray(forwarded) && forwarded.length > 0) {
+    return forwarded[0].trim()
+  }
+  const realIp = req.headers['x-real-ip']
+  if (typeof realIp === 'string' && realIp.length > 0) {
+    return realIp.trim()
+  }
+  return 'anonymous'
+}
+
+function getSupabaseClient() {
+  const rawUrl = process.env.SUPABASE_URL?.trim()
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+  if (!rawUrl || !key) return null
+
+  let origin: string
+  try {
+    origin = new URL(rawUrl).origin
+  } catch {
+    return null
+  }
+
+  return createClient(origin, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+}
+
+function getRateLimiter() {
+  const url = process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) return null
+
+  const redis = new Redis({ url, token })
+  return new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(15, '10 m'),
+    prefix: 'portfolio:stack-scores',
+  })
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const supabase = getSupabaseClient()
+  if (!supabase) {
+    return res.status(503).json({
+      error: 'Servicio de ranking no configurado en el servidor.',
+    })
+  }
+
+  if (req.method === 'GET') {
+    const { data, error } = await supabase
+      .from('stack_scores')
+      .select('id, name, score, updated_at')
+      .order('score', { ascending: false })
+      .order('updated_at', { ascending: true })
+      .limit(TOP_LIMIT)
+
+    if (error) {
+      console.error('[api/stack-scores GET]', error)
+      return res.status(500).json({
+        error:
+          process.env.NODE_ENV !== 'production'
+            ? `Error de Supabase: ${error.message}`
+            : 'No se pudo cargar el Top 10.',
+      })
+    }
+
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).json({ items: data ?? [] })
+  }
+
+  if (req.method === 'POST') {
+    const body =
+      typeof req.body === 'string'
+        ? (JSON.parse(req.body) as Record<string, unknown>)
+        : ((req.body ?? {}) as Record<string, unknown>)
+
+    const rawName = typeof body.name === 'string' ? body.name.trim() : ''
+    const name = rawName.replace(/\s+/g, ' ')
+    const score =
+      typeof body.score === 'number' && Number.isInteger(body.score)
+        ? body.score
+        : Number.NaN
+
+    if (name.length < NAME_MIN || name.length > NAME_MAX) {
+      return res.status(400).json({
+        error: `El nombre debe tener entre ${NAME_MIN} y ${NAME_MAX} caracteres.`,
+      })
+    }
+
+    if (!Number.isInteger(score) || score < SCORE_MIN || score > SCORE_MAX) {
+      return res.status(400).json({
+        error: 'El puntaje enviado no es válido.',
+      })
+    }
+
+    const ratelimit = getRateLimiter()
+    if (ratelimit) {
+      const ip = getClientIp(req)
+      const { success, reset } = await ratelimit.limit(ip)
+
+      if (!success) {
+        const retryAfterSeconds = Math.max(
+          1,
+          Math.ceil((reset - Date.now()) / 1000),
+        )
+        res.setHeader('Retry-After', String(retryAfterSeconds))
+        return res.status(429).json({
+          error: 'Demasiados envíos seguidos. Intentá en unos minutos.',
+          retryAfterSeconds,
+        })
+      }
+    }
+
+    // Buscamos si ya existe un récord para ese nombre (case-insensitive)
+    const { data: existing, error: selectError } = await supabase
+      .from('stack_scores')
+      .select('id, name, score, updated_at')
+      .ilike('name', name)
+      .maybeSingle()
+
+    if (selectError) {
+      console.error('[api/stack-scores POST select]', selectError)
+      return res.status(500).json({
+        error:
+          process.env.NODE_ENV !== 'production'
+            ? `Error de Supabase: ${selectError.message}`
+            : 'No se pudo guardar tu récord.',
+      })
+    }
+
+    let savedItem = existing
+    let updated = false
+
+    if (!existing) {
+      const { data: inserted, error: insertError } = await supabase
+        .from('stack_scores')
+        .insert({ name, score })
+        .select('id, name, score, updated_at')
+        .single()
+
+      if (insertError || !inserted) {
+        console.error('[api/stack-scores POST insert]', insertError)
+        return res.status(500).json({
+          error:
+            process.env.NODE_ENV !== 'production' && insertError
+              ? `Error de Supabase: ${insertError.message}`
+              : 'No se pudo guardar tu récord.',
+        })
+      }
+      savedItem = inserted
+      updated = true
+    } else if (score > existing.score) {
+      const { data: updatedRow, error: updateError } = await supabase
+        .from('stack_scores')
+        .update({
+          name,
+          score,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', existing.id)
+        .select('id, name, score, updated_at')
+        .single()
+
+      if (updateError || !updatedRow) {
+        console.error('[api/stack-scores POST update]', updateError)
+        return res.status(500).json({
+          error:
+            process.env.NODE_ENV !== 'production' && updateError
+              ? `Error de Supabase: ${updateError.message}`
+              : 'No se pudo actualizar tu récord.',
+        })
+      }
+      savedItem = updatedRow
+      updated = true
+    }
+
+    const { data: topItems } = await supabase
+      .from('stack_scores')
+      .select('id, name, score, updated_at')
+      .order('score', { ascending: false })
+      .order('updated_at', { ascending: true })
+      .limit(TOP_LIMIT)
+
+    return res.status(updated ? 201 : 200).json({
+      item: savedItem,
+      updated,
+      items: topItems ?? [],
+    })
+  }
+
+  res.setHeader('Allow', 'GET, POST')
+  return res.status(405).json({ error: 'Método no permitido.' })
+}

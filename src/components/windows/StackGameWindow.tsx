@@ -1,39 +1,38 @@
 import { RotateCcw, Sparkles, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { PlayerNamePrompt } from '@/components/stack-game/PlayerNamePrompt'
 import {
   type GamePhase,
   StackGameEngine,
 } from '@/components/stack-game/stackGameEngine'
+import { StackLeaderboard } from '@/components/stack-game/StackLeaderboard'
+import { useStackLeaderboard } from '@/hooks/useStackLeaderboard'
 import { useTheme } from '@/hooks/useTheme'
 
-const BEST_SCORE_STORAGE_KEY = 'portfolio-stack-game-best'
 const RESTART_GUARD_MS = 350
-
-function readStoredBestScore(): number {
-  if (typeof window === 'undefined') return 0
-  try {
-    const raw = window.localStorage.getItem(BEST_SCORE_STORAGE_KEY)
-    const parsed = raw ? Number.parseInt(raw, 10) : 0
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
-  } catch {
-    return 0
-  }
-}
-
-function saveStoredBestScore(score: number) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(score))
-  } catch {
-    // Ignorar errores de almacenamiento (modo privado / cuota)
-  }
-}
 
 export function StackGameWindow() {
   const { currentAccent, resolvedTheme } = useTheme()
+  const {
+    playerName,
+    bestScore,
+    scores,
+    isLoading,
+    isSubmitting,
+    error,
+    savePlayerName,
+    recordLocalScore,
+    submitScore,
+    fetchLeaderboard,
+  } = useStackLeaderboard()
+
   const canvasHostRef = useRef<HTMLDivElement>(null)
   const engineRef = useRef<StackGameEngine | null>(null)
   const gameOverAtRef = useRef(0)
+  const scoreRef = useRef(0)
+  const playerNameRef = useRef(playerName)
+  const submitScoreRef = useRef(submitScore)
+  const recordLocalScoreRef = useRef(recordLocalScore)
 
   const initialAccentRef = useRef(currentAccent.accent)
   const initialIsLightRef = useRef(resolvedTheme === 'light')
@@ -41,8 +40,20 @@ export function StackGameWindow() {
   const [phase, setPhase] = useState<GamePhase>('idle')
   const [score, setScore] = useState(0)
   const [combo, setCombo] = useState(0)
-  const [bestScore, setBestScore] = useState<number>(readStoredBestScore)
   const [isNewRecord, setIsNewRecord] = useState(false)
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false)
+
+  useEffect(() => {
+    playerNameRef.current = playerName
+  }, [playerName])
+
+  useEffect(() => {
+    submitScoreRef.current = submitScore
+  }, [submitScore])
+
+  useEffect(() => {
+    recordLocalScoreRef.current = recordLocalScore
+  }, [recordLocalScore])
 
   useEffect(() => {
     const host = canvasHostRef.current
@@ -54,22 +65,24 @@ export function StackGameWindow() {
       initialIsLightRef.current,
       {
         onScoreChange: (nextScore, nextCombo) => {
+          scoreRef.current = nextScore
           setScore(nextScore)
           setCombo(nextCombo)
-          setBestScore((prevBest) => {
-            if (nextScore > prevBest) {
-              saveStoredBestScore(nextScore)
-              setIsNewRecord(true)
-              return nextScore
-            }
-            return prevBest
-          })
+          if (recordLocalScoreRef.current(nextScore)) {
+            setIsNewRecord(true)
+          }
         },
         onPhaseChange: (nextPhase) => {
           setPhase(nextPhase)
           if (nextPhase === 'gameover') {
             gameOverAtRef.current = performance.now()
+            const finalScore = scoreRef.current
+            const currentName = playerNameRef.current
+            if (finalScore > 0 && currentName.length >= 2) {
+              void submitScoreRef.current(currentName, finalScore)
+            }
           } else if (nextPhase === 'playing') {
+            scoreRef.current = 0
             setIsNewRecord(false)
           }
         },
@@ -89,7 +102,11 @@ export function StackGameWindow() {
     engineRef.current?.setTheme(currentAccent.accent, resolvedTheme === 'light')
   }, [currentAccent.accent, resolvedTheme])
 
+  const hasPlayerName = playerName.length >= 2
+  const isBlocked = !hasPlayerName || isLeaderboardOpen
+
   const triggerAction = useCallback(() => {
+    if (isBlocked) return
     const engine = engineRef.current
     if (!engine) return
 
@@ -101,10 +118,11 @@ export function StackGameWindow() {
     }
 
     engine.action()
-  }, [])
+  }, [isBlocked])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (isBlocked) return
       if (event.code !== 'Space' || event.repeat) return
 
       const activeTag = document.activeElement?.tagName
@@ -122,7 +140,7 @@ export function StackGameWindow() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [triggerAction])
+  }, [isBlocked, triggerAction])
 
   return (
     <div className="relative flex h-full min-h-[430px] flex-1 flex-col overflow-hidden rounded-xl border border-surface-border bg-void/45 select-none">
@@ -130,7 +148,7 @@ export function StackGameWindow() {
       <div
         ref={canvasHostRef}
         onPointerDown={(event) => {
-          if (event.button !== 0) return
+          if (event.button !== 0 || isBlocked) return
           triggerAction()
         }}
         className="absolute inset-0 cursor-pointer touch-manipulation"
@@ -140,25 +158,40 @@ export function StackGameWindow() {
       <div className="pointer-events-none relative z-10 flex items-start justify-between p-4">
         <div className="flex flex-col">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            Puntaje
+            {hasPlayerName ? playerName : 'Puntaje'}
           </span>
           <span className="text-4xl font-bold leading-none tabular-nums tracking-tight text-ink drop-shadow-sm">
             {score}
           </span>
         </div>
 
-        <div className="flex flex-col items-end gap-1.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md">
-            <Trophy
-              aria-hidden="true"
-              className="h-3.5 w-3.5 text-accent"
-              strokeWidth={2}
-            />
-            <span className="tabular-nums">Récord: {bestScore}</span>
+        <div className="pointer-events-auto flex flex-col items-end gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md">
+              <span className="text-ink-muted">Récord:</span>
+              <span className="tabular-nums font-semibold">{bestScore}</span>
+            </div>
+
+            <button
+              type="button"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => {
+                setIsLeaderboardOpen(true)
+                void fetchLeaderboard()
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+            >
+              <Trophy
+                aria-hidden="true"
+                className="h-3.5 w-3.5 text-accent"
+                strokeWidth={2}
+              />
+              <span>Top 10</span>
+            </button>
           </div>
 
           {combo >= 2 && phase === 'playing' && (
-            <div className="inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/20 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
+            <div className="pointer-events-none inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/20 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
               <Sparkles aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
               <span>Perfecto ×{combo}</span>
             </div>
@@ -166,8 +199,11 @@ export function StackGameWindow() {
         </div>
       </div>
 
+      {/* Modal inicial para pedir el nombre (solo la primera vez) */}
+      {!hasPlayerName && <PlayerNamePrompt onSubmit={savePlayerName} />}
+
       {/* Overlay inicial */}
-      {phase === 'idle' && (
+      {hasPlayerName && phase === 'idle' && !isLeaderboardOpen && (
         <div className="pointer-events-none relative z-10 mt-auto flex flex-col items-center gap-2.5 pb-6 text-center">
           <div className="rounded-xl border border-surface-border bg-void-50/80 px-4 py-3 shadow-window backdrop-blur-md">
             <p className="text-sm font-semibold text-ink">Stack Game 3D</p>
@@ -183,8 +219,11 @@ export function StackGameWindow() {
       )}
 
       {/* Overlay de Game Over */}
-      {phase === 'gameover' && (
-        <div className="relative z-10 m-auto flex flex-col items-center">
+      {hasPlayerName && phase === 'gameover' && !isLeaderboardOpen && (
+        <div
+          onPointerDown={(event) => event.stopPropagation()}
+          className="relative z-10 m-auto flex flex-col items-center"
+        >
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-surface-border bg-void-50/85 px-6 py-5 text-center shadow-window backdrop-blur-glass">
             {isNewRecord && score > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-accent-glow">
@@ -200,16 +239,43 @@ export function StackGameWindow() {
               <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
                 {score} {score === 1 ? 'bloque' : 'bloques'}
               </p>
+              {isSubmitting && (
+                <p className="mt-1 text-[11px] text-ink-muted">
+                  Guardando récord en el Top 10…
+                </p>
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => engineRef.current?.restart()}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95"
-            >
-              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
-              <span>Jugar de nuevo</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => engineRef.current?.restart()}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95"
+              >
+                <RotateCcw
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5"
+                  strokeWidth={2.2}
+                />
+                <span>Jugar de nuevo</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLeaderboardOpen(true)
+                  void fetchLeaderboard()
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+              >
+                <Trophy
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-accent"
+                  strokeWidth={2}
+                />
+                <span>Top 10</span>
+              </button>
+            </div>
 
             <span className="text-[11px] text-ink-faint">
               O apretá Espacio para reiniciar
@@ -219,13 +285,26 @@ export function StackGameWindow() {
       )}
 
       {/* Hint discreto mientras jugás */}
-      {phase === 'playing' && (
+      {hasPlayerName && phase === 'playing' && !isLeaderboardOpen && (
         <div className="pointer-events-none relative z-10 mt-auto pb-3 text-center">
           <span className="rounded-full bg-void-50/55 px-2.5 py-1 text-[11px] text-ink-muted backdrop-blur-xs">
             Espacio / Click para soltar
           </span>
         </div>
       )}
+
+      {/* Modal Top 10 */}
+      <StackLeaderboard
+        isOpen={isLeaderboardOpen}
+        scores={scores}
+        currentPlayerName={playerName}
+        isLoading={isLoading}
+        error={error}
+        onRefresh={() => {
+          void fetchLeaderboard()
+        }}
+        onClose={() => setIsLeaderboardOpen(false)}
+      />
     </div>
   )
 }
