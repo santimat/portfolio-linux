@@ -3,6 +3,7 @@ import { AppWindow } from 'lucide-react'
 import { DockContextMenu } from '@/components/DockContextMenu'
 import { DockButton } from '@/components/layout/DockButton'
 import { useWindows } from '@/hooks/useWindows'
+import { transition } from '@/utils/motion'
 
 const PINNED_DOCK_IDS = new Set([
   'about',
@@ -54,7 +55,7 @@ export function RunningAppsDock({
               initial={{ opacity: 0, scale: 0.7, width: 0 }}
               animate={{ opacity: 1, scale: 1, width: 'auto' }}
               exit={{ opacity: 0, scale: 0.7, width: 0 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              transition={transition.fast}
               className="flex flex-col items-center"
             >
               <DockButton

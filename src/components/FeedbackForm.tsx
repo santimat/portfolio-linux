@@ -6,6 +6,7 @@ import type {
   SubmitFeedbackResult,
 } from '@/hooks/useFeedback'
 import { playFeedbackTypeSound } from '@/utils/sound'
+import { transition } from '@/utils/motion'
 
 const NAME_MAX = 40
 const MESSAGE_MAX = 300
@@ -63,7 +64,7 @@ export function FeedbackForm({
     <motion.form
       initial={{ opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      transition={transition.fast}
       onSubmit={(event) => {
         void handleSubmit(event)
       }}

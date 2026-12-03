@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AboutDockItem } from '@/components/AboutDockItem'
+import { transition } from '@/utils/motion'
 import {
   DockPointerProvider,
   useDockPointer,
@@ -175,7 +176,7 @@ export function Dock() {
           <motion.span
             initial={{ opacity: 0, scaleX: 0.6 }}
             animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={transition.base}
             className="h-[3px] w-24 rounded-full bg-ink/35 shadow-glass-inset"
           />
         </div>
@@ -191,7 +192,7 @@ export function Dock() {
             ? { y: 0, opacity: 1 }
             : { y: '125%', opacity: 0 }
         }
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        transition={transition.base}
         onMouseEnter={() => {
           isHoveredRef.current = true
           revealDock()

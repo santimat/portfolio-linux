@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AppWindow, Minus, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { transition } from '@/utils/motion'
 
 interface DockContextMenuProps {
   isOpen: boolean
@@ -59,7 +60,7 @@ export function DockContextMenu({
           initial={{ opacity: 0, y: 6, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.95 }}
-          transition={{ duration: 0.14, ease: 'easeOut' }}
+          transition={transition.fast}
           onContextMenu={(event) => event.preventDefault()}
           className="absolute bottom-full left-1/2 z-50 mb-3 w-40 -translate-x-1/2 origin-bottom rounded-icon border border-surface-border bg-void-50/95 bg-glass-panel p-1.5 shadow-window backdrop-blur-glass"
         >

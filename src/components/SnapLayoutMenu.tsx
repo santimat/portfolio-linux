@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { transition } from '@/utils/motion'
 import type { SnapZone } from '@/utils/snap'
 
 interface SnapLayoutMenuProps {
@@ -37,7 +38,7 @@ export function SnapLayoutMenu({
           initial={{ opacity: 0, y: -4, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4, scale: 0.96 }}
-          transition={{ duration: 0.14, ease: 'easeOut' }}
+          transition={transition.fast}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
           className="window-no-drag absolute left-0 top-full z-50 mt-2 flex items-center gap-2 rounded-icon border border-surface-border bg-void-50/90 bg-glass-panel p-2 shadow-window backdrop-blur-glass"

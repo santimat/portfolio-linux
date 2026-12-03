@@ -76,7 +76,7 @@ export function AboutWindow() {
             })
           }
           aria-label="Ver foto de perfil en grande"
-          className="relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-[border-color,transform] duration-150 hover:scale-[1.03] hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-colors duration-150 hover:border-ink/40 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <img
             src={meImg}

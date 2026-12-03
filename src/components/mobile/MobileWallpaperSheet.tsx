@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { WallpaperThumbnail } from '@/components/wallpapers/WallpaperThumbnail'
 import { useTheme } from '@/hooks/useTheme'
+import { transition } from '@/utils/motion'
 
 interface MobileWallpaperSheetProps {
   isOpen: boolean
@@ -41,7 +42,7 @@ export function MobileWallpaperSheet({
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={transition.slow}
             className="mx-auto w-full max-w-md rounded-t-[28px] border-t border-surface-border bg-void/80 bg-glass-panel px-4 pb-5 pt-2.5 text-ink shadow-window backdrop-blur-glass"
           >
             {/* Grabber iOS */}

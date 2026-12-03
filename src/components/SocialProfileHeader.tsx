@@ -70,7 +70,7 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
               type="button"
               onClick={onAvatarClick}
               aria-label="Ver foto de perfil en grande"
-              className={`${avatarFrame} -mt-10 cursor-pointer transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+              className={`${avatarFrame} -mt-10 cursor-pointer transition-colors duration-150 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
             >
               {avatarImage}
             </button>

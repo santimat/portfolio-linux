@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, Home } from 'lucide-react'
 import { WindowContent } from '@/components/windows/WindowContent'
 import { useWindows } from '@/hooks/useWindows'
+import { transition } from '@/utils/motion'
 
 export function MobileAppSheet() {
   const { windows, closeWindow, unfocusAll } = useWindows()
@@ -29,7 +30,7 @@ export function MobileAppSheet() {
           initial={{ opacity: 0, scale: 0.94, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.94, y: 24 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          transition={transition.base}
           className="fixed inset-0 z-30 flex flex-col bg-void/90 bg-glass-panel pt-11 text-ink backdrop-blur-glass"
         >
           {/* Barra de navegación iOS */}

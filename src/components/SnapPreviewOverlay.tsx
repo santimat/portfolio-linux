@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useSnapPreview } from '@/hooks/useWindows'
+import { transition } from '@/utils/motion'
 import type { SnapZone } from '@/utils/snap'
 
 function getPreviewPositionClass(zone: SnapZone): string {
@@ -28,13 +29,13 @@ export function SnapPreviewOverlay() {
     <AnimatePresence>
       {snapPreview && (
         <motion.div
-          key={snapPreview}
+          layout
           aria-hidden="true"
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.97 }}
-          transition={{ duration: 0.14, ease: 'easeOut' }}
-          className={`pointer-events-none absolute z-[900] rounded-window border border-surface-border-hover bg-surface-active/65 shadow-window backdrop-blur-xs ${getPreviewPositionClass(snapPreview)}`}
+          transition={transition.fast}
+          className={`pointer-events-none absolute z-[900] rounded-window border border-accent/50 bg-accent/12 shadow-window backdrop-blur-xs ${getPreviewPositionClass(snapPreview)}`}
         />
       )}
     </AnimatePresence>

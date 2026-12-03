@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { transition } from '@/utils/motion'
 import {
   AtSign,
   BriefcaseBusiness,
@@ -71,7 +72,7 @@ export const MobileDock = memo(function MobileDock() {
             key={item.id}
             type="button"
             whileTap={{ scale: 0.9 }}
-            transition={{ duration: 0.14, ease: 'easeOut' }}
+            transition={transition.fast}
             onClick={() =>
               openWindow({
                 id: item.windowId,

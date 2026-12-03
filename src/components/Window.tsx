@@ -15,7 +15,9 @@ import {
   useWindowStatus,
   type WindowItem,
 } from '@/hooks/useWindows'
+import { duration, ease } from '@/utils/motion'
 import { detectSnapZone, getSnapBounds, type SnapZone } from '@/utils/snap'
+import { playSound } from '@/utils/sound'
 
 type RndDragEvent = Parameters<
   NonNullable<ComponentProps<typeof Rnd>['onDrag']>
@@ -36,8 +38,6 @@ interface UnmaxDragState {
   parentRect: DOMRect
 }
 
-const SCALE_IN_EASE = [0.22, 1, 0.36, 1] as const
-const SCALE_OUT_EASE = [0.4, 0, 0.2, 1] as const
 const TOP_PANEL_HEIGHT = 32
 
 // Botones de la barra de título: área de clic amplia y punto de color chico
@@ -100,6 +100,44 @@ function getMinimizeOffset(
   return { x: targetX - centerX, y: targetY - centerY }
 }
 
+// Origen de apertura: emerge desde el ícono del escritorio o el ítem del dock
+// que abrió la ventana, en lugar de escalar siempre desde el centro
+function getOpenOriginOffset(
+  windowId: string,
+  rect: { x: number; y: number; width: number; height: number },
+) {
+  if (typeof window === 'undefined') return { x: 0, y: 12, scale: 0.92 }
+
+  const activeTrigger =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement.closest<HTMLElement>(
+          '[data-desktop-icon], [data-dock-item]',
+        )
+      : null
+
+  const escapedId = CSS.escape(windowId)
+  const trigger =
+    activeTrigger ??
+    document.querySelector<HTMLElement>(`[data-desktop-icon="${escapedId}"]`) ??
+    document.querySelector<HTMLElement>(`[data-dock-item="${escapedId}"]`)
+
+  const triggerRect = trigger?.getBoundingClientRect()
+  if (!triggerRect || triggerRect.width === 0) {
+    return { x: 0, y: 12, scale: 0.92 }
+  }
+
+  const centerX = rect.x + rect.width / 2
+  const centerY = TOP_PANEL_HEIGHT + rect.y + rect.height / 2
+  const triggerX = triggerRect.left + triggerRect.width / 2
+  const triggerY = triggerRect.top + triggerRect.height / 2
+
+  return {
+    x: Math.round((triggerX - centerX) * 0.55),
+    y: Math.round((triggerY - centerY) * 0.55),
+    scale: 0.55,
+  }
+}
+
 function getDesktopDimensions() {
   if (typeof window === 'undefined') {
     return { width: 1280, height: 720 }
@@ -152,11 +190,18 @@ export const Window = memo(function Window({
   })
   const [desktopSize, setDesktopSize] = useState(getDesktopDimensions)
   const [isSnapMenuOpen, setIsSnapMenuOpen] = useState(false)
+  const [justSnapped, setJustSnapped] = useState(false)
+  const [openOrigin] = useState(() =>
+    getOpenOriginOffset(windowItem.id, { ...position, ...size }),
+  )
 
   const unmaxDragRef = useRef<UnmaxDragState | null>(null)
   const activePreviewRef = useRef<SnapZone | null>(null)
   const snapMenuOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const snapMenuCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  )
+  const snapFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   )
 
@@ -176,8 +221,23 @@ export const Window = memo(function Window({
       if (snapMenuCloseTimerRef.current) {
         clearTimeout(snapMenuCloseTimerRef.current)
       }
+      if (snapFeedbackTimerRef.current) {
+        clearTimeout(snapFeedbackTimerRef.current)
+      }
     }
   }, [])
+
+  const triggerSnapFeedback = () => {
+    if (snapFeedbackTimerRef.current) {
+      clearTimeout(snapFeedbackTimerRef.current)
+    }
+    setJustSnapped(true)
+    playSound('select', { emphasis: 'subtle' })
+    snapFeedbackTimerRef.current = setTimeout(() => {
+      setJustSnapped(false)
+      snapFeedbackTimerRef.current = null
+    }, 280)
+  }
 
   const clearSnapMenuTimers = () => {
     if (snapMenuOpenTimerRef.current) {
@@ -327,6 +387,7 @@ export const Window = memo(function Window({
         if (targetSnap) {
           unmaxDragRef.current = null
           snapWindow(windowItem.id, targetSnap)
+          triggerSnapFeedback()
           return
         }
 
@@ -365,7 +426,12 @@ export const Window = memo(function Window({
         data-window-frame
         aria-label={windowItem.title}
         aria-hidden={isMinimized}
-        initial={{ opacity: 0, scale: 0.8 }}
+        initial={{
+          opacity: 0,
+          scale: openOrigin.scale,
+          x: openOrigin.x,
+          y: openOrigin.y,
+        }}
         animate={
           isMinimized
             ? {
@@ -373,27 +439,29 @@ export const Window = memo(function Window({
                 scale: 0.18,
                 x: minimizeOffset.x,
                 y: minimizeOffset.y,
-                transition: { duration: 0.3, ease: SCALE_OUT_EASE },
+                transition: { duration: duration.slow, ease: ease.inOut },
               }
             : {
                 opacity: 1,
                 scale: 1,
                 x: 0,
                 y: 0,
-                transition: { duration: 0.28, ease: SCALE_IN_EASE },
+                transition: { duration: duration.base, ease: ease.out },
               }
         }
         exit={{
           opacity: 0,
-          scale: 0.8,
-          transition: { duration: 0.18, ease: SCALE_OUT_EASE },
+          scale: 0.88,
+          transition: { duration: duration.fast, ease: ease.inOut },
         }}
-        className={`@container flex h-full w-full origin-center flex-col overflow-hidden border bg-surface bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-shadow duration-200 ${
+        className={`@container flex h-full w-full origin-center flex-col overflow-hidden border bg-surface bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-[box-shadow,border-color] duration-200 ${
           isEdgeDocked ? 'rounded-none' : 'rounded-window'
         } ${
-          isFocused
-            ? 'border-surface-border-hover shadow-window-focus'
-            : 'border-surface-border shadow-window-idle'
+          justSnapped
+            ? 'border-accent/65 ring-1 ring-accent/35 shadow-window-focus'
+            : isFocused
+              ? 'border-surface-border-hover shadow-window-focus'
+              : 'border-surface-border shadow-window-idle'
         }`}
       >
         <div
@@ -489,6 +557,7 @@ export const Window = memo(function Window({
                   clearSnapMenuTimers()
                   setIsSnapMenuOpen(false)
                   snapWindow(windowItem.id, zone)
+                  triggerSnapFeedback()
                 }}
               />
             </div>

@@ -4,6 +4,7 @@ import { AppIndicator } from '@/components/AppIndicator'
 import { Clock } from '@/components/Clock'
 import { BrandMenu } from '@/components/layout/BrandMenu'
 import { MusicStatus, ThemeToggle } from '@/components/layout/PanelStatus'
+import { transition } from '@/utils/motion'
 import { Settings } from '@/components/Settings'
 
 // La bienvenida vive en el centro de la barra en lugar de un toast,
@@ -53,7 +54,7 @@ export function TopPanel() {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              transition={transition.base}
               className="flex items-center gap-2 whitespace-nowrap"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-accent-glow" />
@@ -68,7 +69,7 @@ export function TopPanel() {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              transition={transition.base}
             >
               <Clock />
             </motion.div>

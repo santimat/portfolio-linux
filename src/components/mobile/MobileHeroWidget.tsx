@@ -3,6 +3,7 @@ import { ChevronRight, User } from 'lucide-react'
 import { memo } from 'react'
 import meImg from '@/assets/img/me.webp'
 import { useWindowActions } from '@/hooks/useWindows'
+import { transition } from '@/utils/motion'
 
 export const MobileHeroWidget = memo(function MobileHeroWidget() {
   const { openWindow } = useWindowActions()
@@ -11,7 +12,7 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
     <motion.button
       type="button"
       whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.16, ease: 'easeOut' }}
+      transition={transition.fast}
       onClick={() =>
         openWindow({
           id: 'about',

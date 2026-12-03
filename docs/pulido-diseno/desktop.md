@@ -3,7 +3,7 @@
 Shell: `src/components/layout/*`, más `Window`, `DesktopIcons`, `MusicWidget` y `src/components/windows/*`.
 Requisito previo: [Etapa 0](./README.md#etapa-0--base-compartida-tokens-y-reglas).
 
-Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☑ · D7 ☑ · D8 ☐ · D9 ☐
+Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☑ · D7 ☑ · D8 ☑ · D9 ☐
 
 ---
 
@@ -150,11 +150,18 @@ Avance: D1 ☑ · D2 ☑ · D3 ☑ · D4 ☑ · D5 ☑ · D6 ☑ · D7 ☑ · D8
 
 **Problema:** las curvas de easing están repetidas en varios archivos (`[0.22, 1, 0.36, 1]`) y las duraciones varían entre 0.14 y 0.28 sin criterio.
 
-- [ ] Tokens de movimiento en `src/utils/motion.ts`: `ease.out`, `ease.inOut` y duraciones `fast` (0.14), `base` (0.22) y `slow` (0.32). Reemplazar los literales.
-- [ ] Apertura de ventana desde el ícono o el ítem del dock que la abrió (origen de la transformación), en lugar de escalar desde el centro.
-- [ ] Snap preview: transición suave del overlay y feedback al soltar.
-- [ ] Hover de botones y cards: solo color y borde, sin escalas en cards grandes (hoy hay `scale-105` en varios íconos).
-- [ ] Verificar que todo respete `MotionConfig reducedMotion` (Etapa 0).
+- [x] Tokens de movimiento en `src/utils/motion.ts`: `ease.out`, `ease.inOut` y duraciones `fast` (0.14), `base` (0.22) y `slow` (0.32). Reemplazar los literales.
+- [x] Apertura de ventana desde el ícono o el ítem del dock que la abrió (origen de la transformación), en lugar de escalar desde el centro.
+- [x] Snap preview: transición suave del overlay y feedback al soltar.
+- [x] Hover de botones y cards: solo color y borde, sin escalas en cards grandes (hoy hay `scale-105` en varios íconos).
+- [x] Verificar que todo respete `MotionConfig reducedMotion` (Etapa 0).
+
+**Hecho (2026-12-03):**
+- Tokens de movimiento centralizados en `src/utils/motion.ts` (`ease.out`, `ease.inOut`, `duration.fast/base/slow` y presets `transition.fast/base/slow`); reemplazados todos los literales de Framer Motion en desktop y mobile (14 componentes).
+- Apertura de ventana desde su origen (`Window.tsx`): `getOpenOriginOffset` detecta el ícono del escritorio (`[data-desktop-icon]`) o el ítem del dock (`[data-dock-item]`) que la disparó y anima desde esa posición hacia su lugar final.
+- `SnapPreviewOverlay`: morph suave con `layout` entre zonas de snap (sin parpadeo al cambiar de zona), borde/fondo en acento y feedback visual + sonoro (`justSnapped`) al soltar una ventana o elegir zona en `SnapLayoutMenu`.
+- Eliminadas las escalas al hover en avatares y swatches (`AboutWindow`, `SocialProfileHeader`, `AppearanceWindow`); el hover queda solo en color y borde.
+- `<MotionConfig reducedMotion="user">` agregado en `App.tsx` para que con "reducir movimiento" las transformaciones queden desactivadas y solo hagan fade.
 
 **Listo cuando:** abrir, minimizar, cerrar y hacer snap se sienten de la misma familia, y con "reducir movimiento" todo es instantáneo o con fade.
 

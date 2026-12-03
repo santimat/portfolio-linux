@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { memo } from 'react'
+import { transition } from '@/utils/motion'
 
 export interface MobileAppIconProps {
   label: string
@@ -35,7 +36,7 @@ export const MobileAppIcon = memo(function MobileAppIcon({
     <motion.button
       type="button"
       whileTap={{ scale: 0.9 }}
-      transition={{ duration: 0.14, ease: 'easeOut' }}
+      transition={transition.fast}
       onClick={onClick}
       aria-label={`Abrir ${label}`}
       className="flex cursor-pointer flex-col items-center gap-2"

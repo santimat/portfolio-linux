@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect } from 'react'
 import { toast } from 'sonner'
 import { AppToaster } from '@/components/AppToaster'
@@ -35,12 +36,12 @@ function App() {
   }, [isMobile])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Suspense fallback={<AppShellFallback />}>
         {isMobile ? <MobileShell /> : <DesktopShell />}
       </Suspense>
       <AppToaster />
-    </>
+    </MotionConfig>
   )
 }
 

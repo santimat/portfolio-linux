@@ -189,10 +189,10 @@ export function AppearanceWindow() {
               >
                 <span
                   style={{ backgroundColor: preset.accent }}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border transition-transform group-hover:scale-105 ${
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors ${
                     isSelected
                       ? 'border-white/70 shadow-accent-glow'
-                      : 'border-white/20'
+                      : 'border-white/20 group-hover:border-white/50'
                   }`}
                 >
                   {isSelected && (

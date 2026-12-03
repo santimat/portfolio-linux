@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/hooks/useTheme'
 import { useMusicStatusStore } from '@/stores/musicStatusStore'
+import { transition } from '@/utils/motion'
 
 // Ecualizador + tema sonando; clic para pausar o reanudar
 export function MusicStatus() {
@@ -20,7 +21,7 @@ export function MusicStatus() {
           initial={{ opacity: 0, x: 6 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 6 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
+          transition={transition.fast}
           className="flex h-6 max-w-48 cursor-pointer items-center gap-2 rounded-md px-2 text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-ink/50"
         >
           <span aria-hidden="true" className="flex h-3 items-end gap-[2px]">

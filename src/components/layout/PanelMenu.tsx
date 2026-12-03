@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { transition } from '@/utils/motion'
 
 export interface PanelMenuItem {
   id: string
@@ -109,7 +110,7 @@ export function PanelMenu({
             initial={{ opacity: 0, y: -4, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
-            transition={{ duration: 0.14, ease: 'easeOut' }}
+            transition={transition.fast}
             className={`absolute top-full z-10 mt-2 w-56 rounded-window border border-surface-border bg-void-50/97 bg-glass-panel p-1.5 shadow-window backdrop-blur-glass ${
               align === 'right'
                 ? 'right-0 origin-top-right'
