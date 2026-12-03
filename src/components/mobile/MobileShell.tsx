@@ -9,6 +9,7 @@ import { useActiveApp } from '@/hooks/useActiveApp'
 import { useSyncFavicon } from '@/hooks/useSyncFavicon'
 import { useTheme } from '@/hooks/useTheme'
 import { useWindows } from '@/hooks/useWindows'
+import { playSound } from '@/utils/sound'
 
 export function MobileShell() {
   const { windows } = useWindows()
@@ -20,6 +21,7 @@ export function MobileShell() {
   useSyncFavicon(iconRef, label)
 
   const openWallpaperPicker = useCallback(() => {
+    playSound('open')
     setIsWallpaperOpen(true)
   }, [])
 

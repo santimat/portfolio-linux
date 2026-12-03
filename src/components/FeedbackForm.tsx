@@ -103,7 +103,7 @@ export function FeedbackForm({
           maxLength={NAME_MAX}
           value={name}
           onChange={(event) => setName(event.target.value)}
-          onKeyDown={playFeedbackTypeSound}
+          onInput={playFeedbackTypeSound}
           placeholder="Tu nombre o @usuario"
           aria-invalid={isValidationError && name.trim().length < 2}
           className={FIELD_CLASS}
@@ -131,7 +131,7 @@ export function FeedbackForm({
           rows={3}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          onKeyDown={playFeedbackTypeSound}
+          onInput={playFeedbackTypeSound}
           placeholder="¿Qué te pareció el portfolio?"
           aria-invalid={isValidationError && message.trim().length < 3}
           className={`resize-none ${FIELD_CLASS}`}
