@@ -5,7 +5,9 @@ import unluCorrelativas from '@/assets/icons/unlu-correlativas.svg'
 import nagareImg from '@/assets/img/nagare.webp'
 import gestionPreview from '@/assets/img/projects/gestion.jpg'
 import nagarePreview from '@/assets/img/projects/nagare.jpg'
+import rejuntePreview from '@/assets/img/projects/rejunte.jpg'
 import unluPreview from '@/assets/img/projects/unlu-correlativas.jpg'
+import rejunteImg from '@/assets/img/rejunte.webp'
 import { FolderBar, type FolderView } from '@/components/FolderBar'
 import { ProjectCard, type ProjectItem } from '@/components/ProjectCard'
 import { useBrowserWindow } from '@/hooks/useBrowserWindow'
@@ -21,6 +23,17 @@ const PROJECTS: ProjectItem[] = [
     preview: gestionPreview,
     tech: ['Astro'],
     featured: true,
+  },
+  {
+    id: 'rejunte',
+    name: 'Rejunte',
+    description:
+      'Enviá una foto, video, audio o texto con tus ingredientes y recibí recetas posibles al instante.',
+    url: 'https://rejunte-bot-frontend.vercel.app/',
+    iconSrc: rejunteImg,
+    adaptiveIcon: true,
+    preview: rejuntePreview,
+    tech: ['Next.js'],
   },
   {
     id: 'unlu-correlativas',

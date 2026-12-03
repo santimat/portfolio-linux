@@ -9,6 +9,7 @@ export interface ProjectItem {
   url: string
   icon?: LucideIcon
   iconSrc?: string
+  adaptiveIcon?: boolean
   preview?: string
   tech?: string[]
   featured?: boolean
@@ -47,7 +48,9 @@ function ProjectIcon({
           aria-hidden="true"
           decoding="async"
           draggable={false}
-          className="h-full w-full object-contain p-0.5"
+          className={`h-full w-full object-contain p-0.5 ${
+            project.adaptiveIcon ? 'icon-adaptive' : ''
+          }`}
         />
       ) : (
         <Icon aria-hidden="true" className="h-[60%] w-[60%]" strokeWidth={2} />
