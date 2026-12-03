@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { playSound } from '@/utils/sound'
 
 export interface TrackItem {
   videoId: string
@@ -136,6 +137,7 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
 
       if (autoPlay) {
         setIsBuffering(true)
+        playSound('loading', { emphasis: 'subtle' })
         player.loadVideoById(nextTrack.videoId)
       } else {
         player.cueVideoById(nextTrack.videoId)
@@ -150,6 +152,8 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
 
     let disposed = false
     let ready = false
+
+    playSound('loading', { emphasis: 'subtle' })
 
     // Si en este tiempo el reproductor no quedó listo, se muestra el error
     const readyTimeout = window.setTimeout(() => {
@@ -263,6 +267,7 @@ export function useYouTubePlayer(tracks: TrackItem[]) {
       player.pauseVideo()
     } else {
       setIsBuffering(true)
+      playSound('loading', { emphasis: 'subtle' })
       player.playVideo()
     }
   }, [isReady])

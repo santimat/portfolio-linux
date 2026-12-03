@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { toast } from 'sonner'
+import { notify } from '@/utils/notify'
+import { playSound } from '@/utils/sound'
 
 export interface FeedbackEntry {
   id: string
@@ -99,6 +100,7 @@ export function useFeedback() {
       const trimmedMessage = message.trim()
 
       if (trimmedName.length < 2 || trimmedName.length > 40) {
+        playSound('error', { emphasis: 'subtle' })
         return {
           ok: false,
           kind: 'validation',
@@ -107,6 +109,7 @@ export function useFeedback() {
       }
 
       if (trimmedMessage.length < 3 || trimmedMessage.length > 300) {
+        playSound('error', { emphasis: 'subtle' })
         return {
           ok: false,
           kind: 'validation',
@@ -133,6 +136,7 @@ export function useFeedback() {
         }
 
         if (response.status === 429) {
+          playSound('warning')
           return {
             ok: false,
             kind: 'rate-limit',
@@ -141,6 +145,7 @@ export function useFeedback() {
         }
 
         if (!response.ok || !data.item) {
+          playSound('error')
           return {
             ok: false,
             kind: 'error',
@@ -151,11 +156,12 @@ export function useFeedback() {
         const createdItem = data.item
         setItems((prev) => [createdItem, ...prev])
         setLoadError(null)
-        toast.success('¡Gracias por tu feedback!', {
+        notify.success('¡Gracias por tu feedback!', {
           description: 'Tu comentario ya se publicó en el muro.',
         })
         return { ok: true }
       } catch {
+        playSound('error')
         return {
           ok: false,
           kind: 'error',

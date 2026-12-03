@@ -30,6 +30,7 @@ export function MainView() {
         icon: Folder,
         defaultPosition: layout.projects.position,
         defaultSize: layout.projects.size,
+        silent: true,
       })
     }
     openWindow({
@@ -38,6 +39,7 @@ export function MainView() {
       icon: User,
       defaultPosition: layout.about.position,
       defaultSize: layout.about.size,
+      silent: true,
     })
   }, [openWindow])
 

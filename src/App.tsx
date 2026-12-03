@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { toast } from 'sonner'
 import { AppToaster } from '@/components/AppToaster'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { setupGlobalSounds } from '@/utils/sound'
 
 const DesktopShell = lazy(() => import('@/components/layout/DesktopShell'))
 const MobileShell = lazy(() => import('@/components/mobile/MobileShell'))
@@ -14,6 +15,8 @@ function AppShellFallback() {
 
 function App() {
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
+
+  useEffect(() => setupGlobalSounds(), [])
 
   // En desktop la bienvenida aparece en la barra superior (TopPanel)
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { notify } from '@/utils/notify'
 
 export const CONTACT_EMAIL = 'santinomaturo1@gmail.com'
 
@@ -13,7 +13,7 @@ export async function handleEmailContact() {
     copied = false
   }
 
-  toast(copied ? 'Email copiado' : 'Mi email', {
+  const options = {
     description: CONTACT_EMAIL,
     duration: 8000,
     action: {
@@ -22,5 +22,11 @@ export async function handleEmailContact() {
         window.location.href = `mailto:${CONTACT_EMAIL}`
       },
     },
-  })
+  }
+
+  if (copied) {
+    notify.success('Email copiado', options)
+  } else {
+    notify.warning('Mi email', options)
+  }
 }

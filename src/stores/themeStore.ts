@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { playSound } from '@/utils/sound'
 
 export type ThemeMode = 'system' | 'dark' | 'light'
 export type ResolvedTheme = 'dark' | 'light'
@@ -176,7 +177,7 @@ interface ThemeState {
 
 const initialThemeMode = getInitialThemeMode()
 
-export const useThemeStore = create<ThemeState>((set) => ({
+export const useThemeStore = create<ThemeState>((set, get) => ({
   accentId: getInitialAccentId(),
   themeMode: initialThemeMode,
   resolvedTheme: resolveTheme(initialThemeMode),
@@ -194,12 +195,18 @@ export const useThemeStore = create<ThemeState>((set) => ({
   },
 
   setThemeMode: (mode) => {
+    const prevMode = get().themeMode
     const resolved = resolveTheme(mode)
     applyThemeToRoot(resolved)
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, mode)
     } catch {
       // Ignore storage errors in restricted environments
+    }
+    if (mode !== prevMode) {
+      playSound('toggle', {
+        direction: resolved === 'light' ? 'forward' : 'back',
+      })
     }
     set({ themeMode: mode, resolvedTheme: resolved })
   },

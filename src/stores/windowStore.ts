@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { create } from 'zustand'
 import { useActiveAppStore } from '@/stores/activeAppStore'
 import type { SnapZone } from '@/utils/snap'
+import { playSound } from '@/utils/sound'
 
 export interface WindowItem {
   id: string
@@ -28,6 +29,7 @@ export interface OpenWindowInput {
   minHeight?: number
   initialSnapZone?: SnapZone | null
   payload?: Record<string, unknown>
+  silent?: boolean
 }
 
 interface WindowState {
@@ -77,6 +79,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     const existing = windows.find((win) => win.id === input.id)
 
     if (existing) {
+      const wasMinimized = existing.isMinimized
       const updatedWin: WindowItem = {
         ...existing,
         title: input.title,
@@ -91,6 +94,9 @@ export const useWindowStore = create<WindowState>((set, get) => ({
         topZIndex: nextZ,
       })
       syncActiveApp(updatedWin)
+      if (wasMinimized && !input.silent) {
+        playSound('open')
+      }
       return
     }
 
@@ -116,6 +122,9 @@ export const useWindowStore = create<WindowState>((set, get) => ({
       topZIndex: nextZ,
     })
     syncActiveApp(newWin)
+    if (!input.silent) {
+      playSound('open')
+    }
   },
 
   closeWindow: (id) => {
@@ -209,6 +218,7 @@ export const useWindowStore = create<WindowState>((set, get) => ({
       return
     }
 
+    const wasMinimized = target.isMinimized
     const nextZ = topZIndex + 1
     const updatedWin: WindowItem = {
       ...target,
@@ -222,6 +232,9 @@ export const useWindowStore = create<WindowState>((set, get) => ({
       topZIndex: nextZ,
     })
     syncActiveApp(updatedWin)
+    if (wasMinimized) {
+      playSound('open')
+    }
   },
 
   unfocusAll: () => {
