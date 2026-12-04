@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, FolderOpen } from 'lucide-react'
+import { BriefcaseBusiness, FolderOpen, HeartPulse } from 'lucide-react'
 import { useState } from 'react'
 import gestiONIcon from '@/assets/icons/gestiON.svg'
 import unluCorrelativas from '@/assets/icons/unlu-correlativas.svg'
@@ -63,6 +63,13 @@ const PROJECTS: ProjectItem[] = [
     url: 'https://santinomaturo.dev',
     icon: BriefcaseBusiness,
   },
+  {
+    id:"data-analysis-mental-health",
+    name: "Analisis de datos, Salud mental y burnout",
+    description: "Resultados encontrados del analisis de una dataset de salud mental y burnout en trabajadores del mundo tech 2026"
+    url:"https://mental-health.nagarestudio.site/",
+    icon: HeartPulse,
+  }
 ]
 
 const VIEW_STORAGE_KEY = 'projects-view'
