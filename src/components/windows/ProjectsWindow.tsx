@@ -66,7 +66,7 @@ const PROJECTS: ProjectItem[] = [
   {
     id:"data-analysis-mental-health",
     name: "Analisis de datos, Salud mental y burnout",
-    description: "Resultados encontrados del analisis de una dataset de salud mental y burnout en trabajadores del mundo tech 2026"
+    description: "Resultados encontrados del analisis de una dataset de salud mental y burnout en trabajadores del mundo tech 2026",
     url:"https://mental-health.nagarestudio.site/",
     icon: HeartPulse,
   }
