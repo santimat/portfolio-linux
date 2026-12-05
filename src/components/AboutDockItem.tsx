@@ -1,8 +1,8 @@
 import { User } from 'lucide-react'
-import meImg from '@/assets/img/me.webp'
 import { DockContextMenu } from '@/components/DockContextMenu'
 import { DockButton } from '@/components/layout/DockButton'
 import { useWindowActions, useWindowStatus } from '@/hooks/useWindows'
+import { ME_AVATAR_FALLBACK, ME_AVATAR_SRCSET } from '@/utils/avatarImage'
 
 interface AboutDockItemProps {
   openMenuId: string | null
@@ -57,7 +57,11 @@ export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
       }
     >
       <img
-        src={meImg}
+        src={ME_AVATAR_FALLBACK}
+        srcSet={ME_AVATAR_SRCSET}
+        sizes="44px"
+        width={44}
+        height={44}
         alt=""
         aria-hidden="true"
         decoding="async"

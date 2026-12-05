@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { ChevronRight, User } from 'lucide-react'
 import { memo } from 'react'
-import meImg from '@/assets/img/me.webp'
 import { useWindowActions } from '@/hooks/useWindows'
+import { ME_AVATAR_FALLBACK, ME_AVATAR_SRCSET } from '@/utils/avatarImage'
 import { transition } from '@/utils/motion'
 
 export const MobileHeroWidget = memo(function MobileHeroWidget() {
@@ -36,7 +36,11 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
       {/* Avatar */}
       <div className="relative h-18 w-18 shrink-0 overflow-hidden rounded-[20px] border border-surface-border-hover bg-void-50/60 pt-1 shadow-dock">
         <img
-          src={meImg}
+          src={ME_AVATAR_FALLBACK}
+          srcSet={ME_AVATAR_SRCSET}
+          sizes="72px"
+          width={72}
+          height={72}
           alt="Santino Maturo"
           decoding="async"
           draggable={false}
@@ -44,18 +48,26 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
         />
       </div>
 
-      {/* Identidad minimalista */}
+      {/* Identidad y propuesta de valor */}
       <div className="relative min-w-0 flex-1">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-void-50/55 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-state-success" />
-          <span>Software Dev</span>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <h1 className="text-lg font-semibold leading-tight tracking-tight text-ink">
+            Santino Maturo
+          </h1>
+          <span className="text-xs text-ink-faint">@sant1mat</span>
         </div>
 
-        <h1 className="mt-1.5 truncate text-lg font-semibold tracking-tight text-ink">
-          Santino Maturo
-        </h1>
+        <p className="mt-1 text-[13px] font-medium leading-snug text-ink-muted">
+          Fullstack · foco en backend
+        </p>
 
-        <p className="text-xs text-ink-muted">@santimat</p>
+        <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-ink">
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-state-success"
+          />
+          <span>Sobre mí</span>
+        </div>
       </div>
 
       <ChevronRight

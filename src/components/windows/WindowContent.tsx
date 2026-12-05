@@ -3,6 +3,10 @@ import { AboutWindow } from '@/components/windows/AboutWindow'
 import { ProjectsWindow } from '@/components/windows/ProjectsWindow'
 import { StackWindow } from '@/components/windows/StackWindow'
 import { WindowLoadingFallback } from '@/components/windows/WindowLoadingFallback'
+import {
+  type WindowVariant,
+  WindowVariantProvider,
+} from '@/components/windows/windowVariant'
 import { BROWSER_WINDOW_PREFIX } from '@/hooks/useBrowserWindow'
 import { IMAGE_VIEWER_PREFIX } from '@/hooks/useImageViewer'
 import type { WindowItem } from '@/hooks/useWindows'
@@ -29,9 +33,13 @@ const XWindow = lazy(() => import('@/components/windows/XWindow'))
 
 interface WindowContentProps {
   windowItem: WindowItem
+  variant?: WindowVariant
 }
 
-export function WindowContent({ windowItem }: WindowContentProps) {
+export function WindowContent({
+  windowItem,
+  variant = 'desktop',
+}: WindowContentProps) {
   let content = null
 
   if (windowItem.id.startsWith(IMAGE_VIEWER_PREFIX)) {
@@ -97,7 +105,11 @@ export function WindowContent({ windowItem }: WindowContentProps) {
 
   if (!content) return null
 
-  return <Suspense fallback={<WindowLoadingFallback />}>{content}</Suspense>
+  return (
+    <WindowVariantProvider value={variant}>
+      <Suspense fallback={<WindowLoadingFallback />}>{content}</Suspense>
+    </WindowVariantProvider>
+  )
 }
 
 export default WindowContent

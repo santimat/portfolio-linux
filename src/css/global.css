@@ -46,6 +46,7 @@
   --shadow-dock: 0 10px 40px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --shadow-accent-glow: 0 0 20px 2px rgba(142, 21, 35, 0.25);
   --shadow-glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  --shadow-control: inset 0 0 0 0.5px rgba(0, 0, 0, 0.25);
 
   /* Blur */
   --blur-xs: 2px;
@@ -54,6 +55,7 @@
   /* Radios */
   --radius-window: 14px;
   --radius-dock: 20px;
+  --radius-tile: 16px;
   --radius-icon: 10px;
 }
 
@@ -129,6 +131,12 @@
   will-change: transform;
 }
 
+.desktop-waves-paused .desktop-wave-1,
+.desktop-waves-paused .desktop-wave-2,
+.desktop-waves-paused .desktop-wave-3 {
+  animation-play-state: paused;
+}
+
 /* Ecualizador del indicador de música en la barra superior */
 @keyframes panel-eq {
   0%,
@@ -145,8 +153,24 @@
   animation: panel-eq 0.9s ease-in-out infinite;
 }
 
+/* Pista sutil de primera visita en mobile: asoma el borde de la página 2 */
+@keyframes mobile-page-peek {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  45% {
+    transform: translate3d(-32px, 0, 0);
+  }
+}
+
+.mobile-page-peek {
+  animation: mobile-page-peek 0.95s cubic-bezier(0.32, 0.72, 0, 1) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .panel-eq-bar {
+  .panel-eq-bar,
+  .mobile-page-peek {
     animation: none;
   }
 
@@ -168,6 +192,11 @@
 /* Modo claro */
 :root {
   color-scheme: dark;
+
+  /* Scrollbar: un solo par de tokens para el fallback estándar y WebKit */
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.24);
+  --label-shadow-pattern: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 :root[data-theme='light'] {
@@ -192,6 +221,11 @@
   --shadow-window-idle: 0 8px 24px -14px rgba(15, 18, 24, 0.14), 0 0 0 1px rgba(18, 20, 24, 0.07);
   --shadow-dock: 0 10px 32px -10px rgba(15, 18, 24, 0.18), 0 0 0 1px rgba(18, 20, 24, 0.08);
   --shadow-glass-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+  --shadow-control: inset 0 0 0 0.5px rgba(18, 20, 24, 0.22);
+
+  --scrollbar-thumb: rgba(18, 20, 24, 0.18);
+  --scrollbar-thumb-hover: rgba(18, 20, 24, 0.32);
+  --label-shadow-pattern: 0 1px 3px rgba(244, 242, 238, 0.95), 0 0 6px rgba(244, 242, 238, 0.85);
 }
 
 :root[data-theme='light'] .bg-desktop-gradient {
@@ -335,11 +369,11 @@
   cursor: var(--cursor-nesw-resize) !important;
 }
 
-/* Scrollbar integrada estilo vidrio */
+/* Scrollbar integrada estilo vidrio (los colores salen de los tokens del tema) */
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
 }
 
@@ -353,7 +387,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--scrollbar-thumb);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -361,19 +395,11 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(255, 255, 255, 0.24);
-}
-
-:root[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background-color: rgba(18, 20, 24, 0.18);
-}
-
-:root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(18, 20, 24, 0.32);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: color-mix(in srgb, var(--color-accent) 75%, rgba(255, 255, 255, 0.25));
+  background-color: color-mix(in srgb, var(--color-accent) 75%, var(--scrollbar-thumb-hover));
 }
 
 ::-webkit-scrollbar-corner {

@@ -1,43 +1,34 @@
 import { motion } from 'framer-motion'
-import { transition } from '@/utils/motion'
 import {
   AtSign,
   BriefcaseBusiness,
   Code2,
   type LucideIcon,
-  User,
 } from 'lucide-react'
 import { memo } from 'react'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
 import xIcon from '@/assets/icons/x.svg'
-import meImg from '@/assets/img/me.webp'
 import { useWindowActions } from '@/hooks/useWindows'
+import { transition } from '@/utils/motion'
 
 interface MobileDockItem {
   id: string
   windowId: string
   label: string
   iconSrc: string
+  iconClassName: string
   windowIcon: LucideIcon
   invert?: boolean
-  isAvatar?: boolean
 }
 
 const MOBILE_DOCK_ITEMS: MobileDockItem[] = [
-  {
-    id: 'about',
-    windowId: 'about',
-    label: 'Sobre mí',
-    iconSrc: meImg,
-    windowIcon: User,
-    isAvatar: true,
-  },
   {
     id: 'x',
     windowId: 'social-x',
     label: 'X',
     iconSrc: xIcon,
+    iconClassName: 'h-6 w-6',
     windowIcon: AtSign,
     invert: true,
   },
@@ -46,6 +37,7 @@ const MOBILE_DOCK_ITEMS: MobileDockItem[] = [
     windowId: 'social-linkedin',
     label: 'LinkedIn',
     iconSrc: linkedinIcon,
+    iconClassName: 'h-[30px] w-[30px]',
     windowIcon: BriefcaseBusiness,
     invert: true,
   },
@@ -54,6 +46,7 @@ const MOBILE_DOCK_ITEMS: MobileDockItem[] = [
     windowId: 'social-github',
     label: 'GitHub',
     iconSrc: githubIcon,
+    iconClassName: 'h-[26px] w-[26px]',
     windowIcon: Code2,
   },
 ]
@@ -64,9 +57,9 @@ export const MobileDock = memo(function MobileDock() {
   return (
     <nav
       aria-label="Dock"
-      className="relative z-20 mx-auto w-full max-w-sm px-4 pb-3"
+      className="relative z-20 mx-auto flex w-full max-w-sm justify-center pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
     >
-      <div className="grid grid-cols-4 place-items-center gap-3 rounded-[26px] border border-surface-border bg-surface bg-glass-panel px-4 py-3 shadow-dock shadow-glass-inset backdrop-blur-glass">
+      <div className="inline-grid grid-cols-3 place-items-center gap-4 rounded-[26px] border border-surface-border bg-surface bg-glass-panel px-5 py-3 shadow-dock shadow-glass-inset backdrop-blur-glass">
         {MOBILE_DOCK_ITEMS.map((item) => (
           <motion.button
             key={item.id}
@@ -81,9 +74,7 @@ export const MobileDock = memo(function MobileDock() {
               })
             }
             aria-label={item.label}
-            className={`flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-[15px] border border-surface-border bg-surface shadow-glass-inset ${
-              item.isAvatar ? 'pt-0.5' : 'p-3'
-            }`}
+            className="flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-tile border border-surface-border bg-surface shadow-glass-inset"
           >
             <img
               src={item.iconSrc}
@@ -91,11 +82,9 @@ export const MobileDock = memo(function MobileDock() {
               aria-hidden="true"
               decoding="async"
               draggable={false}
-              className={
-                item.isAvatar
-                  ? 'h-full w-full object-cover object-top'
-                  : `h-full w-full object-contain ${item.invert ? 'icon-adaptive' : ''}`
-              }
+              className={`object-contain ${item.iconClassName} ${
+                item.invert ? 'icon-adaptive' : ''
+              }`}
             />
           </motion.button>
         ))}

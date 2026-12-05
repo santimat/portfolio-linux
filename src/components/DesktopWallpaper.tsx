@@ -6,25 +6,37 @@ const SpidermanWallpaper = lazy(
   () => import('@/components/wallpapers/SpidermanWallpaper'),
 )
 
-export const DesktopWallpaper = memo(function DesktopWallpaper() {
-  const { wallpaperId } = useTheme()
+interface DesktopWallpaperProps {
+  paused?: boolean
+}
+
+export const DesktopWallpaper = memo(function DesktopWallpaper({
+  paused = false,
+}: DesktopWallpaperProps) {
+  const { wallpaperId, wallpaperTone } = useTheme()
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${
+        paused ? 'desktop-waves-paused' : ''
+      }`}
     >
       {/* Olas base animadas (presentes en los modos de gradiente/ASCII/geométricos) */}
-      {wallpaperId !== 'spiderman' && (
+      {wallpaperTone === 'pattern' && (
         <>
-          <div className="desktop-wave-1 absolute -left-[18%] -top-[20%] h-[85%] w-[85%] blur-3xl" />
-          <div className="desktop-wave-2 absolute -bottom-[22%] -right-[16%] h-[82%] w-[82%] blur-3xl" />
-          <div className="desktop-wave-3 absolute left-[28%] top-[6%] h-[68%] w-[68%] blur-3xl" />
+          <div className="desktop-wave-1 absolute -left-[18%] -top-[20%] h-[85%] w-[85%] blur-2xl md:blur-3xl" />
+          <div className="desktop-wave-2 absolute -bottom-[22%] -right-[16%] h-[82%] w-[82%] blur-2xl md:blur-3xl" />
+          <div className="desktop-wave-3 absolute left-[28%] top-[6%] h-[68%] w-[68%] blur-2xl md:blur-3xl" />
         </>
       )}
 
-      {wallpaperId === 'ascii-waves' && <AsciiBackground variant="waves" />}
-      {wallpaperId === 'ascii-matrix' && <AsciiBackground variant="matrix" />}
+      {wallpaperId === 'ascii-waves' && (
+        <AsciiBackground variant="waves" paused={paused} />
+      )}
+      {wallpaperId === 'ascii-matrix' && (
+        <AsciiBackground variant="matrix" paused={paused} />
+      )}
 
       {wallpaperId === 'dot-grid' && (
         <div

@@ -20,6 +20,7 @@ import {
   type SudokuDifficulty,
   type SudokuPuzzle,
 } from '@/components/sudoku/sudokuEngine'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import { type GameId, useGameLeaderboard } from '@/hooks/useGameLeaderboard'
 import { useTheme } from '@/hooks/useTheme'
 import { useWindowStatus } from '@/hooks/useWindows'
@@ -64,6 +65,11 @@ function cloneNotes(notes: number[][]): number[][] {
   return notes.map((cellNotes) => [...cellNotes])
 }
 
+// Tinte del acento activo atado al token CSS (se actualiza solo al cambiar acento o tema)
+function accentTint(alpha: number) {
+  return `color-mix(in srgb, var(--color-accent) ${Math.round(alpha * 100)}%, transparent)`
+}
+
 function getSudokuGameId(level: SudokuDifficulty): GameId {
   return `sudoku-${level}`
 }
@@ -71,6 +77,7 @@ function getSudokuGameId(level: SudokuDifficulty): GameId {
 export function SudokuWindow() {
   const { currentAccent, resolvedTheme } = useTheme()
   const { isFocused } = useWindowStatus('sudoku')
+  const isMobile = useWindowVariant() === 'mobile'
   const isLight = resolvedTheme === 'light'
 
   const [difficulty, setDifficulty] = useState<SudokuDifficulty>('easy')
@@ -406,18 +413,22 @@ export function SudokuWindow() {
   const outerBorderColor = `color-mix(in srgb, var(--color-accent) ${isLight ? '45%' : '55%'}, var(--color-surface-border))`
 
   return (
-    <div className="relative flex flex-1 flex-col items-center gap-3 select-none">
+    <div
+      className={`relative flex flex-1 flex-col items-center select-none ${
+        isMobile ? 'gap-2' : 'gap-3'
+      }`}
+    >
       {/* Brillo ambiental sutil sincronizado con el acento */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-10 left-1/2 h-40 w-72 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-300"
         style={{
-          backgroundColor: `rgba(${currentAccent.rgb}, ${isLight ? 0.14 : 0.22})`,
+          backgroundColor: accentTint(isLight ? 0.14 : 0.22),
         }}
       />
 
       {/* Barra superior: selector de dificultad + métricas */}
-      <div className="relative z-10 flex w-full max-w-[432px] flex-wrap items-center justify-between gap-2">
+      <div className="relative z-10 flex w-full max-w-[432px] flex-wrap items-center justify-between gap-1.5">
         <div
           role="radiogroup"
           aria-label="Dificultad de Sudoku"
@@ -432,7 +443,9 @@ export function SudokuWindow() {
                 role="radio"
                 aria-checked={isActive}
                 onClick={() => startNewGame(level)}
-                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`cursor-pointer rounded-full px-2.5 text-xs font-medium transition-all ${
+                  isMobile ? 'min-h-8 py-1' : 'py-1'
+                } ${
                   isActive
                     ? 'bg-accent text-white shadow-accent-glow'
                     : 'text-ink-muted hover:text-ink'
@@ -445,7 +458,7 @@ export function SudokuWindow() {
         </div>
 
         <div className="flex items-center gap-1.5 text-xs">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-surface px-2.5 py-1 text-ink-muted">
+          <div className="inline-flex items-center gap-1 rounded-full border border-surface-border bg-surface px-2.5 py-1 text-ink-muted">
             <span>Errores:</span>
             <span
               className={`font-semibold tabular-nums ${
@@ -457,10 +470,10 @@ export function SudokuWindow() {
           </div>
 
           <div
-            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono font-semibold tabular-nums text-ink"
+            className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono font-semibold tabular-nums text-ink"
             style={{
-              borderColor: `rgba(${currentAccent.rgb}, ${isLight ? 0.28 : 0.4})`,
-              backgroundColor: `rgba(${currentAccent.rgb}, ${isLight ? 0.08 : 0.14})`,
+              borderColor: accentTint(isLight ? 0.28 : 0.4),
+              backgroundColor: accentTint(isLight ? 0.08 : 0.14),
             }}
           >
             {formatTime(elapsedSeconds)}
@@ -469,7 +482,9 @@ export function SudokuWindow() {
           <button
             type="button"
             onClick={() => openLeaderboard(difficulty)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-surface-border bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-surface-border bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover ${
+              isMobile ? 'min-h-8 py-1' : 'py-1'
+            }`}
           >
             <Trophy
               aria-hidden="true"
@@ -481,15 +496,21 @@ export function SudokuWindow() {
         </div>
       </div>
 
-      {/* Tablero 9x9 */}
-      <div className="relative z-10 w-full max-w-[432px]">
+      {/* Tablero 9x9: en mobile se escala también por altura para entrar en 375×667 sin scroll */}
+      <div
+        className={`relative z-10 w-full ${
+          isMobile
+            ? 'max-w-[min(100%,432px,calc(100dvh-356px))]'
+            : 'max-w-[432px]'
+        }`}
+      >
         <div
           role="grid"
           aria-label="Tablero de Sudoku 9 por 9"
           className="grid aspect-square w-full grid-cols-9 grid-rows-9 overflow-hidden rounded-xl border-2 bg-void-50/75 backdrop-blur-md transition-colors duration-200"
           style={{
             borderColor: outerBorderColor,
-            boxShadow: `0 12px 32px -12px rgba(${currentAccent.rgb}, ${isLight ? 0.22 : 0.35})`,
+            boxShadow: `0 12px 32px -12px ${accentTint(isLight ? 0.22 : 0.35)}`,
           }}
         >
           {board.map((value, index) => {
@@ -511,17 +532,15 @@ export function SudokuWindow() {
 
             let backgroundColor = 'transparent'
             if (isSelected) {
-              backgroundColor = `rgba(${currentAccent.rgb}, ${isLight ? 0.24 : 0.34})`
+              backgroundColor = accentTint(isLight ? 0.24 : 0.34)
             } else if (isWrong || isConflictGiven) {
-              backgroundColor = 'rgba(248, 113, 113, 0.16)'
+              backgroundColor = 'color-mix(in srgb, var(--color-state-danger) 16%, transparent)'
             } else if (isSameDigit) {
-              backgroundColor = `rgba(${currentAccent.rgb}, ${isLight ? 0.15 : 0.24})`
+              backgroundColor = accentTint(isLight ? 0.15 : 0.24)
             } else if (isRelated) {
-              backgroundColor = `rgba(${currentAccent.rgb}, ${isLight ? 0.06 : 0.1})`
+              backgroundColor = accentTint(isLight ? 0.06 : 0.1)
             } else if (isGiven) {
-              backgroundColor = isLight
-                ? 'rgba(18, 20, 24, 0.03)'
-                : 'rgba(255, 255, 255, 0.025)'
+              backgroundColor = 'color-mix(in srgb, var(--color-ink) 3%, transparent)'
             }
 
             const borderRightColor =
@@ -619,7 +638,7 @@ export function SudokuWindow() {
                 <span
                   className="flex h-10 w-10 items-center justify-center rounded-full"
                   style={{
-                    backgroundColor: `rgba(${currentAccent.rgb}, 0.2)`,
+                    backgroundColor: accentTint(0.2),
                     color: accentTextColor,
                   }}
                 >
@@ -673,13 +692,21 @@ export function SudokuWindow() {
         )}
       </div>
 
+      {/* Controles al alcance del pulgar en mobile */}
+      <div
+        className={`relative z-10 flex w-full max-w-[432px] flex-col ${
+          isMobile ? 'mt-auto gap-2' : 'gap-3'
+        }`}
+      >
       {/* Barra de acciones */}
-      <div className="relative z-10 grid w-full max-w-[432px] grid-cols-5 gap-1.5">
+      <div className="grid w-full grid-cols-5 gap-1.5">
         <button
           type="button"
           onClick={handleUndo}
           disabled={history.length === 0 || isWon}
-          className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface py-2 text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40"
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40 ${
+            isMobile ? 'min-h-11 py-1.5' : 'py-2'
+          }`}
         >
           <Undo2 aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Deshacer</span>
@@ -689,7 +716,9 @@ export function SudokuWindow() {
           type="button"
           onClick={handleErase}
           disabled={selectedIndex === null || isWon}
-          className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface py-2 text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40"
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40 ${
+            isMobile ? 'min-h-11 py-1.5' : 'py-2'
+          }`}
         >
           <Eraser aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Borrar</span>
@@ -700,7 +729,9 @@ export function SudokuWindow() {
           onClick={() => setIsNotesMode((prev) => !prev)}
           aria-pressed={isNotesMode}
           disabled={isWon}
-          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border py-2 text-[11px] font-medium transition-all disabled:opacity-40 ${
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border text-[11px] font-medium transition-all disabled:opacity-40 ${
+            isMobile ? 'min-h-11 py-1.5' : 'py-2'
+          } ${
             isNotesMode
               ? 'border-accent bg-accent text-white shadow-accent-glow'
               : 'border-surface-border bg-surface text-ink hover:border-surface-border-hover hover:bg-surface-hover'
@@ -714,7 +745,9 @@ export function SudokuWindow() {
           type="button"
           onClick={handleHint}
           disabled={isWon}
-          className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface py-2 text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40"
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover disabled:opacity-40 ${
+            isMobile ? 'min-h-11 py-1.5' : 'py-2'
+          }`}
         >
           <Lightbulb
             aria-hidden="true"
@@ -727,7 +760,9 @@ export function SudokuWindow() {
         <button
           type="button"
           onClick={() => startNewGame(difficulty)}
-          className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface py-2 text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-surface-border bg-surface text-[11px] font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover ${
+            isMobile ? 'min-h-11 py-1.5' : 'py-2'
+          }`}
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Nuevo</span>
@@ -735,7 +770,7 @@ export function SudokuWindow() {
       </div>
 
       {/* Teclado numérico 1-9 */}
-      <div className="relative z-10 grid w-full max-w-[432px] grid-cols-9 gap-1.5">
+      <div className="grid w-full grid-cols-9 gap-1">
         {DIGITS.map((digit) => {
           const remaining = Math.max(0, 9 - digitCounts[digit])
           const isCompleted = remaining === 0
@@ -748,7 +783,9 @@ export function SudokuWindow() {
               onClick={() => handleDigitInput(digit)}
               disabled={isWon}
               aria-label={`Ingresar ${digit}, quedan ${remaining}`}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border py-1.5 transition-all active:scale-95 disabled:opacity-40 ${
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border transition-all active:scale-95 disabled:opacity-40 ${
+                isMobile ? 'min-h-11 py-1' : 'py-1.5'
+              } ${
                 isCompleted && !isNotesMode
                   ? 'border-surface-border bg-surface/35 opacity-45 hover:opacity-75'
                   : 'border-surface-border bg-surface hover:bg-surface-hover'
@@ -757,7 +794,7 @@ export function SudokuWindow() {
                 isSelectedDigit
                   ? {
                       borderColor: 'var(--color-accent)',
-                      backgroundColor: `rgba(${currentAccent.rgb}, ${isLight ? 0.16 : 0.26})`,
+                      backgroundColor: accentTint(isLight ? 0.16 : 0.26),
                     }
                   : undefined
               }
@@ -777,13 +814,14 @@ export function SudokuWindow() {
       </div>
 
       {/* Pie discreto con récord y atajos */}
-      <div className="relative z-10 flex w-full max-w-[432px] items-center justify-between text-[11px] text-ink-faint">
+      <div className="flex w-full items-center justify-between text-[11px] text-ink-faint">
         <span>
           {bestForDifficulty !== undefined
             ? `Mejor (${DIFFICULTY_META[difficulty].label}): ${formatTime(bestForDifficulty)}`
             : `Sin récord en ${DIFFICULTY_META[difficulty].label}`}
         </span>
-        <span className="hidden sm:inline">Flechas · 1-9 · N notas</span>
+        {!isMobile && <span>Flechas · 1-9 · N notas</span>}
+      </div>
       </div>
 
       {/* Modal inicial para pedir el nombre (compartido entre todos los juegos) */}

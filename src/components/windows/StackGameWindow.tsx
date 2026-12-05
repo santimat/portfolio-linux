@@ -6,6 +6,7 @@ import {
   type GamePhase,
   StackGameEngine,
 } from '@/components/stack-game/stackGameEngine'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useStackLeaderboard } from '@/hooks/useStackLeaderboard'
 import { useTheme } from '@/hooks/useTheme'
 
@@ -13,6 +14,7 @@ const RESTART_GUARD_MS = 350
 
 export function StackGameWindow() {
   const { currentAccent, resolvedTheme } = useTheme()
+  const isMobile = useWindowVariant() === 'mobile'
   const {
     playerName,
     bestScore,
@@ -143,7 +145,11 @@ export function StackGameWindow() {
   }, [isBlocked, triggerAction])
 
   return (
-    <div className="relative flex h-full min-h-[430px] flex-1 flex-col overflow-hidden rounded-xl border border-surface-border bg-void/45 select-none">
+    <div
+      className={`relative flex h-full flex-1 flex-col overflow-hidden rounded-xl border border-surface-border bg-void/45 select-none ${
+        isMobile ? 'min-h-[380px]' : 'min-h-[430px]'
+      }`}
+    >
       {/* Canvas 3D interactivo */}
       <div
         ref={canvasHostRef}
@@ -179,7 +185,9 @@ export function StackGameWindow() {
                 setIsLeaderboardOpen(true)
                 void fetchLeaderboard()
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-3 text-xs font-medium text-ink backdrop-blur-md transition-colors hover:border-surface-border-hover hover:bg-surface-hover ${
+                isMobile ? 'min-h-10 py-1.5' : 'px-2.5 py-1'
+              }`}
             >
               <Trophy
                 aria-hidden="true"
@@ -208,11 +216,17 @@ export function StackGameWindow() {
           <div className="rounded-xl border border-surface-border bg-void-50/80 px-4 py-3 shadow-window backdrop-blur-md">
             <p className="text-sm font-semibold text-ink">Stack Game 3D</p>
             <p className="mt-1 text-xs text-ink-muted">
-              Apretá{' '}
-              <kbd className="rounded border border-surface-border-hover bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink">
-                Espacio
-              </kbd>{' '}
-              o tocá la pantalla para apilar
+              {isMobile ? (
+                'Tocá la pantalla para apilar'
+              ) : (
+                <>
+                  Apretá{' '}
+                  <kbd className="rounded border border-surface-border-hover bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                    Espacio
+                  </kbd>{' '}
+                  o tocá la pantalla para apilar
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -250,7 +264,9 @@ export function StackGameWindow() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.restart()}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95"
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95 ${
+                  isMobile ? 'min-h-11 py-2.5 text-sm' : 'py-2'
+                }`}
               >
                 <RotateCcw
                   aria-hidden="true"
@@ -266,7 +282,9 @@ export function StackGameWindow() {
                   setIsLeaderboardOpen(true)
                   void fetchLeaderboard()
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover ${
+                  isMobile ? 'min-h-11 py-2.5 text-sm' : 'py-2'
+                }`}
               >
                 <Trophy
                   aria-hidden="true"
@@ -277,9 +295,11 @@ export function StackGameWindow() {
               </button>
             </div>
 
-            <span className="text-[11px] text-ink-faint">
-              O apretá Espacio para reiniciar
-            </span>
+            {!isMobile && (
+              <span className="text-[11px] text-ink-faint">
+                O apretá Espacio para reiniciar
+              </span>
+            )}
           </div>
         </div>
       )}
@@ -288,7 +308,7 @@ export function StackGameWindow() {
       {hasPlayerName && phase === 'playing' && !isLeaderboardOpen && (
         <div className="pointer-events-none relative z-10 mt-auto pb-3 text-center">
           <span className="rounded-full bg-void-50/55 px-2.5 py-1 text-[11px] text-ink-muted backdrop-blur-xs">
-            Espacio / Click para soltar
+            {isMobile ? 'Tocá para soltar' : 'Espacio / Click para soltar'}
           </span>
         </div>
       )}

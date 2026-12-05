@@ -1,14 +1,31 @@
 import { Toaster } from 'sonner'
 import { useTheme } from '@/hooks/useTheme'
 
-export function AppToaster() {
+interface AppToasterProps {
+  isMobile?: boolean
+}
+
+export function AppToaster({ isMobile = false }: AppToasterProps) {
   const { resolvedTheme } = useTheme()
 
   return (
     <Toaster
       theme={resolvedTheme}
-      position="top-right"
-      offset={{ top: 44, right: 16 }}
+      position={isMobile ? 'top-center' : 'top-right'}
+      offset={
+        isMobile
+          ? { top: 'calc(3rem + env(safe-area-inset-top, 0px))' }
+          : { top: 44, right: 16 }
+      }
+      mobileOffset={
+        isMobile
+          ? {
+              top: 'calc(3rem + env(safe-area-inset-top, 0px))',
+              left: 16,
+              right: 16,
+            }
+          : undefined
+      }
       toastOptions={{
         style: {
           background: 'var(--color-void-50)',

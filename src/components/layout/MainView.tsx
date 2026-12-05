@@ -44,7 +44,7 @@ export function MainView() {
   }, [openWindow])
 
   return (
-    <main className="relative h-dvh w-screen overflow-hidden bg-void bg-desktop-gradient pt-8 select-none">
+    <main aria-label="Escritorio" className="relative h-dvh w-screen overflow-hidden bg-void bg-desktop-gradient pt-8 select-none">
       <DesktopWallpaper />
 
       <div

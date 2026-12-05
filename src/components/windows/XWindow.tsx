@@ -42,7 +42,7 @@ export function XWindow() {
 
       <section
         data-theme={resolvedTheme}
-        className="x-tweets-wrapper flex flex-col gap-3"
+        className="x-tweets-wrapper flex max-w-full flex-col gap-3 overflow-x-hidden"
       >
         {TWEET_IDS.map((id) => (
           <Tweet key={id} id={id} />

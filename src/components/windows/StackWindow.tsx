@@ -1,4 +1,5 @@
 import { Cpu, Layers, Sparkles, Terminal } from 'lucide-react'
+import { Chip } from '@/components/ui/Chip'
 
 const TECH_GROUPS = [
   {
@@ -61,12 +62,7 @@ export function StackWindow() {
 
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-md border border-surface-border bg-void-50/70 px-2.5 py-0.5 text-xs text-ink"
-                  >
-                    {item}
-                  </span>
+                  <Chip key={item}>{item}</Chip>
                 ))}
               </div>
             </section>

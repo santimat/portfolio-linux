@@ -1,6 +1,7 @@
 import { ArrowUpRight, BookMarked } from 'lucide-react'
 import { memo } from 'react'
 import { GitHubRepoCard } from '@/components/github/GitHubRepoCard'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import type { GitHubErrorReason, GitHubRepo } from '@/hooks/useGitHubProfile'
 
 interface GitHubRepoListProps {
@@ -16,6 +17,8 @@ export const GitHubRepoList = memo(function GitHubRepoList({
   errorReason,
   profileUrl,
 }: GitHubRepoListProps) {
+  const isMobile = useWindowVariant() === 'mobile'
+
   return (
     <section className="flex flex-col gap-2.5">
       <div className="flex items-center gap-2 text-sm font-medium text-ink">
@@ -47,7 +50,9 @@ export const GitHubRepoList = memo(function GitHubRepoList({
             href={`${profileUrl}?tab=repositories`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              isMobile ? 'min-h-11 px-4 text-sm' : 'px-3 py-1.5'
+            }`}
           >
             <span>Ver repositorios en GitHub</span>
             <ArrowUpRight

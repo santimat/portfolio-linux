@@ -5,6 +5,7 @@ export type AsciiVariant = 'waves' | 'matrix'
 
 interface AsciiBackgroundProps {
   variant?: AsciiVariant
+  paused?: boolean
 }
 
 const WAVES_CHARS = ' .,:;-~=+*!()}{[]?/|czouvpU2#&@'
@@ -47,9 +48,15 @@ function sampleMatrixField(col: number, row: number): number {
 
 export const AsciiBackground = memo(function AsciiBackground({
   variant = 'waves',
+  paused = false,
 }: AsciiBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const pausedRef = useRef(paused)
   const { currentAccent, resolvedTheme } = useTheme()
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -210,6 +217,7 @@ export const AsciiBackground = memo(function AsciiBackground({
     }
 
     const handleMouseMove = (event: MouseEvent) => {
+      if (pausedRef.current) return
       const rect = canvas.getBoundingClientRect()
       const x = event.clientX - rect.left
       const y = event.clientY - rect.top
@@ -235,9 +243,13 @@ export const AsciiBackground = memo(function AsciiBackground({
 
     resize()
 
+    // En pantallas táctiles sin puntero fino no hace falta rastrear el rastro del mouse
+    const hasFinePointer = window.matchMedia('(pointer: fine)').matches
     window.addEventListener('resize', resize)
-    window.addEventListener('mousemove', handleMouseMove)
-    document.addEventListener('mouseleave', handleMouseLeave)
+    if (hasFinePointer) {
+      window.addEventListener('mousemove', handleMouseMove)
+      document.addEventListener('mouseleave', handleMouseLeave)
+    }
 
     return () => {
       if (rafId !== null) {
@@ -246,8 +258,10 @@ export const AsciiBackground = memo(function AsciiBackground({
       offscreen.width = 0
       offscreen.height = 0
       window.removeEventListener('resize', resize)
-      window.removeEventListener('mousemove', handleMouseMove)
-      document.removeEventListener('mouseleave', handleMouseLeave)
+      if (hasFinePointer) {
+        window.removeEventListener('mousemove', handleMouseMove)
+        document.removeEventListener('mouseleave', handleMouseLeave)
+      }
     }
   }, [currentAccent.rgb, resolvedTheme, variant])
 

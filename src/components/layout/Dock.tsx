@@ -56,6 +56,8 @@ export function Dock() {
   const [isRevealed, setIsRevealed] = useState(false)
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const isHoveredRef = useRef(false)
+  // Con teclado el dock también se revela: si el foco está adentro no se oculta
+  const hasFocusWithinRef = useRef(false)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clearHideTimer = useCallback(() => {
@@ -68,7 +70,7 @@ export function Dock() {
   const scheduleHide = useCallback(() => {
     clearHideTimer()
     hideTimerRef.current = setTimeout(() => {
-      if (!isHoveredRef.current) {
+      if (!isHoveredRef.current && !hasFocusWithinRef.current) {
         setIsRevealed(false)
       }
     }, HIDE_DELAY_MS)
@@ -150,7 +152,7 @@ export function Dock() {
 
       if (nearBottom) {
         revealDock()
-      } else if (!isHoveredRef.current) {
+      } else if (!isHoveredRef.current && !hasFocusWithinRef.current) {
         scheduleHide()
       }
     }
@@ -184,8 +186,7 @@ export function Dock() {
 
       <motion.nav
         ref={navRef}
-        aria-label="Dock"
-        aria-hidden={!isVisible}
+        aria-label="Dock de aplicaciones"
         initial={false}
         animate={
           isVisible
@@ -196,6 +197,19 @@ export function Dock() {
         onMouseEnter={() => {
           isHoveredRef.current = true
           revealDock()
+        }}
+        onFocus={() => {
+          hasFocusWithinRef.current = true
+          revealDock()
+        }}
+        onBlur={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            return
+          }
+          hasFocusWithinRef.current = false
+          if (shouldAutoHide && !isHoveredRef.current) {
+            scheduleHide()
+          }
         }}
         onMouseMove={(event) => pointerX.set(event.clientX)}
         onMouseLeave={() => {

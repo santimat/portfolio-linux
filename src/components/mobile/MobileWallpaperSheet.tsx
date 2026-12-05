@@ -1,8 +1,20 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  type PanInfo,
+  useDragControls,
+} from 'framer-motion'
 import { Check } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { WallpaperThumbnail } from '@/components/wallpapers/WallpaperThumbnail'
 import { useTheme } from '@/hooks/useTheme'
 import { transition } from '@/utils/motion'
+
+const DISMISS_OFFSET_Y = 85
+const DISMISS_VELOCITY_Y = 400
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 interface MobileWallpaperSheetProps {
   isOpen: boolean
@@ -17,10 +29,104 @@ export function MobileWallpaperSheet({
     accentId,
     presets,
     wallpaperId,
+    wallpaperTone,
     wallpapers,
     setAccent,
     setWallpaper,
   } = useTheme()
+
+  const sheetRef = useRef<HTMLElement>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
+  const wasOpenRef = useRef(false)
+  const dragControls = useDragControls()
+
+  useEffect(() => {
+    if (isOpen) {
+      wasOpenRef.current = true
+      const active = document.activeElement
+      triggerRef.current =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : null
+
+      const frame = requestAnimationFrame(() => {
+        const sheet = sheetRef.current
+        if (!sheet) return
+        const selectedRadio = sheet.querySelector<HTMLElement>(
+          '[role="radio"][aria-checked="true"]',
+        )
+        ;(selectedRadio ?? sheet).focus()
+      })
+
+      return () => cancelAnimationFrame(frame)
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false
+      const target =
+        triggerRef.current && triggerRef.current.isConnected
+          ? triggerRef.current
+          : document.querySelector<HTMLElement>(
+              'button[aria-label="Abrir Fondos"]',
+            )
+      triggerRef.current = null
+      requestAnimationFrame(() => target?.focus())
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+        return
+      }
+
+      if (event.key !== 'Tab') return
+      const sheet = sheetRef.current
+      if (!sheet) return
+
+      const focusables = Array.from(
+        sheet.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      )
+      if (focusables.length === 0) {
+        event.preventDefault()
+        sheet.focus()
+        return
+      }
+
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const active = document.activeElement
+
+      if (event.shiftKey) {
+        if (active === first || !sheet.contains(active)) {
+          event.preventDefault()
+          last.focus()
+        }
+      } else if (active === last || !sheet.contains(active)) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  const handleDragEnd = (
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    if (
+      info.offset.y > DISMISS_OFFSET_Y ||
+      info.velocity.y > DISMISS_VELOCITY_Y
+    ) {
+      onClose()
+    }
+  }
 
   return (
     <AnimatePresence>
@@ -29,13 +135,16 @@ export function MobileWallpaperSheet({
           {/* Área superior transparente para previsualizar el wallpaper en vivo */}
           <button
             type="button"
+            tabIndex={-1}
             aria-label="Cerrar selector de fondos"
             onClick={onClose}
             className="flex-1 cursor-default bg-transparent"
           />
 
-          {/* Bottom sheet estilo iOS */}
+          {/* Bottom sheet estilo iOS con drag-to-dismiss */}
           <motion.section
+            ref={sheetRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-wallpaper-title"
@@ -43,42 +152,50 @@ export function MobileWallpaperSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={transition.slow}
-            className="mx-auto w-full max-w-md rounded-t-[28px] border-t border-surface-border bg-void/80 bg-glass-panel px-4 pb-5 pt-2.5 text-ink shadow-window backdrop-blur-glass"
+            drag="y"
+            dragListener={false}
+            dragControls={dragControls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0.05, bottom: 0.7 }}
+            dragTransition={{ bounceStiffness: 420, bounceDamping: 36 }}
+            onDragEnd={handleDragEnd}
+            className="mx-auto w-full max-w-md rounded-t-[28px] border-t border-surface-border bg-void/90 bg-glass-panel px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-ink shadow-window backdrop-blur-glass focus:outline-none"
           >
-            {/* Grabber iOS */}
-            <div className="mb-3 flex justify-center">
-              <span
-                aria-hidden="true"
-                className="h-1 w-10 rounded-full bg-ink/30"
-              />
+            {/* Grabber iOS funcional para arrastrar hacia abajo */}
+            <div
+              aria-hidden="true"
+              onPointerDown={(event) => dragControls.start(event)}
+              className="flex cursor-grab touch-none justify-center py-3 active:cursor-grabbing"
+            >
+              <span className="h-1.5 w-11 rounded-full bg-ink/35" />
             </div>
 
-            <div className="mb-3.5 flex items-center justify-between px-0.5">
+            <div className="mb-3.5 flex items-center justify-between gap-2 px-0.5">
               <div>
                 <h2
                   id="mobile-wallpaper-title"
-                  className="text-sm font-semibold tracking-tight text-ink"
+                  className="text-[15px] font-semibold tracking-tight text-ink"
                 >
                   Fondo de pantalla
                 </h2>
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   Tocá un patrón para verlo en vivo
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="cursor-pointer rounded-full border border-surface-border bg-surface px-3.5 py-1 text-xs font-semibold text-ink transition-colors active:bg-surface-active"
+                className="min-h-10 cursor-pointer rounded-full border border-surface-border bg-surface px-4 text-xs font-semibold text-ink transition-colors active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Listo
               </button>
             </div>
 
-            {/* Grid de 6 wallpapers */}
+            {/* Grid de 6 wallpapers con miniaturas altas */}
             <div
               role="radiogroup"
               aria-label="Seleccionar fondo de pantalla"
-              className="grid grid-cols-3 gap-2"
+              className="grid grid-cols-3 gap-2.5"
             >
               {wallpapers.map((wp) => {
                 const isSelected = wp.id === wallpaperId
@@ -89,29 +206,31 @@ export function MobileWallpaperSheet({
                     type="button"
                     role="radio"
                     aria-checked={isSelected}
-                    whileTap={{ scale: 0.95 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => setWallpaper(wp.id)}
-                    className={`relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-1.5 text-left transition-colors ${
+                    className={`relative flex cursor-pointer flex-col gap-1.5 rounded-xl border p-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       isSelected
                         ? 'border-surface-border-hover bg-surface-active shadow-glass-inset'
                         : 'border-surface-border/70 bg-void-50/45 active:bg-surface-hover'
                     }`}
                   >
                     <div className="relative w-full">
-                      <WallpaperThumbnail id={wp.id} className="h-12" />
+                      <WallpaperThumbnail id={wp.id} className="h-18" />
                       {isSelected && (
-                        <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white shadow-accent-glow">
+                        <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white shadow-accent-glow">
                           <Check
                             aria-hidden="true"
-                            className="h-2.5 w-2.5"
+                            className="h-3 w-3"
                             strokeWidth={3}
                           />
                         </span>
                       )}
                     </div>
                     <span
-                      className={`truncate px-0.5 text-[11px] leading-tight ${
-                        isSelected ? 'font-medium text-ink' : 'text-ink-muted'
+                      className={`truncate px-0.5 text-xs leading-tight ${
+                        isSelected
+                          ? 'font-semibold text-ink'
+                          : 'font-medium text-ink-muted'
                       }`}
                     >
                       {wp.name}
@@ -122,15 +241,15 @@ export function MobileWallpaperSheet({
             </div>
 
             {/* Fila rápida de color base para combinar con los patrones */}
-            {wallpaperId !== 'spiderman' && (
+            {wallpaperTone === 'pattern' && (
               <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
-                <span className="text-[11px] font-medium text-ink-muted">
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-ink-muted">
                   Color base
                 </span>
                 <div
                   role="radiogroup"
                   aria-label="Seleccionar color base"
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1"
                 >
                   {presets.map((preset) => {
                     const isSelected = preset.id === accentId
@@ -142,20 +261,24 @@ export function MobileWallpaperSheet({
                         aria-checked={isSelected}
                         aria-label={preset.name}
                         onClick={() => setAccent(preset.id)}
-                        style={{ backgroundColor: preset.accent }}
-                        className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-transform active:scale-90 ${
-                          isSelected
-                            ? 'scale-110 border-white/80 shadow-accent-glow'
-                            : 'border-white/25'
-                        }`}
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
-                        {isSelected && (
-                          <Check
-                            aria-hidden="true"
-                            className="h-3 w-3 text-white"
-                            strokeWidth={3}
-                          />
-                        )}
+                        <span
+                          style={{ backgroundColor: preset.accent }}
+                          className={`flex h-6 w-6 items-center justify-center rounded-full border transition-transform active:scale-90 ${
+                            isSelected
+                              ? 'scale-110 border-white/80 shadow-accent-glow'
+                              : 'border-white/25'
+                          }`}
+                        >
+                          {isSelected && (
+                            <Check
+                              aria-hidden="true"
+                              className="h-3 w-3 text-white"
+                              strokeWidth={3}
+                            />
+                          )}
+                        </span>
                       </button>
                     )
                   })}

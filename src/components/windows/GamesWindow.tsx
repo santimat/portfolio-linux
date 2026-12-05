@@ -4,6 +4,8 @@ import sudokuIcon from '@/assets/icons/sudoku.svg'
 import stackGamePreview from '@/assets/img/games/stack-game.jpg'
 import sudokuPreview from '@/assets/img/games/sudoku.jpg'
 import { FolderBar } from '@/components/FolderBar'
+import { Chip } from '@/components/ui/Chip'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useGameLeaderboard } from '@/hooks/useGameLeaderboard'
 import { useWindowActions } from '@/hooks/useWindows'
 
@@ -56,18 +58,27 @@ function useStackPersonalBest() {
 
 export function GamesWindow() {
   const { openWindow } = useWindowActions()
+  const isMobile = useWindowVariant() === 'mobile'
   const stackBest = useStackPersonalBest()
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <FolderBar
-        path="~/Desktop/Juegos"
-        count={GAMES.length}
-        singular="juego"
-        plural="juegos"
-      />
+      {!isMobile && (
+        <FolderBar
+          path="~/Desktop/Juegos"
+          count={GAMES.length}
+          singular="juego"
+          plural="juegos"
+        />
+      )}
 
-      <div className="grid grid-cols-1 gap-3 @[440px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+      <div
+        className={
+          isMobile
+            ? 'flex flex-col gap-3.5'
+            : 'grid grid-cols-1 gap-3 @[440px]:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]'
+        }
+      >
         {GAMES.map((game) => {
           const personalBest = game.id === 'stack-game' ? stackBest : null
 
@@ -82,7 +93,9 @@ export function GamesWindow() {
                   icon: game.windowIcon,
                 })
               }
-              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-icon border border-surface-border bg-surface text-left transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`group relative flex cursor-pointer flex-col overflow-hidden border border-surface-border bg-surface text-left transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                isMobile ? 'rounded-2xl' : 'rounded-icon'
+              }`}
             >
               <div className="relative aspect-16/10 w-full overflow-hidden border-b border-surface-border bg-void-50/60">
                 <img
@@ -95,21 +108,25 @@ export function GamesWindow() {
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                  className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-sm transition-opacity duration-150 ${
+                    isMobile
+                      ? 'opacity-90'
+                      : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                  }`}
                 >
                   <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
                 </span>
                 {personalBest !== null && (
-                  <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
                     <Trophy aria-hidden="true" className="h-3 w-3 text-state-warning" strokeWidth={2.2} />
                     Tu récord: {personalBest}
                   </span>
                 )}
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-void-50/70 p-1">
+              <div className={`flex min-w-0 flex-1 flex-col gap-2 ${isMobile ? 'p-4' : 'p-3'}`}>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-surface-border bg-void-50/70 p-1">
                     <img
                       src={game.iconSrc}
                       alt=""
@@ -119,20 +136,19 @@ export function GamesWindow() {
                       className="icon-adaptive h-full w-full object-contain"
                     />
                   </span>
-                  <p className="truncate text-sm font-medium text-ink">
+                  <p className={`truncate font-semibold text-ink ${isMobile ? 'text-base' : 'text-sm font-medium'}`}>
                     {game.name}
                   </p>
                 </div>
-                <p className="line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                <p className={`leading-relaxed text-ink-muted ${isMobile ? 'text-sm' : 'line-clamp-2 text-xs'}`}>
                   {game.description}
                 </p>
-                <ul className="mt-auto flex flex-wrap gap-1 pt-1">
+                <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
                   {game.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-md border border-surface-border bg-void-50/70 px-2 py-px text-[11px] text-ink-muted"
-                    >
-                      {tag}
+                    <li key={tag}>
+                      <Chip tone="muted" className={isMobile ? '' : 'px-2 py-px text-[11px]'}>
+                        {tag}
+                      </Chip>
                     </li>
                   ))}
                 </ul>

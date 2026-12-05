@@ -13,8 +13,8 @@ import { playSound } from '@/utils/sound'
 
 export function MobileShell() {
   const { windows } = useWindows()
-  const { wallpaperId } = useTheme()
-  const { label, Icon } = useActiveApp()
+  const { wallpaperTone } = useTheme()
+  const { label, Icon, isDesktop } = useActiveApp()
   const iconRef = useRef<SVGSVGElement>(null)
   const [isWallpaperOpen, setIsWallpaperOpen] = useState(false)
 
@@ -30,16 +30,19 @@ export function MobileShell() {
   }, [])
 
   const hasOpenApp = windows.some((win) => !win.isMinimized)
-  const overDarkWallpaper = wallpaperId === 'spiderman' && !hasOpenApp
+  const overImageWallpaper = wallpaperTone === 'image' && !hasOpenApp
 
   return (
     <div className="relative flex h-dvh w-screen flex-col overflow-hidden bg-void bg-desktop-gradient select-none">
       {/* Ícono oculto para mantener sincronizado el favicon y título en mobile */}
       <Icon ref={iconRef} aria-hidden="true" className="hidden" />
 
-      <DesktopWallpaper />
+      <DesktopWallpaper paused={hasOpenApp} />
 
-      <MobileStatusBar overDarkWallpaper={overDarkWallpaper} />
+      <MobileStatusBar
+        overImageWallpaper={overImageWallpaper}
+        activeLabel={isDesktop ? 'Santino Maturo' : label}
+      />
 
       {/* iOS Homescreen multi-página */}
       <main
@@ -60,18 +63,6 @@ export function MobileShell() {
         }`}
       >
         <MobileDock />
-
-        {/* Home indicator en el Homescreen */}
-        <div
-          aria-hidden="true"
-          className="relative z-20 flex shrink-0 justify-center pb-2"
-        >
-          <span
-            className={`h-1 w-32 rounded-full ${
-              overDarkWallpaper ? 'bg-white/45' : 'bg-ink/30'
-            }`}
-          />
-        </div>
       </div>
 
       <MobileWallpaperSheet

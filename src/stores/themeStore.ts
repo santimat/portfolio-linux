@@ -3,6 +3,7 @@ import { playSound } from '@/utils/sound'
 
 export type ThemeMode = 'system' | 'dark' | 'light'
 export type ResolvedTheme = 'dark' | 'light'
+export type WallpaperTone = 'pattern' | 'image'
 export type WallpaperId =
   | 'ascii-waves'
   | 'ascii-matrix'
@@ -22,6 +23,7 @@ export interface AccentPreset {
 export interface WallpaperPreset {
   id: WallpaperId
   name: string
+  tone: WallpaperTone
 }
 
 export const ACCENT_PRESETS: AccentPreset[] = [
@@ -77,12 +79,12 @@ export const ACCENT_PRESETS: AccentPreset[] = [
 ]
 
 export const WALLPAPER_PRESETS: WallpaperPreset[] = [
-  { id: 'ascii-waves', name: 'ASCII Olas' },
-  { id: 'ascii-matrix', name: 'ASCII Matriz' },
-  { id: 'aurora', name: 'Aurora' },
-  { id: 'dot-grid', name: 'Grilla' },
-  { id: 'mesh-rings', name: 'Anillos' },
-  { id: 'spiderman', name: 'Spider-Man' },
+  { id: 'ascii-waves', name: 'ASCII Olas', tone: 'pattern' },
+  { id: 'ascii-matrix', name: 'ASCII Matriz', tone: 'pattern' },
+  { id: 'aurora', name: 'Aurora', tone: 'pattern' },
+  { id: 'dot-grid', name: 'Grilla', tone: 'pattern' },
+  { id: 'mesh-rings', name: 'Anillos', tone: 'pattern' },
+  { id: 'spiderman', name: 'Spider-Man', tone: 'image' },
 ]
 
 const ACCENT_STORAGE_KEY = 'desktop-accent-id'
@@ -123,9 +125,20 @@ function applyAccentToRoot(preset: AccentPreset) {
   )
 }
 
+const THEME_COLOR_BY_MODE: Record<ResolvedTheme, string> = {
+  dark: '#08090b',
+  light: '#f4f2ee',
+}
+
 function applyThemeToRoot(resolved: ResolvedTheme) {
   if (typeof document === 'undefined') return
   document.documentElement.dataset.theme = resolved
+  const themeColorMeta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  )
+  if (themeColorMeta) {
+    themeColorMeta.content = THEME_COLOR_BY_MODE[resolved]
+  }
 }
 
 function getInitialAccentId(): string {

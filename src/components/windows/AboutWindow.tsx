@@ -9,9 +9,15 @@ import {
 } from 'lucide-react'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
-import meImg from '@/assets/img/me.webp'
+import { Chip } from '@/components/ui/Chip'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useImageViewer } from '@/hooks/useImageViewer'
 import { useWindowActions } from '@/hooks/useWindows'
+import {
+  ME_AVATAR_FALLBACK,
+  ME_AVATAR_FULL,
+  ME_AVATAR_SRCSET,
+} from '@/utils/avatarImage'
 import { handleEmailContact } from '@/utils/contact'
 
 interface TechGroup {
@@ -61,6 +67,9 @@ const SECTION_TITLE_CLASS =
 export function AboutWindow() {
   const { openImage } = useImageViewer()
   const { openWindow } = useWindowActions()
+  const isMobile = useWindowVariant() === 'mobile'
+
+  const ctaHeight = isMobile ? 'min-h-11 px-4' : 'px-3 py-2'
 
   return (
     <div className="flex flex-col gap-5">
@@ -70,16 +79,20 @@ export function AboutWindow() {
           type="button"
           onClick={() =>
             openImage({
-              src: meImg,
+              src: ME_AVATAR_FULL,
               alt: 'Santino Maturo',
               title: 'me.webp',
             })
           }
           aria-label="Ver foto de perfil en grande"
-          className="relative h-24 w-24 shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-colors duration-150 hover:border-ink/40 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={`relative shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-colors duration-150 hover:border-ink/40 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            isMobile ? 'h-28 w-28' : 'h-24 w-24'
+          }`}
         >
           <img
-            src={meImg}
+            src={ME_AVATAR_FALLBACK}
+            srcSet={ME_AVATAR_SRCSET}
+            sizes={isMobile ? '112px' : '96px'}
             alt=""
             draggable={false}
             className="h-full w-full object-contain"
@@ -100,7 +113,9 @@ export function AboutWindow() {
             <button
               type="button"
               onClick={() => void handleEmailContact()}
-              className="flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-white shadow-accent-glow transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`flex cursor-pointer items-center gap-2 rounded-lg bg-accent text-sm font-medium text-white shadow-accent-glow transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                isMobile ? 'min-h-11 px-4' : 'px-3.5 py-2'
+              }`}
             >
               <Mail aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
               Escribime
@@ -110,7 +125,7 @@ export function AboutWindow() {
               onClick={() =>
                 openWindow({ id: 'social-github', title: 'GitHub', icon: Code2 })
               }
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${ctaHeight}`}
             >
               <img
                 src={githubIcon}
@@ -130,7 +145,7 @@ export function AboutWindow() {
                   icon: BriefcaseBusiness,
                 })
               }
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${ctaHeight}`}
             >
               <img
                 src={linkedinIcon}
@@ -197,11 +212,8 @@ export function AboutWindow() {
                   </div>
                   <ul className="flex flex-wrap gap-1.5">
                     {group.items.map((tech) => (
-                      <li
-                        key={tech}
-                        className="rounded-md border border-surface-border bg-void-50/70 px-2.5 py-0.5 text-xs text-ink"
-                      >
-                        {tech}
+                      <li key={tech}>
+                        <Chip>{tech}</Chip>
                       </li>
                     ))}
                   </ul>

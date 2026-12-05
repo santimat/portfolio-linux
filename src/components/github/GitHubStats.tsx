@@ -26,27 +26,27 @@ export const GitHubStats = memo(function GitHubStats({
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2.5">
-      <div className="rounded-icon border border-surface-border bg-surface p-3 text-center">
+    <div className="grid grid-cols-3 gap-2">
+      <div className="min-w-0 rounded-icon border border-surface-border bg-surface px-2 py-3 text-center">
         <p className="text-base font-semibold tabular-nums text-ink">
           {user.public_repos}
         </p>
-        <p className="mt-0.5 text-xs text-ink-muted">Repositorios</p>
+        <p className="mt-0.5 truncate text-xs text-ink-muted">Repositorios</p>
       </div>
-      <div className="rounded-icon border border-surface-border bg-surface p-3 text-center">
+      <div className="min-w-0 rounded-icon border border-surface-border bg-surface px-2 py-3 text-center">
         <p className="text-base font-semibold tabular-nums text-ink">
           {user.followers}
         </p>
-        <p className="mt-0.5 flex items-center justify-center gap-1 text-xs text-ink-muted">
-          <Users aria-hidden="true" className="h-3 w-3" strokeWidth={2} />
-          <span>Seguidores</span>
+        <p className="mt-0.5 flex items-center justify-center gap-1 truncate text-xs text-ink-muted">
+          <Users aria-hidden="true" className="h-3 w-3 shrink-0" strokeWidth={2} />
+          <span className="truncate">Seguidores</span>
         </p>
       </div>
-      <div className="rounded-icon border border-surface-border bg-surface p-3 text-center">
+      <div className="min-w-0 rounded-icon border border-surface-border bg-surface px-2 py-3 text-center">
         <p className="text-base font-semibold tabular-nums text-ink">
           {user.following}
         </p>
-        <p className="mt-0.5 text-xs text-ink-muted">Siguiendo</p>
+        <p className="mt-0.5 truncate text-xs text-ink-muted">Siguiendo</p>
       </div>
     </div>
   )

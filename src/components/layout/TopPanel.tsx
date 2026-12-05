@@ -38,7 +38,7 @@ export function TopPanel() {
   const isWelcomeVisible = useWelcomeHint()
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 grid h-8 select-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-surface-border bg-surface bg-glass-panel px-2 text-[13px] font-medium text-ink shadow-glass-inset backdrop-blur-glass">
+    <header aria-label="Barra superior" className="fixed inset-x-0 top-0 z-50 grid h-8 select-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-surface-border bg-surface bg-glass-panel px-2 text-[13px] font-medium text-ink shadow-glass-inset backdrop-blur-glass">
       <div className="flex min-w-0 items-center gap-1 justify-self-start">
         <BrandMenu />
         <span aria-hidden="true" className="h-3.5 w-px bg-surface-border" />

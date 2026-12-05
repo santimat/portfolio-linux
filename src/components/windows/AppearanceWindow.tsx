@@ -1,5 +1,6 @@
 import { Check, Monitor, Moon, Sun } from 'lucide-react'
 import { WallpaperThumbnail } from '@/components/wallpapers/WallpaperThumbnail'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import { type ThemeMode, useTheme } from '@/hooks/useTheme'
 
 const THEME_OPTIONS: {
@@ -13,6 +14,7 @@ const THEME_OPTIONS: {
 ]
 
 export function AppearanceWindow() {
+  const isMobile = useWindowVariant() === 'mobile'
   const {
     accentId,
     currentAccent,
@@ -30,7 +32,9 @@ export function AppearanceWindow() {
       <div>
         <h2 className="text-base font-medium text-ink">Apariencia</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Personalizá el estilo visual del escritorio.
+          {isMobile
+            ? 'Personalizá el estilo visual del portfolio.'
+            : 'Personalizá el estilo visual del escritorio.'}
         </p>
       </div>
 
@@ -63,7 +67,9 @@ export function AppearanceWindow() {
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setThemeMode(option.id)}
-                className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`relative flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  isMobile ? 'min-h-11 py-2.5' : 'py-2'
+                } ${
                   isSelected
                     ? 'border-surface-border-hover bg-surface-active text-ink shadow-glass-inset'
                     : 'border-transparent bg-void-50/40 text-ink-muted hover:border-surface-border hover:bg-surface-hover hover:text-ink'

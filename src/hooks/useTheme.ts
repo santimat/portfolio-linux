@@ -11,6 +11,7 @@ export type {
   ThemeMode,
   WallpaperId,
   WallpaperPreset,
+  WallpaperTone,
 } from '@/stores/themeStore'
 
 export function useTheme() {
@@ -36,14 +37,19 @@ export function useTheme() {
 
   const currentAccent =
     ACCENT_PRESETS.find((preset) => preset.id === accentId) ?? ACCENT_PRESETS[0]
+  const currentWallpaper =
+    WALLPAPER_PRESETS.find((preset) => preset.id === wallpaperId) ??
+    WALLPAPER_PRESETS[0]
 
   return {
     accentId,
     currentAccent,
+    currentWallpaper,
     presets: ACCENT_PRESETS,
     themeMode,
     resolvedTheme,
     wallpaperId,
+    wallpaperTone: currentWallpaper.tone,
     wallpapers: WALLPAPER_PRESETS,
     setAccent,
     setThemeMode,

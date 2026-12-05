@@ -1,5 +1,6 @@
-import { BatteryFull, Signal, Wifi } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { memo, useEffect, useState } from 'react'
+import { useTheme } from '@/hooks/useTheme'
 
 const timeFormatter = new Intl.DateTimeFormat(undefined, {
   hour: 'numeric',
@@ -8,47 +9,58 @@ const timeFormatter = new Intl.DateTimeFormat(undefined, {
 })
 
 interface MobileStatusBarProps {
-  overDarkWallpaper?: boolean
+  overImageWallpaper?: boolean
+  activeLabel?: string
 }
 
 export const MobileStatusBar = memo(function MobileStatusBar({
-  overDarkWallpaper = false,
+  overImageWallpaper = false,
+  activeLabel = 'Santino Maturo',
 }: MobileStatusBarProps) {
   const [now, setNow] = useState(() => new Date())
+  const { resolvedTheme, setThemeMode } = useTheme()
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 15_000)
     return () => clearInterval(interval)
   }, [])
 
-  const toneClass = overDarkWallpaper
-    ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
-    : 'text-ink'
+  const isDark = resolvedTheme === 'dark'
+  const nextTheme = isDark ? 'light' : 'dark'
+
+  const toneClass = overImageWallpaper
+    ? 'text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]'
+    : 'text-ink [text-shadow:var(--label-shadow-pattern)]'
 
   return (
     <header
-      className={`relative z-40 grid h-11 shrink-0 select-none grid-cols-3 items-center px-5 pt-1 text-xs font-semibold transition-colors ${toneClass}`}
+      className={`relative z-40 shrink-0 select-none pt-[env(safe-area-inset-top,0px)] pl-[max(1.25rem,env(safe-area-inset-left,0px))] pr-[max(1.25rem,env(safe-area-inset-right,0px))] text-xs font-semibold transition-colors ${toneClass}`}
     >
-      <time
-        dateTime={now.toISOString()}
-        className="justify-self-start whitespace-nowrap tabular-nums tracking-tight"
-      >
-        {timeFormatter.format(now)}
-      </time>
+      <div className="grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <time
+          dateTime={now.toISOString()}
+          className="justify-self-start whitespace-nowrap tabular-nums tracking-tight"
+        >
+          {timeFormatter.format(now)}
+        </time>
 
-      {/* Dynamic Island pill */}
-      <div
-        aria-hidden="true"
-        className="h-6 w-24 justify-self-center rounded-full border border-surface-border bg-black/85 shadow-glass-inset"
-      />
+        <span className="justify-self-center whitespace-nowrap tracking-tight opacity-90">
+          {activeLabel}
+        </span>
 
-      <div
-        aria-hidden="true"
-        className="flex items-center gap-1.5 justify-self-end"
-      >
-        <Signal className="h-3.5 w-3.5" strokeWidth={2.2} />
-        <Wifi className="h-3.5 w-3.5" strokeWidth={2.2} />
-        <BatteryFull className="h-4 w-4" strokeWidth={2} />
+        <button
+          type="button"
+          onClick={() => setThemeMode(nextTheme)}
+          aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+          title={isDark ? 'Tema claro' : 'Tema oscuro'}
+          className="-mr-2.5 flex min-h-11 min-w-11 cursor-pointer items-center justify-center justify-self-end rounded-full transition-colors active:bg-surface-hover"
+        >
+          {isDark ? (
+            <Sun aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+          ) : (
+            <Moon aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+          )}
+        </button>
       </div>
     </header>
   )

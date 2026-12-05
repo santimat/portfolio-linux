@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion'
 import { AlertCircle, Clock, Loader2, Send } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import type {
   SubmitFeedbackInput,
   SubmitFeedbackResult,
 } from '@/hooks/useFeedback'
-import { playFeedbackTypeSound } from '@/utils/sound'
 import { transition } from '@/utils/motion'
+import { playFeedbackTypeSound } from '@/utils/sound'
 
 const NAME_MAX = 40
 const MESSAGE_MAX = 300
@@ -29,6 +30,7 @@ export function FeedbackForm({
   onSubmit,
   onSuccess,
 }: FeedbackFormProps) {
+  const isMobile = useWindowVariant() === 'mobile'
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
@@ -107,7 +109,7 @@ export function FeedbackForm({
           onInput={playFeedbackTypeSound}
           placeholder="Tu nombre o @usuario"
           aria-invalid={isValidationError && name.trim().length < 2}
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} ${isMobile ? 'min-h-11 text-base' : ''}`}
         />
       </div>
 
@@ -135,7 +137,7 @@ export function FeedbackForm({
           onInput={playFeedbackTypeSound}
           placeholder="¿Qué te pareció el portfolio?"
           aria-invalid={isValidationError && message.trim().length < 3}
-          className={`resize-none ${FIELD_CLASS}`}
+          className={`resize-none ${FIELD_CLASS} ${isMobile ? 'text-base' : ''}`}
         />
       </div>
 
@@ -177,7 +179,9 @@ export function FeedbackForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-accent font-medium text-white transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${
+            isMobile ? 'min-h-11 px-4 text-sm' : 'px-3.5 py-1.5 text-xs'
+          }`}
         >
           {isSubmitting ? (
             <Loader2

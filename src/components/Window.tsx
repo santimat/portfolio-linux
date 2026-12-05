@@ -5,6 +5,7 @@ import {
   memo,
   type ReactNode,
   useEffect,
+  useId,
   useRef,
   useState,
 } from 'react'
@@ -44,7 +45,7 @@ const TOP_PANEL_HEIGHT = 32
 const CONTROL_BUTTON_CLASS =
   'flex h-7 w-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ink/60'
 const CONTROL_DOT_CLASS =
-  'flex h-3 w-3 items-center justify-center rounded-full shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)] transition-colors duration-150'
+  'flex h-3 w-3 items-center justify-center rounded-full shadow-control transition-colors duration-150'
 const CONTROL_GLYPH_CLASS =
   'h-2 w-2 text-black/60 opacity-0 transition-opacity duration-150 group-hover/controls:opacity-100 group-focus-within/controls:opacity-100'
 
@@ -157,6 +158,8 @@ export const Window = memo(function Window({
   children,
 }: WindowProps) {
   const { isFocused } = useWindowStatus(windowItem.id)
+  const titleId = useId()
+  const frameRef = useRef<HTMLElement>(null)
   const {
     closeWindow,
     minimizeWindow,
@@ -206,6 +209,15 @@ export const Window = memo(function Window({
   )
 
   const { isMaximized, isMinimized, snapZone } = windowItem
+
+  // Al pasar a ser la ventana activa (abrirla, Alt+` o al cerrar otra), el foco
+  // del teclado entra en ella para que no quede en el body ni en otra ventana
+  useEffect(() => {
+    if (!isFocused || isMinimized) return
+    const frame = frameRef.current
+    if (!frame || frame.contains(document.activeElement)) return
+    frame.focus({ preventScroll: true })
+  }, [isFocused, isMinimized])
 
   useEffect(() => {
     const handleResize = () => setDesktopSize(getDesktopDimensions())
@@ -423,9 +435,17 @@ export const Window = memo(function Window({
       }}
     >
       <motion.section
+        ref={frameRef}
         data-window-frame
-        aria-label={windowItem.title}
+        data-window-id={windowItem.id}
+        role="dialog"
+        aria-labelledby={titleId}
         aria-hidden={isMinimized}
+        inert={isMinimized}
+        tabIndex={-1}
+        onFocus={() => {
+          if (!isFocused) focusWindow(windowItem.id)
+        }}
         initial={{
           opacity: 0,
           scale: openOrigin.scale,
@@ -454,7 +474,7 @@ export const Window = memo(function Window({
           scale: 0.88,
           transition: { duration: duration.fast, ease: ease.inOut },
         }}
-        className={`@container flex h-full w-full origin-center flex-col overflow-hidden border bg-surface bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-[box-shadow,border-color] duration-200 ${
+        className={`@container flex h-full w-full origin-center flex-col overflow-hidden border bg-surface outline-none bg-glass-panel text-ink shadow-glass-inset backdrop-blur-glass transition-[box-shadow,border-color] duration-200 ${
           isEdgeDocked ? 'rounded-none' : 'rounded-window'
         } ${
           justSnapped
@@ -473,6 +493,8 @@ export const Window = memo(function Window({
               type="button"
               onClick={() => closeWindow(windowItem.id)}
               aria-label={`Cerrar ${windowItem.title}`}
+              aria-keyshortcuts="Alt+W"
+              title="Cerrar (Alt+W)"
               className={CONTROL_BUTTON_CLASS}
             >
               <span
@@ -493,6 +515,8 @@ export const Window = memo(function Window({
               type="button"
               onClick={() => minimizeWindow(windowItem.id)}
               aria-label={`Minimizar ${windowItem.title}`}
+              aria-keyshortcuts="Alt+M"
+              title="Minimizar (Alt+M)"
               className={CONTROL_BUTTON_CLASS}
             >
               <span
@@ -575,7 +599,9 @@ export const Window = memo(function Window({
                 strokeWidth={2}
               />
             )}
-            <span className="truncate">{windowItem.title}</span>
+            <span id={titleId} className="truncate">
+              {windowItem.title}
+            </span>
           </span>
         </div>
 

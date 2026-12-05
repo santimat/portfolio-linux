@@ -1,6 +1,8 @@
 import { ArrowUpRight, Globe, type LucideIcon } from 'lucide-react'
 import { memo } from 'react'
 import type { FolderView } from '@/components/FolderBar'
+import { Chip } from '@/components/ui/Chip'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 
 export interface ProjectItem {
   id: string
@@ -81,16 +83,24 @@ function ProjectPreview({ project }: { project: ProjectItem }) {
   )
 }
 
-function TechChips({ tech }: { tech?: string[] }) {
+function TechChips({
+  tech,
+  compact = false,
+}: {
+  tech?: string[]
+  compact?: boolean
+}) {
   if (!tech || tech.length === 0) return null
   return (
-    <ul className="flex flex-wrap gap-1">
+    <ul className="flex flex-wrap gap-1.5">
       {tech.map((item) => (
-        <li
-          key={item}
-          className="rounded-md border border-surface-border bg-void-50/70 px-2 py-px text-[11px] text-ink-muted"
-        >
-          {item}
+        <li key={item}>
+          <Chip
+            tone="muted"
+            className={compact ? 'px-2 py-px text-[11px]' : ''}
+          >
+            {item}
+          </Chip>
         </li>
       ))}
     </ul>
@@ -106,6 +116,61 @@ export const ProjectCard = memo(function ProjectCard({
   onOpen,
 }: ProjectCardProps) {
   const hostname = getHostname(project.url)
+  const isMobile = useWindowVariant() === 'mobile'
+
+  if (isMobile) {
+    return (
+      <button
+        type="button"
+        onClick={() => onOpen(project)}
+        className="group relative flex w-full cursor-pointer flex-col gap-3 overflow-hidden rounded-2xl border border-surface-border bg-surface p-4 text-left transition-colors active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {project.preview && (
+          <div className="relative aspect-16/9 w-full overflow-hidden rounded-xl border border-surface-border bg-void-50/60">
+            <ProjectPreview project={project} />
+            {project.featured && (
+              <span className="absolute left-2.5 top-2.5 rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-white shadow-accent-glow">
+                Destacado
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-start gap-3">
+          <ProjectIcon project={project} className="h-12 w-12 rounded-xl p-2" />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="truncate text-base font-semibold leading-snug text-ink">
+                {project.name}
+              </p>
+              {project.featured && !project.preview && (
+                <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-white">
+                  Destacado
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 truncate text-xs text-ink-faint">{hostname}</p>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-surface-border bg-void-50/60 text-ink-muted"
+          >
+            <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          </span>
+        </div>
+
+        {project.description && (
+          <p className="text-sm leading-relaxed text-ink-muted">
+            {project.description}
+          </p>
+        )}
+
+        <TechChips tech={project.tech} />
+      </button>
+    )
+  }
 
   if (view === 'list') {
     return (
@@ -124,7 +189,7 @@ export const ProjectCard = memo(function ProjectCard({
               {project.description}
             </p>
           )}
-          <TechChips tech={project.tech} />
+          <TechChips tech={project.tech} compact />
         </div>
         <ArrowUpRight
           aria-hidden="true"
@@ -184,7 +249,7 @@ export const ProjectCard = memo(function ProjectCard({
         )}
 
         <div className="mt-auto flex flex-col gap-2 pt-1">
-          <TechChips tech={project.tech} />
+          <TechChips tech={project.tech} compact />
           <span className="truncate font-mono text-[11px] text-ink-faint">
             {hostname}
           </span>

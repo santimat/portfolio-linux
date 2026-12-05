@@ -1,5 +1,6 @@
-import { RefreshCw, Trophy, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { AlertCircle, RefreshCw, Trophy, X } from 'lucide-react'
+import { type ReactNode, useEffect } from 'react'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 import type { GameScoreEntry } from '@/hooks/useGameLeaderboard'
 
 interface GameLeaderboardProps {
@@ -34,9 +35,25 @@ export function GameLeaderboard({
   onRefresh,
   onClose,
 }: GameLeaderboardProps) {
+  const isMobile = useWindowVariant() === 'mobile'
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+    return () =>
+      window.removeEventListener('keydown', handleKeyDown, { capture: true })
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const normalizedCurrent = currentPlayerName.trim().toLowerCase()
+  const iconButtonSize = isMobile ? 'h-10 w-10' : 'h-7 w-7'
 
   return (
     <div
@@ -44,11 +61,13 @@ export function GameLeaderboard({
       className="absolute inset-0 z-30 flex items-center justify-center bg-void/60 p-4 backdrop-blur-sm"
     >
       <section
+        role="dialog"
+        aria-modal="true"
         aria-label={title}
         className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-surface-border bg-void-50/95 shadow-window backdrop-blur-glass"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-surface-border px-4 py-3">
+        <div className="flex items-center justify-between border-b border-surface-border px-4 py-2.5">
           <div className="flex items-center gap-2">
             <Trophy
               aria-hidden="true"
@@ -64,11 +83,11 @@ export function GameLeaderboard({
               onClick={onRefresh}
               disabled={isLoading}
               aria-label="Actualizar ranking"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink disabled:opacity-50"
+              className={`flex cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${iconButtonSize}`}
             >
               <RefreshCw
                 aria-hidden="true"
-                className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
                 strokeWidth={2}
               />
             </button>
@@ -76,7 +95,7 @@ export function GameLeaderboard({
               type="button"
               onClick={onClose}
               aria-label="Cerrar ranking"
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
+              className={`flex cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent ${iconButtonSize}`}
             >
               <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
             </button>
@@ -92,9 +111,32 @@ export function GameLeaderboard({
         {/* Lista */}
         <div className="flex-1 overflow-y-auto p-3">
           {error ? (
-            <p className="rounded-xl border border-state-danger/30 bg-state-danger/10 p-3 text-center text-xs text-state-danger">
-              {error}
-            </p>
+            <div
+              role="alert"
+              className="flex flex-col items-center gap-3 rounded-xl border border-state-danger/30 bg-state-danger/10 p-4 text-center"
+            >
+              <AlertCircle
+                aria-hidden="true"
+                className="h-5 w-5 text-state-danger"
+                strokeWidth={2}
+              />
+              <p className="text-xs leading-relaxed text-ink">{error}</p>
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isLoading}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${
+                  isMobile ? 'min-h-11 px-4 text-sm' : 'px-3 py-1.5 text-xs'
+                }`}
+              >
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                  strokeWidth={2}
+                />
+                <span>Reintentar</span>
+              </button>
+            </div>
           ) : isLoading && scores.length === 0 ? (
             <div className="flex flex-col gap-2">
               {Array.from({ length: 5 }).map((_, idx) => (
@@ -105,9 +147,20 @@ export function GameLeaderboard({
               ))}
             </div>
           ) : scores.length === 0 ? (
-            <p className="py-8 text-center text-xs text-ink-muted">
-              Todavía no hay récords registrados. ¡Sé el primero!
-            </p>
+            <div className="flex flex-col items-center gap-2 py-8 text-center">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-surface-border bg-surface text-ink-muted"
+              >
+                <Trophy className="h-5 w-5" strokeWidth={1.8} />
+              </span>
+              <p className="text-sm font-medium text-ink">
+                Todavía no hay récords
+              </p>
+              <p className="max-w-[220px] text-xs text-ink-muted">
+                Completá una partida para estrenar el Top 10.
+              </p>
+            </div>
           ) : (
             <ol className="flex flex-col gap-1.5">
               {scores.map((entry, index) => {

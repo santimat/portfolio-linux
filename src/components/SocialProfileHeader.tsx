@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { memo, type ReactNode } from 'react'
+import { useWindowVariant } from '@/components/windows/windowVariant'
 
 interface SocialProfileHeaderProps {
   name: string
@@ -27,6 +28,8 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
   onAvatarClick,
   meta,
 }: SocialProfileHeaderProps) {
+  const isMobile = useWindowVariant() === 'mobile'
+
   const avatarImage = (
     <img
       src={avatarSrc}
@@ -93,7 +96,9 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
           href={profileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            isMobile ? 'min-h-11 px-4 text-sm' : 'px-3 py-1.5 text-xs'
+          }`}
         >
           <span>Ver perfil en {networkLabel}</span>
           <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />

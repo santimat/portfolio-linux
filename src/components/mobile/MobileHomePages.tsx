@@ -8,13 +8,14 @@ import {
   MessageSquare,
   Palette,
 } from 'lucide-react'
-import { memo, useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
 import gamesIcon from '@/assets/icons/games.svg'
 import infoIcon from '@/assets/icons/info.svg'
 import { MobileAppIcon } from '@/components/mobile/MobileAppIcon'
+import { MobileFeaturedProjectWidget } from '@/components/mobile/MobileFeaturedProjectWidget'
 import { MobileHeroWidget } from '@/components/mobile/MobileHeroWidget'
 import { MobileMusicWidget } from '@/components/mobile/MobileMusicWidget'
 import { useTheme } from '@/hooks/useTheme'
@@ -27,8 +28,8 @@ interface HomeAppConfig {
   windowTitle: string
   windowIcon: LucideIcon
   iconSrc?: string
+  iconClassName?: string
   invert?: boolean
-  accentGlow?: boolean
 }
 
 const PRIMARY_APPS: HomeAppConfig[] = [
@@ -39,6 +40,7 @@ const PRIMARY_APPS: HomeAppConfig[] = [
     windowTitle: 'Proyectos',
     windowIcon: Folder,
     iconSrc: folderIcon,
+    iconClassName: 'h-8 w-8',
     invert: true,
   },
   {
@@ -48,6 +50,17 @@ const PRIMARY_APPS: HomeAppConfig[] = [
     windowTitle: 'Certificados',
     windowIcon: Award,
     iconSrc: certificateIcon,
+    iconClassName: 'h-7 w-7',
+    invert: true,
+  },
+  {
+    id: 'feedback',
+    label: 'Feedback',
+    windowId: 'feedback',
+    windowTitle: 'Feedback',
+    windowIcon: MessageSquare,
+    iconSrc: feedbackIcon,
+    iconClassName: 'h-[29px] w-[29px]',
     invert: true,
   },
   {
@@ -57,8 +70,8 @@ const PRIMARY_APPS: HomeAppConfig[] = [
     windowTitle: 'Juegos',
     windowIcon: Gamepad2,
     iconSrc: gamesIcon,
+    iconClassName: 'h-[30px] w-[30px]',
     invert: true,
-    accentGlow: true,
   },
 ]
 
@@ -70,15 +83,7 @@ const SECONDARY_APPS: HomeAppConfig[] = [
     windowTitle: 'Stack',
     windowIcon: Info,
     iconSrc: infoIcon,
-    invert: true,
-  },
-  {
-    id: 'feedback',
-    label: 'Feedback',
-    windowId: 'feedback',
-    windowTitle: 'Feedback',
-    windowIcon: MessageSquare,
-    iconSrc: feedbackIcon,
+    iconClassName: 'h-7 w-7',
     invert: true,
   },
   {
@@ -87,10 +92,31 @@ const SECONDARY_APPS: HomeAppConfig[] = [
     windowId: 'appearance',
     windowTitle: 'Apariencia',
     windowIcon: Palette,
+    iconClassName: 'h-[29px] w-[29px]',
   },
 ]
 
-const PAGE_LABELS = ['Principal', 'Sistema y música']
+const PAGE_LABELS = ['Principal', 'Sistema y música'] as const
+const APP_GRID_CLASS = 'grid grid-cols-4 gap-x-2 gap-y-5'
+const PAGE_HINT_STORAGE_KEY = 'mobile-home-pages-hint-seen'
+
+function hasSeenPageHint() {
+  if (typeof window === 'undefined') return true
+  try {
+    return window.localStorage.getItem(PAGE_HINT_STORAGE_KEY) === '1'
+  } catch {
+    return true
+  }
+}
+
+function markPageHintSeen() {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(PAGE_HINT_STORAGE_KEY, '1')
+  } catch {
+    // Sin almacenamiento disponible
+  }
+}
 
 interface MobileHomePagesProps {
   onOpenWallpaperPicker: () => void
@@ -100,27 +126,58 @@ export const MobileHomePages = memo(function MobileHomePages({
   onOpenWallpaperPicker,
 }: MobileHomePagesProps) {
   const { openWindow } = useWindowActions()
-  const { wallpaperId } = useTheme()
+  const { wallpaperTone } = useTheme()
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const interactedRef = useRef(false)
   const [activePage, setActivePage] = useState(0)
+  const [isPeeking, setIsPeeking] = useState(false)
 
-  const overDarkWallpaper = wallpaperId === 'spiderman'
+  const overImageWallpaper = wallpaperTone === 'image'
+
+  const dismissPageHint = useCallback(() => {
+    interactedRef.current = true
+    setIsPeeking(false)
+    markPageHintSeen()
+  }, [])
+
+  // Primera visita: asoma brevemente el borde de la página 2 para indicar que hay más contenido
+  useEffect(() => {
+    if (hasSeenPageHint()) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      markPageHintSeen()
+      return
+    }
+
+    const startTimer = window.setTimeout(() => {
+      if (interactedRef.current) return
+      setIsPeeking(true)
+    }, 900)
+
+    return () => window.clearTimeout(startTimer)
+  }, [])
 
   const handleScroll = useCallback(() => {
     const el = scrollerRef.current
     if (!el || el.clientWidth === 0) return
     const nextPage = Math.round(el.scrollLeft / el.clientWidth)
+    if (el.scrollLeft > 4 && !interactedRef.current) {
+      dismissPageHint()
+    }
     setActivePage(nextPage)
-  }, [])
+  }, [dismissPageHint])
 
-  const goToPage = useCallback((pageIndex: number) => {
-    const el = scrollerRef.current
-    if (!el) return
-    el.scrollTo({
-      left: pageIndex * el.clientWidth,
-      behavior: 'smooth',
-    })
-  }, [])
+  const goToPage = useCallback(
+    (pageIndex: number) => {
+      dismissPageHint()
+      const el = scrollerRef.current
+      if (!el) return
+      el.scrollTo({
+        left: pageIndex * el.clientWidth,
+        behavior: 'smooth',
+      })
+    },
+    [dismissPageHint],
+  )
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -128,30 +185,35 @@ export const MobileHomePages = memo(function MobileHomePages({
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
+        onPointerDown={dismissPageHint}
         className="flex flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {/* Página 1: Principal — Hero visual + Proyectos, Certificados y Juegos */}
+        {/* Página 1: Principal — Hero + Proyecto destacado + Proyectos, Certificados, Feedback y Juegos */}
         <section
           aria-label="Pantalla principal"
-          className="flex w-full shrink-0 snap-center snap-always flex-col justify-start overflow-y-auto px-5 pb-4 pt-3"
+          onAnimationEnd={isPeeking ? dismissPageHint : undefined}
+          className={`flex w-full shrink-0 snap-center snap-always flex-col overflow-y-auto px-5 pb-3 pt-2 ${
+            isPeeking ? 'mobile-page-peek' : ''
+          }`}
         >
-          <div className="mx-auto flex w-full max-w-sm flex-col gap-8">
+          <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-between gap-5">
             <MobileHeroWidget />
+
+            <MobileFeaturedProjectWidget />
 
             <div
               aria-label="Aplicaciones principales"
-              className="grid grid-cols-3 gap-x-4 gap-y-6 px-1"
+              className={APP_GRID_CLASS}
             >
               {PRIMARY_APPS.map((app) => (
                 <MobileAppIcon
                   key={app.id}
                   label={app.label}
                   iconSrc={app.iconSrc}
+                  iconClassName={app.iconClassName}
                   fallbackIcon={app.windowIcon}
                   invert={app.invert}
-                  featured
-                  accentGlow={app.accentGlow}
-                  overDarkWallpaper={overDarkWallpaper}
+                  overImageWallpaper={overImageWallpaper}
                   onClick={() =>
                     openWindow({
                       id: app.windowId,
@@ -165,26 +227,29 @@ export const MobileHomePages = memo(function MobileHomePages({
           </div>
         </section>
 
-        {/* Página 2: Música + Stack, Feedback, Apariencia y Fondos */}
+        {/* Página 2: Música + Stack, Apariencia y Fondos (misma grilla de 4 columnas que la página 1) */}
         <section
           aria-label="Más aplicaciones"
-          className="flex w-full shrink-0 snap-center snap-always flex-col justify-start overflow-y-auto px-5 pb-4 pt-3"
+          className={`flex w-full shrink-0 snap-center snap-always flex-col justify-start overflow-y-auto px-5 pb-4 pt-3 ${
+            isPeeking ? 'mobile-page-peek' : ''
+          }`}
         >
           <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
             <MobileMusicWidget />
 
             <div
               aria-label="Herramientas y ajustes"
-              className="grid grid-cols-4 gap-x-3 gap-y-5 px-1"
+              className={APP_GRID_CLASS}
             >
               {SECONDARY_APPS.map((app) => (
                 <MobileAppIcon
                   key={app.id}
                   label={app.label}
                   iconSrc={app.iconSrc}
+                  iconClassName={app.iconClassName}
                   fallbackIcon={app.windowIcon}
                   invert={app.invert}
-                  overDarkWallpaper={overDarkWallpaper}
+                  overImageWallpaper={overImageWallpaper}
                   onClick={() =>
                     openWindow({
                       id: app.windowId,
@@ -198,7 +263,8 @@ export const MobileHomePages = memo(function MobileHomePages({
               <MobileAppIcon
                 label="Fondos"
                 fallbackIcon={Image}
-                overDarkWallpaper={overDarkWallpaper}
+                iconClassName="h-[31px] w-[31px]"
+                overImageWallpaper={overImageWallpaper}
                 onClick={onOpenWallpaperPicker}
               />
             </div>
@@ -206,12 +272,18 @@ export const MobileHomePages = memo(function MobileHomePages({
         </section>
       </div>
 
-      {/* Indicador de páginas estilo iOS */}
+      {/* Indicador de páginas: área táctil >= 44×24 por página + nombre de la página activa */}
       <nav
         aria-label="Páginas del inicio"
-        className="flex shrink-0 items-center justify-center pb-3 pt-1"
+        className="flex shrink-0 items-center justify-center pb-2.5 pt-1"
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface/80 px-3 py-1.5 backdrop-blur-md">
+        <div
+          className={`inline-flex items-center rounded-full border p-0.5 backdrop-blur-md ${
+            overImageWallpaper
+              ? 'border-white/15 bg-black/45'
+              : 'border-surface-border bg-surface/80'
+          }`}
+        >
           {PAGE_LABELS.map((label, index) => {
             const isCurrent = activePage === index
             return (
@@ -221,12 +293,36 @@ export const MobileHomePages = memo(function MobileHomePages({
                 onClick={() => goToPage(index)}
                 aria-label={`Ir a ${label}`}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 ${
+                className={`flex min-h-6 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isCurrent
-                    ? `w-4 ${overDarkWallpaper ? 'bg-white' : 'bg-ink'}`
-                    : `w-1.5 ${overDarkWallpaper ? 'bg-white/40' : 'bg-ink/30'}`
+                    ? overImageWallpaper
+                      ? 'bg-white/15 text-white'
+                      : 'bg-surface-active text-ink'
+                    : overImageWallpaper
+                      ? 'text-white/60 active:bg-white/10'
+                      : 'text-ink-muted active:bg-surface-hover'
                 }`}
-              />
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 rounded-full transition-all duration-200 ${
+                    isCurrent
+                      ? `w-3.5 ${overImageWallpaper ? 'bg-white' : 'bg-ink'}`
+                      : `w-1.5 ${
+                          isPeeking
+                            ? `scale-125 ${overImageWallpaper ? 'bg-white/85' : 'bg-ink/75'}`
+                            : overImageWallpaper
+                              ? 'bg-white/45'
+                              : 'bg-ink/30'
+                        }`
+                  }`}
+                />
+                {isCurrent && (
+                  <span className="whitespace-nowrap text-[11px] font-semibold leading-none tracking-tight">
+                    {label}
+                  </span>
+                )}
+              </button>
             )
           })}
         </div>
