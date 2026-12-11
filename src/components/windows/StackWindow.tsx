@@ -1,19 +1,23 @@
 import { Cpu, Layers, Sparkles, Terminal } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Chip } from '@/components/ui/Chip'
 
 const TECH_GROUPS = [
   {
-    title: 'Core',
+    id: 'core',
+    titleKey: 'stackWindow.groups.core',
     icon: Terminal,
     items: ['React 19', 'TypeScript', 'Vite'],
   },
   {
-    title: 'Interfaz y animaciones',
+    id: 'ui',
+    titleKey: 'stackWindow.groups.ui',
     icon: Layers,
     items: ['Tailwind CSS v4', 'Framer Motion', 'Lucide Icons', 'Space Grotesk'],
   },
   {
-    title: 'Estado, escritorio e integraciones',
+    id: 'state',
+    titleKey: 'stackWindow.groups.state',
     icon: Cpu,
     items: [
       'Zustand',
@@ -26,20 +30,24 @@ const TECH_GROUPS = [
     ],
   },
   {
-    title: 'Herramientas',
+    id: 'tools',
+    titleKey: 'stackWindow.groups.tools',
     icon: Sparkles,
     items: ['Gemini 4 Neon (Antigravity)', 'Orca IDE'],
   },
-]
+] as const
 
 export function StackWindow() {
+  const { t } = useTranslation()
+
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-base font-medium text-ink">Stack del proyecto</h2>
+        <h2 className="text-base font-medium text-ink">
+          {t('stackWindow.heading')}
+        </h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Portfolio interactivo inspirado en un escritorio Linux moderno,
-          construido con las siguientes tecnologías.
+          {t('stackWindow.subtitle')}
         </p>
       </div>
 
@@ -48,7 +56,7 @@ export function StackWindow() {
           const Icon = group.icon
           return (
             <section
-              key={group.title}
+              key={group.id}
               className="rounded-icon border border-surface-border bg-surface p-3.5"
             >
               <div className="flex items-center gap-2 text-sm font-medium text-ink">
@@ -57,7 +65,7 @@ export function StackWindow() {
                   className="h-4 w-4 text-ink-muted"
                   strokeWidth={2}
                 />
-                <h3>{group.title}</h3>
+                <h3>{t(group.titleKey)}</h3>
               </div>
 
               <div className="mt-2.5 flex flex-wrap gap-1.5">

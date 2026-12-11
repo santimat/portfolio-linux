@@ -1,11 +1,13 @@
 import { ArrowRight, User } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface PlayerNamePromptProps {
   onSubmit: (name: string) => boolean
 }
 
 export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
+  const { t } = useTranslation()
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -13,17 +15,17 @@ export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
     event.preventDefault()
     const trimmed = value.trim()
     if (trimmed.length < 2) {
-      setError('Ingresá al menos 2 caracteres.')
+      setError(t('games.playerPrompt.errors.minLength'))
       return
     }
     if (trimmed.length > 24) {
-      setError('Máximo 24 caracteres.')
+      setError(t('games.playerPrompt.errors.maxLength'))
       return
     }
 
     const ok = onSubmit(trimmed)
     if (!ok) {
-      setError('Nombre inválido.')
+      setError(t('games.playerPrompt.errors.invalid'))
     }
   }
 
@@ -40,10 +42,10 @@ export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-ink">
-              ¿Cómo te llamás?
+              {t('games.playerPrompt.title')}
             </h2>
             <p className="text-[11px] text-ink-muted">
-              Se guarda una sola vez para el Top 10 de los juegos.
+              {t('games.playerPrompt.subtitle')}
             </p>
           </div>
         </div>
@@ -56,7 +58,7 @@ export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
               setValue(event.target.value)
               if (error) setError(null)
             }}
-            placeholder="Tu nombre o apodo"
+            placeholder={t('games.playerPrompt.placeholder')}
             maxLength={24}
             autoFocus
             autoComplete="nickname"
@@ -69,7 +71,7 @@ export function PlayerNamePrompt({ onSubmit }: PlayerNamePromptProps) {
           type="submit"
           className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-surface-border-hover bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-[0.98]"
         >
-          <span>Guardar y jugar</span>
+          <span>{t('games.playerPrompt.submit')}</span>
           <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
         </button>
       </form>

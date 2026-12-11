@@ -1,5 +1,6 @@
 import { GripHorizontal, Loader2, RotateCw, WifiOff } from 'lucide-react'
 import { memo, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Rnd } from 'react-rnd'
 import { MusicAttribution } from '@/components/music/MusicAttribution'
 import { MusicPlaybackControls } from '@/components/music/MusicPlaybackControls'
@@ -14,6 +15,7 @@ import { getInitialDesktopLayout } from '@/utils/initialLayout'
 const TRACKS: TrackItem[] = tracksData
 
 export const MusicWidget = memo(function MusicWidget() {
+  const { t } = useTranslation()
   const [initialLayout] = useState(
     () => getInitialDesktopLayout().musicWidget,
   )
@@ -70,7 +72,7 @@ export const MusicWidget = memo(function MusicWidget() {
       style={{ zIndex: 5 }}
     >
       <aside
-        aria-label="Reproductor de música"
+        aria-label={t('music.playerAria')}
         aria-busy={isLoading}
         className="group/widget relative flex cursor-grab flex-col gap-3 rounded-window border border-surface-border bg-surface bg-glass-panel p-4 text-ink shadow-window-idle shadow-glass-inset backdrop-blur-glass active:cursor-grabbing"
       >
@@ -104,7 +106,7 @@ export const MusicWidget = memo(function MusicWidget() {
                 className="h-3.5 w-3.5 shrink-0"
                 strokeWidth={2}
               />
-              <span>No se pudo cargar el reproductor</span>
+              <span>{t('music.loadError')}</span>
             </div>
             <button
               type="button"
@@ -112,7 +114,7 @@ export const MusicWidget = memo(function MusicWidget() {
               className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-surface-border-hover bg-surface-active px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
             >
               <RotateCw aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-              Reintentar
+              {t('common.retry')}
             </button>
           </div>
         ) : (
@@ -157,7 +159,7 @@ export const MusicWidget = memo(function MusicWidget() {
                   className="h-3 w-3 animate-spin"
                   strokeWidth={2.2}
                 />
-                Cargando reproductor…
+                {t('music.loading')}
               </>
             )}
           </span>

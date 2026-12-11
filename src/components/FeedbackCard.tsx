@@ -1,20 +1,7 @@
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FeedbackEntry } from '@/hooks/useFeedback'
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-})
-
-function formatDate(iso: string): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return ''
-  return dateFormatter.format(date)
-}
+import { getDateLocale } from '@/i18n'
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -30,6 +17,27 @@ interface FeedbackCardProps {
 export const FeedbackCard = memo(function FeedbackCard({
   item,
 }: FeedbackCardProps) {
+  const { i18n } = useTranslation()
+  const locale = getDateLocale(i18n.resolvedLanguage)
+
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      }),
+    [locale],
+  )
+
+  const parsedDate = new Date(item.created_at)
+  const formattedDate = Number.isNaN(parsedDate.getTime())
+    ? ''
+    : dateFormatter.format(parsedDate)
+
   return (
     <li className="flex flex-col gap-2 rounded-icon border border-surface-border bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
@@ -48,7 +56,7 @@ export const FeedbackCard = memo(function FeedbackCard({
           dateTime={item.created_at}
           className="shrink-0 text-xs tabular-nums text-ink-faint"
         >
-          {formatDate(item.created_at)}
+          {formattedDate}
         </time>
       </div>
 

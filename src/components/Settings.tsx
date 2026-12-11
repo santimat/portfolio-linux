@@ -1,4 +1,5 @@
 import { Info, Palette, Settings as SettingsIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { PanelMenu } from '@/components/layout/PanelMenu'
 import { useWindowActions } from '@/hooks/useWindows'
 
@@ -7,27 +8,36 @@ interface SettingsProps {
 }
 
 export function Settings({ className }: SettingsProps) {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
 
   return (
     <PanelMenu
-      label="Configuración"
+      label={t('settings.ariaLabel')}
       className={className}
       triggerClassName="w-6 justify-center"
       items={[
         {
           id: 'appearance',
-          label: 'Apariencia',
+          label: t('settings.appearance'),
           icon: Palette,
           onSelect: () =>
-            openWindow({ id: 'appearance', title: 'Apariencia', icon: Palette }),
+            openWindow({
+              id: 'appearance',
+              title: t('windows.appearance'),
+              icon: Palette,
+            }),
         },
         {
           id: 'stack',
-          label: 'Stack del sitio',
+          label: t('settings.siteStack'),
           icon: Info,
           onSelect: () =>
-            openWindow({ id: 'stack', title: 'Stack', icon: Info }),
+            openWindow({
+              id: 'stack',
+              title: t('windows.stack'),
+              icon: Info,
+            }),
         },
       ]}
     >

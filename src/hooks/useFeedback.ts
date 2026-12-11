@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import i18n from '@/i18n'
 import { notify } from '@/utils/notify'
 import { playSound } from '@/utils/sound'
 
@@ -20,10 +21,10 @@ export interface SubmitFeedbackInput {
 }
 
 function formatRetryWait(seconds?: number): string {
-  if (!seconds || seconds <= 0) return 'unos minutos'
-  if (seconds < 60) return `${seconds}s`
+  if (!seconds || seconds <= 0) return i18n.t('feedback.retryWait.fewMinutes')
+  if (seconds < 60) return i18n.t('feedback.retryWait.seconds', { count: seconds })
   const mins = Math.ceil(seconds / 60)
-  return `${mins} ${mins === 1 ? 'minuto' : 'minutos'}`
+  return i18n.t('feedback.retryWait.minute', { count: mins })
 }
 
 export function useFeedback() {
@@ -43,7 +44,7 @@ export function useFeedback() {
       }
 
       if (!response.ok) {
-        throw new Error(data.error ?? 'No se pudieron cargar los comentarios.')
+        throw new Error(data.error ?? i18n.t('feedback.errors.loadFailed'))
       }
 
       setItems(data.items ?? [])
@@ -51,7 +52,7 @@ export function useFeedback() {
       setLoadError(
         error instanceof Error
           ? error.message
-          : 'No se pudieron cargar los comentarios.',
+          : i18n.t('feedback.errors.loadFailed'),
       )
     } finally {
       setIsLoading(false)
@@ -68,7 +69,7 @@ export function useFeedback() {
           error?: string
         }
         if (!response.ok) {
-          throw new Error(data.error ?? 'No se pudieron cargar los comentarios.')
+          throw new Error(data.error ?? i18n.t('feedback.errors.loadFailed'))
         }
         setItems(data.items ?? [])
         setLoadError(null)
@@ -78,7 +79,7 @@ export function useFeedback() {
         setLoadError(
           error instanceof Error
             ? error.message
-            : 'No se pudieron cargar los comentarios.',
+            : i18n.t('feedback.errors.loadFailed'),
         )
       })
       .finally(() => {
@@ -104,7 +105,7 @@ export function useFeedback() {
         return {
           ok: false,
           kind: 'validation',
-          message: 'El nombre debe tener entre 2 y 40 caracteres.',
+          message: i18n.t('feedback.errors.nameLength'),
         }
       }
 
@@ -113,7 +114,7 @@ export function useFeedback() {
         return {
           ok: false,
           kind: 'validation',
-          message: 'El comentario debe tener entre 3 y 300 caracteres.',
+          message: i18n.t('feedback.errors.commentLength'),
         }
       }
 
@@ -140,7 +141,9 @@ export function useFeedback() {
           return {
             ok: false,
             kind: 'rate-limit',
-            message: `Podés dejar hasta 3 comentarios cada 10 minutos. Probá de nuevo en ${formatRetryWait(data.retryAfterSeconds)}.`,
+            message: i18n.t('feedback.errors.rateLimited', {
+              wait: formatRetryWait(data.retryAfterSeconds),
+            }),
           }
         }
 
@@ -149,15 +152,15 @@ export function useFeedback() {
           return {
             ok: false,
             kind: 'error',
-            message: data.error ?? 'No se pudo enviar. Intentá nuevamente en unos instantes.',
+            message: data.error ?? i18n.t('feedback.errors.submitFailed'),
           }
         }
 
         const createdItem = data.item
         setItems((prev) => [createdItem, ...prev])
         setLoadError(null)
-        notify.success('¡Gracias por tu feedback!', {
-          description: 'Tu comentario ya se publicó en el muro.',
+        notify.success(i18n.t('feedback.toast.successTitle'), {
+          description: i18n.t('feedback.toast.successDescription'),
         })
         return { ok: true }
       } catch {
@@ -165,7 +168,7 @@ export function useFeedback() {
         return {
           ok: false,
           kind: 'error',
-          message: 'No se pudo conectar con el servidor. Revisá tu conexión.',
+          message: i18n.t('feedback.errors.networkError'),
         }
       } finally {
         setIsSubmitting(false)

@@ -1,5 +1,6 @@
 import { AlertCircle, RefreshCw, Trophy, X } from 'lucide-react'
 import { type ReactNode, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 import type { GameScoreEntry } from '@/hooks/useGameLeaderboard'
 
@@ -25,7 +26,7 @@ function getRankBadgeClass(index: number) {
 
 export function GameLeaderboard({
   isOpen,
-  title = 'Top 10 Récords',
+  title,
   scores,
   currentPlayerName,
   isLoading,
@@ -35,7 +36,9 @@ export function GameLeaderboard({
   onRefresh,
   onClose,
 }: GameLeaderboardProps) {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
+  const resolvedTitle = title ?? t('games.leaderboard.defaultTitle')
 
   useEffect(() => {
     if (!isOpen) return
@@ -63,7 +66,7 @@ export function GameLeaderboard({
       <section
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={resolvedTitle}
         className="flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-surface-border bg-void-50/95 shadow-window backdrop-blur-glass"
       >
         {/* Header */}
@@ -74,7 +77,7 @@ export function GameLeaderboard({
               className="h-4 w-4 text-accent"
               strokeWidth={2.2}
             />
-            <h2 className="text-sm font-semibold text-ink">{title}</h2>
+            <h2 className="text-sm font-semibold text-ink">{resolvedTitle}</h2>
           </div>
 
           <div className="flex items-center gap-1">
@@ -82,7 +85,7 @@ export function GameLeaderboard({
               type="button"
               onClick={onRefresh}
               disabled={isLoading}
-              aria-label="Actualizar ranking"
+              aria-label={t('games.leaderboard.refreshAria')}
               className={`flex cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${iconButtonSize}`}
             >
               <RefreshCw
@@ -94,7 +97,7 @@ export function GameLeaderboard({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Cerrar ranking"
+              aria-label={t('games.leaderboard.closeAria')}
               className={`flex cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent ${iconButtonSize}`}
             >
               <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
@@ -134,7 +137,7 @@ export function GameLeaderboard({
                   className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
                   strokeWidth={2}
                 />
-                <span>Reintentar</span>
+                <span>{t('common.retry')}</span>
               </button>
             </div>
           ) : isLoading && scores.length === 0 ? (
@@ -155,10 +158,10 @@ export function GameLeaderboard({
                 <Trophy className="h-5 w-5" strokeWidth={1.8} />
               </span>
               <p className="text-sm font-medium text-ink">
-                Todavía no hay récords
+                {t('games.leaderboard.emptyTitle')}
               </p>
               <p className="max-w-[220px] text-xs text-ink-muted">
-                Completá una partida para estrenar el Top 10.
+                {t('games.leaderboard.emptyDescription')}
               </p>
             </div>
           ) : (
@@ -187,7 +190,7 @@ export function GameLeaderboard({
                         {entry.name}
                         {isCurrentUser && (
                           <span className="ml-1.5 text-[10px] font-normal text-ink-muted">
-                            (vos)
+                            {t('games.leaderboard.youTag')}
                           </span>
                         )}
                       </span>

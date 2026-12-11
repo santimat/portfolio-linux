@@ -1,5 +1,6 @@
 import { ArrowUpRight, Globe, type LucideIcon } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { FolderView } from '@/components/FolderBar'
 import { Chip } from '@/components/ui/Chip'
 import { useWindowVariant } from '@/components/windows/windowVariant'
@@ -62,12 +63,18 @@ function ProjectIcon({
 }
 
 // Preview del sitio; si no hay captura, el ícono sobre un fondo neutro
-function ProjectPreview({ project }: { project: ProjectItem }) {
+function ProjectPreview({
+  project,
+  previewAlt,
+}: {
+  project: ProjectItem
+  previewAlt: string
+}) {
   if (project.preview) {
     return (
       <img
         src={project.preview}
-        alt={`Vista previa de ${project.name}`}
+        alt={previewAlt}
         loading="lazy"
         decoding="async"
         draggable={false}
@@ -115,8 +122,18 @@ export const ProjectCard = memo(function ProjectCard({
   view,
   onOpen,
 }: ProjectCardProps) {
+  const { t } = useTranslation()
   const hostname = getHostname(project.url)
   const isMobile = useWindowVariant() === 'mobile'
+  const translatedName = t(`projects.items.${project.id}.name`, {
+    defaultValue: project.name,
+  })
+  const translatedDescription = project.description
+    ? t(`projects.items.${project.id}.description`, {
+        defaultValue: project.description,
+      })
+    : undefined
+  const previewAlt = t('projects.previewAlt', { name: translatedName })
 
   if (isMobile) {
     return (
@@ -127,10 +144,10 @@ export const ProjectCard = memo(function ProjectCard({
       >
         {project.preview && (
           <div className="relative aspect-16/9 w-full overflow-hidden rounded-xl border border-surface-border bg-void-50/60">
-            <ProjectPreview project={project} />
+            <ProjectPreview project={project} previewAlt={previewAlt} />
             {project.featured && (
               <span className="absolute left-2.5 top-2.5 rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-white shadow-accent-glow">
-                Destacado
+                {t('common.featured')}
               </span>
             )}
           </div>
@@ -142,11 +159,11 @@ export const ProjectCard = memo(function ProjectCard({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="truncate text-base font-semibold leading-snug text-ink">
-                {project.name}
+                {translatedName}
               </p>
               {project.featured && !project.preview && (
                 <span className="shrink-0 rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-white">
-                  Destacado
+                  {t('common.featured')}
                 </span>
               )}
             </div>
@@ -161,9 +178,9 @@ export const ProjectCard = memo(function ProjectCard({
           </span>
         </div>
 
-        {project.description && (
+        {translatedDescription && (
           <p className="text-sm leading-relaxed text-ink-muted">
-            {project.description}
+            {translatedDescription}
           </p>
         )}
 
@@ -180,13 +197,13 @@ export const ProjectCard = memo(function ProjectCard({
         className={`${CARD_BASE} flex items-center gap-3 p-2.5`}
       >
         <div className="aspect-16/10 w-24 shrink-0 overflow-hidden rounded-md border border-surface-border bg-void-50/60">
-          <ProjectPreview project={project} />
+          <ProjectPreview project={project} previewAlt={previewAlt} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="truncate text-sm font-medium text-ink">{project.name}</p>
-          {project.description && (
+          <p className="truncate text-sm font-medium text-ink">{translatedName}</p>
+          {translatedDescription && (
             <p className="line-clamp-1 text-xs text-ink-muted">
-              {project.description}
+              {translatedDescription}
             </p>
           )}
           <TechChips tech={project.tech} compact />
@@ -216,11 +233,11 @@ export const ProjectCard = memo(function ProjectCard({
             : 'border-b'
         }`}
       >
-        <ProjectPreview project={project} />
+        <ProjectPreview project={project} previewAlt={previewAlt} />
 
         {project.featured && (
           <span className="absolute left-2 top-2 rounded-md bg-accent px-2 py-0.5 text-[11px] font-medium text-white shadow-accent-glow">
-            Destacado
+            {t('common.featured')}
           </span>
         )}
 
@@ -235,16 +252,16 @@ export const ProjectCard = memo(function ProjectCard({
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
         <div className="flex min-w-0 items-center gap-2">
           <ProjectIcon project={project} className="h-6 w-6" />
-          <p className="truncate text-sm font-medium text-ink">{project.name}</p>
+          <p className="truncate text-sm font-medium text-ink">{translatedName}</p>
         </div>
 
-        {project.description && (
+        {translatedDescription && (
           <p
             className={`text-xs leading-relaxed text-ink-muted ${
               project.featured ? 'line-clamp-3' : 'line-clamp-2'
             }`}
           >
-            {project.description}
+            {translatedDescription}
           </p>
         )}
 

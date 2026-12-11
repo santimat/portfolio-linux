@@ -1,5 +1,6 @@
 import { Maximize2 } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 
 export interface CertificateItem {
@@ -17,13 +18,17 @@ export const CertificateCard = memo(function CertificateCard({
   certificate,
   onOpen,
 }: CertificateCardProps) {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
+  const translatedName = t(`certificates.items.${certificate.id}`, {
+    defaultValue: certificate.name,
+  })
 
   return (
     <button
       type="button"
       onClick={() => onOpen(certificate)}
-      aria-label={`Ver certificado: ${certificate.name}`}
+      aria-label={t('certificates.viewAria', { name: translatedName })}
       className={`group relative flex cursor-pointer flex-col overflow-hidden border border-surface-border bg-surface text-left transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
         isMobile ? 'rounded-2xl' : 'rounded-icon'
       }`}
@@ -50,7 +55,7 @@ export const CertificateCard = memo(function CertificateCard({
       </div>
       <div className={isMobile ? 'p-3.5' : 'p-3'}>
         <p className="line-clamp-2 text-sm font-medium leading-snug text-ink">
-          {certificate.name}
+          {translatedName}
         </p>
       </div>
     </button>

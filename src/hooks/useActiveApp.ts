@@ -1,10 +1,10 @@
 import { Monitor } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { useActiveAppStore } from '@/stores/activeAppStore'
 
-const DEFAULT_APP_LABEL = 'Desktop'
-
 export function useActiveApp() {
+  const { t } = useTranslation()
   const { activeApp, setActiveApp, clearActiveApp } = useActiveAppStore(
     useShallow((state) => ({
       activeApp: state.activeApp,
@@ -15,7 +15,7 @@ export function useActiveApp() {
 
   return {
     activeApp,
-    label: activeApp?.name ?? DEFAULT_APP_LABEL,
+    label: activeApp?.name ?? t('common.desktop'),
     Icon: activeApp?.icon ?? Monitor,
     isDesktop: activeApp === null,
     setActiveApp,

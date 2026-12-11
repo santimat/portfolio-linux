@@ -7,6 +7,7 @@ import {
   Mail,
   Server,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
 import { Chip } from '@/components/ui/Chip'
@@ -21,43 +22,51 @@ import {
 import { handleEmailContact } from '@/utils/contact'
 
 interface TechGroup {
-  title: string
+  id: string
+  titleKey: 'about.techGroups.backend' | 'about.techGroups.frontend' | 'about.techGroups.data'
   icon: LucideIcon
   items: string[]
+  translateLastItemKey?: 'about.dataAnalysisSkill'
 }
 
 const TECH_GROUPS: TechGroup[] = [
   {
-    title: 'Backend',
+    id: 'backend',
+    titleKey: 'about.techGroups.backend',
     icon: Server,
     items: ['Java', 'Spring Boot', 'JPA', 'SQL'],
   },
   {
-    title: 'Frontend',
+    id: 'frontend',
+    titleKey: 'about.techGroups.frontend',
     icon: Layout,
     items: ['TypeScript', 'React.js', 'TailwindCSS', 'Zustand'],
   },
   {
-    title: 'Datos',
+    id: 'data',
+    titleKey: 'about.techGroups.data',
     icon: Database,
-    items: ['Python', 'Pandas', 'Databricks', 'Análisis de datos'],
+    items: ['Python', 'Pandas', 'Databricks'],
+    translateLastItemKey: 'about.dataAnalysisSkill',
   },
 ]
 
 const EDUCATION = [
   {
-    degree: 'Licenciatura en Sistemas de Información',
-    institution: 'Universidad de Luján',
-    status: 'En curso · 2.° año',
+    id: 'unlu',
+    degreeKey: 'about.education.unluDegree',
+    institutionKey: 'about.education.unluInstitution',
+    statusKey: 'about.education.unluStatus',
     completed: false,
   },
   {
-    degree: 'Tecnicatura Universitaria en Programación',
-    institution: 'UTN · Facultad Regional San Nicolás',
-    status: 'Finalizada',
+    id: 'utn',
+    degreeKey: 'about.education.utnDegree',
+    institutionKey: 'about.education.utnInstitution',
+    statusKey: 'about.education.utnStatus',
     completed: true,
   },
-]
+] as const
 
 const SECTION_CLASS =
   'flex flex-col gap-3 rounded-icon border border-surface-border bg-surface p-4'
@@ -65,6 +74,7 @@ const SECTION_TITLE_CLASS =
   'text-xs font-semibold uppercase tracking-wider text-ink-muted'
 
 export function AboutWindow() {
+  const { t } = useTranslation()
   const { openImage } = useImageViewer()
   const { openWindow } = useWindowActions()
   const isMobile = useWindowVariant() === 'mobile'
@@ -84,7 +94,7 @@ export function AboutWindow() {
               title: 'me.webp',
             })
           }
-          aria-label="Ver foto de perfil en grande"
+          aria-label={t('common.viewProfilePhotoLarge')}
           className={`relative shrink-0 cursor-pointer overflow-hidden rounded-full border border-surface-border-hover bg-surface pt-1.5 transition-colors duration-150 hover:border-ink/40 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             isMobile ? 'h-28 w-28' : 'h-24 w-24'
           }`}
@@ -105,7 +115,7 @@ export function AboutWindow() {
               Santino Maturo
             </h2>
             <p className="mt-1 text-[15px] text-ink-muted">
-              Software Developer · Fullstack con foco en backend
+              {t('about.role')}
             </p>
           </div>
 
@@ -118,12 +128,16 @@ export function AboutWindow() {
               }`}
             >
               <Mail aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-              Escribime
+              {t('about.emailMe')}
             </button>
             <button
               type="button"
               onClick={() =>
-                openWindow({ id: 'social-github', title: 'GitHub', icon: Code2 })
+                openWindow({
+                  id: 'social-github',
+                  title: t('windows.github'),
+                  icon: Code2,
+                })
               }
               className={`flex cursor-pointer items-center gap-2 rounded-lg border border-surface-border bg-surface text-sm font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${ctaHeight}`}
             >
@@ -134,14 +148,14 @@ export function AboutWindow() {
                 draggable={false}
                 className="h-4 w-4 object-contain"
               />
-              GitHub
+              {t('windows.github')}
             </button>
             <button
               type="button"
               onClick={() =>
                 openWindow({
                   id: 'social-linkedin',
-                  title: 'LinkedIn',
+                  title: t('windows.linkedin'),
                   icon: BriefcaseBusiness,
                 })
               }
@@ -154,7 +168,7 @@ export function AboutWindow() {
                 draggable={false}
                 className="icon-adaptive h-4 w-4 object-contain"
               />
-              LinkedIn
+              {t('windows.linkedin')}
             </button>
           </div>
         </div>
@@ -164,28 +178,12 @@ export function AboutWindow() {
       <div className="grid gap-4 @[800px]:grid-cols-2">
         <section aria-labelledby="about-me-heading" className={SECTION_CLASS}>
           <h3 id="about-me-heading" className={SECTION_TITLE_CLASS}>
-            Sobre mí
+            {t('about.heading')}
           </h3>
 
           <div className="space-y-3 text-sm leading-relaxed text-ink-muted">
-            <p>
-              Soy <span className="text-ink">Técnico Programador</span> y{' '}
-              <span className="text-ink">
-                estudiante de Sistemas de Información
-              </span>
-              . Mi enfoque principal está en el desarrollo web{' '}
-              <span className="text-ink">fullstack</span>, con un mayor interés
-              por el <span className="text-ink">backend</span>, donde disfruto
-              diseñar arquitecturas limpias, construir APIs y trabajar en la
-              lógica detrás de cada aplicación.
-            </p>
-            <p>
-              Aunque mis inicios fueron en el mundo web, me interesa mucho
-              experimentar con el desarrollo de sistemas fuera del navegador y
-              profundizar en cómo funcionan las cosas por dentro. Soy un
-              apasionado de la tecnología en todas sus formas y siempre busco
-              aprender algo nuevo.
-            </p>
+            <p>{t('about.bio1')}</p>
+            <p>{t('about.bio2')}</p>
           </div>
         </section>
 
@@ -194,24 +192,27 @@ export function AboutWindow() {
           className={SECTION_CLASS}
         >
           <h3 id="technologies-heading" className={SECTION_TITLE_CLASS}>
-            Tecnologías
+            {t('about.technologiesHeading')}
           </h3>
 
           <div className="flex flex-col gap-3">
             {TECH_GROUPS.map((group) => {
               const Icon = group.icon
+              const items = group.translateLastItemKey
+                ? [...group.items, t(group.translateLastItemKey)]
+                : group.items
               return (
-                <div key={group.title} className="flex flex-col gap-1.5">
+                <div key={group.id} className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-ink">
                     <Icon
                       aria-hidden="true"
                       className="h-3.5 w-3.5 text-ink-muted"
                       strokeWidth={2}
                     />
-                    {group.title}
+                    {t(group.titleKey)}
                   </div>
                   <ul className="flex flex-wrap gap-1.5">
-                    {group.items.map((tech) => (
+                    {items.map((tech) => (
                       <li key={tech}>
                         <Chip>{tech}</Chip>
                       </li>
@@ -228,7 +229,7 @@ export function AboutWindow() {
           className={`${SECTION_CLASS} @[800px]:col-span-2`}
         >
           <h3 id="education-heading" className={SECTION_TITLE_CLASS}>
-            Estudios
+            {t('about.educationHeading')}
           </h3>
 
           {/* Línea de tiempo: punto verde = finalizada, acento = en curso */}
@@ -238,7 +239,7 @@ export function AboutWindow() {
               className="absolute bottom-2 left-[5px] top-2 w-px bg-surface-border @[800px]:hidden"
             />
             {EDUCATION.map((item) => (
-              <li key={item.degree} className="relative">
+              <li key={item.id} className="relative">
                 <span
                   aria-hidden="true"
                   className={`absolute -left-5 top-1 h-3 w-3 rounded-full ring-4 ring-surface ${
@@ -248,17 +249,17 @@ export function AboutWindow() {
                   }`}
                 />
                 <p className="text-sm font-medium leading-snug text-ink">
-                  {item.degree}
+                  {t(item.degreeKey)}
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  {item.institution}
+                  {t(item.institutionKey)}
                 </p>
                 <p
                   className={`mt-1 text-xs font-medium ${
                     item.completed ? 'text-state-success' : 'text-ink'
                   }`}
                 >
-                  {item.status}
+                  {t(item.statusKey)}
                 </p>
               </li>
             ))}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import desarrolloWebImg from '@/assets/img/desarrollo-web-completo.webp'
 import javascriptModernoImg from '@/assets/img/javascript-moderno.webp'
 import wordpressPluginsImg from '@/assets/img/wordpress-plugins.webp'
@@ -9,36 +10,43 @@ import { FolderBar } from '@/components/FolderBar'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useImageViewer } from '@/hooks/useImageViewer'
 
-const CERTIFICATES: CertificateItem[] = [
+const CERTIFICATES = [
   {
     id: 'javascript-moderno',
-    name: 'JavaScript Moderno',
+    nameKey: 'certificates.items.js',
     image: javascriptModernoImg,
   },
   {
     id: 'desarrollo-web-completo',
-    name: 'Desarrollo web completo',
+    nameKey: 'certificates.items.web',
     image: desarrolloWebImg,
   },
   {
     id: 'wordpress-plugins',
-    name: 'Temas y Plugins para WordPress',
+    nameKey: 'certificates.items.wp',
     image: wordpressPluginsImg,
   },
-]
+] as const
 
 export function CertificatesWindow() {
+  const { t } = useTranslation()
   const { openImage } = useImageViewer()
   const isMobile = useWindowVariant() === 'mobile'
+
+  const certificates: CertificateItem[] = CERTIFICATES.map((cert) => ({
+    id: cert.id,
+    name: t(cert.nameKey),
+    image: cert.image,
+  }))
 
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!isMobile && (
         <FolderBar
-          path="~/Desktop/Certificados"
-          count={CERTIFICATES.length}
-          singular="certificado"
-          plural="certificados"
+          path={t('certificates.folderPath')}
+          count={certificates.length}
+          singular={t('certificates.singular')}
+          plural={t('certificates.plural')}
         />
       )}
 
@@ -49,7 +57,7 @@ export function CertificatesWindow() {
             : 'grid grid-cols-1 gap-3 @[440px]:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]'
         }
       >
-        {CERTIFICATES.map((certificate) => (
+        {certificates.map((certificate) => (
           <CertificateCard
             key={certificate.id}
             certificate={certificate}

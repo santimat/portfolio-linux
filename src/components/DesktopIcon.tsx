@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Rnd } from 'react-rnd'
 
 export type IconDirection = 'up' | 'down' | 'left' | 'right'
@@ -41,6 +42,7 @@ export function DesktopIcon({
   onDragMove,
   onDragEnd,
 }: DesktopIconProps) {
+  const { t } = useTranslation()
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
   const didDragRef = useRef(false)
 
@@ -94,7 +96,7 @@ export function DesktopIcon({
         type="button"
         data-desktop-icon={id}
         tabIndex={isTabStop ? 0 : -1}
-        title="Doble clic para abrir"
+        title={t('desktop.doubleClickToOpen')}
         onClick={(event) => {
           event.stopPropagation()
           onSelect()
@@ -106,7 +108,7 @@ export function DesktopIcon({
           onOpen()
         }}
         onKeyDown={handleKeyDown}
-        aria-label={`Abrir ${label}`}
+        aria-label={t('desktop.openApp', { label })}
         aria-pressed={isSelected}
         className={`group flex h-22 w-22 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-icon p-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent ${
           isSelected ? 'bg-surface-active' : 'hover:bg-surface-hover'

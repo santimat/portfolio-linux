@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { memo, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 
 interface SocialProfileHeaderProps {
@@ -28,6 +29,7 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
   onAvatarClick,
   meta,
 }: SocialProfileHeaderProps) {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
 
   const avatarImage = (
@@ -72,7 +74,7 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
             <button
               type="button"
               onClick={onAvatarClick}
-              aria-label="Ver foto de perfil en grande"
+              aria-label={t('common.viewProfilePhotoLarge')}
               className={`${avatarFrame} -mt-10 cursor-pointer transition-colors duration-150 hover:border-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
             >
               {avatarImage}
@@ -100,7 +102,7 @@ export const SocialProfileHeader = memo(function SocialProfileHeader({
             isMobile ? 'min-h-11 px-4 text-sm' : 'px-3 py-1.5 text-xs'
           }`}
         >
-          <span>Ver perfil en {networkLabel}</span>
+          <span>{t('social.viewProfileOn', { network: networkLabel })}</span>
           <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
         </a>
       </div>

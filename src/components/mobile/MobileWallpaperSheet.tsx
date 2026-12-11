@@ -6,6 +6,7 @@ import {
 } from 'framer-motion'
 import { Check } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { WallpaperThumbnail } from '@/components/wallpapers/WallpaperThumbnail'
 import { useTheme } from '@/hooks/useTheme'
 import { transition } from '@/utils/motion'
@@ -25,6 +26,7 @@ export function MobileWallpaperSheet({
   isOpen,
   onClose,
 }: MobileWallpaperSheetProps) {
+  const { t } = useTranslation()
   const {
     accentId,
     presets,
@@ -67,7 +69,7 @@ export function MobileWallpaperSheet({
         triggerRef.current && triggerRef.current.isConnected
           ? triggerRef.current
           : document.querySelector<HTMLElement>(
-              'button[aria-label="Abrir Fondos"]',
+              'button[data-wallpaper-trigger="true"]',
             )
       triggerRef.current = null
       requestAnimationFrame(() => target?.focus())
@@ -136,7 +138,7 @@ export function MobileWallpaperSheet({
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Cerrar selector de fondos"
+            aria-label={t('mobile.wallpaperSheet.closeBackdropAria')}
             onClick={onClose}
             className="flex-1 cursor-default bg-transparent"
           />
@@ -176,10 +178,10 @@ export function MobileWallpaperSheet({
                   id="mobile-wallpaper-title"
                   className="text-[15px] font-semibold tracking-tight text-ink"
                 >
-                  Fondo de pantalla
+                  {t('mobile.wallpaperSheet.heading')}
                 </h2>
                 <p className="text-xs text-ink-muted">
-                  Tocá un patrón para verlo en vivo
+                  {t('mobile.wallpaperSheet.subtitle')}
                 </p>
               </div>
               <button
@@ -187,18 +189,21 @@ export function MobileWallpaperSheet({
                 onClick={onClose}
                 className="min-h-10 cursor-pointer rounded-full border border-surface-border bg-surface px-4 text-xs font-semibold text-ink transition-colors active:bg-surface-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Listo
+                {t('common.done')}
               </button>
             </div>
 
             {/* Grid de 6 wallpapers con miniaturas altas */}
             <div
               role="radiogroup"
-              aria-label="Seleccionar fondo de pantalla"
+              aria-label={t('appearance.wallpaperAria')}
               className="grid grid-cols-3 gap-2.5"
             >
               {wallpapers.map((wp) => {
                 const isSelected = wp.id === wallpaperId
+                const wallpaperName = t(`appearance.wallpapers.${wp.id}`, {
+                  defaultValue: wp.name,
+                })
 
                 return (
                   <motion.button
@@ -233,7 +238,7 @@ export function MobileWallpaperSheet({
                           : 'font-medium text-ink-muted'
                       }`}
                     >
-                      {wp.name}
+                      {wallpaperName}
                     </span>
                   </motion.button>
                 )
@@ -244,22 +249,25 @@ export function MobileWallpaperSheet({
             {wallpaperTone === 'pattern' && (
               <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-surface-border pt-3">
                 <span className="shrink-0 whitespace-nowrap text-xs font-medium text-ink-muted">
-                  Color base
+                  {t('mobile.wallpaperSheet.accentLabel')}
                 </span>
                 <div
                   role="radiogroup"
-                  aria-label="Seleccionar color base"
+                  aria-label={t('appearance.accentAria')}
                   className="flex items-center gap-1"
                 >
                   {presets.map((preset) => {
                     const isSelected = preset.id === accentId
+                    const accentName = t(`appearance.accents.${preset.id}`, {
+                      defaultValue: preset.name,
+                    })
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
-                        aria-label={preset.name}
+                        aria-label={accentName}
                         onClick={() => setAccent(preset.id)}
                         className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import i18n from '@/i18n'
 import { usePlayerStore } from '@/stores/playerStore'
 
 export type GameId =
@@ -28,7 +29,7 @@ async function requestTopScores(game: GameId): Promise<GameScoreEntry[]> {
   }
 
   if (!response.ok) {
-    throw new Error(payload.error ?? 'No se pudo cargar el Top 10.')
+    throw new Error(payload.error ?? i18n.t('games.leaderboard.loadError'))
   }
 
   return Array.isArray(payload.items) ? payload.items : []
@@ -61,7 +62,9 @@ export function useGameLeaderboard(game: GameId) {
         setLoadedGames((prev) => ({ ...prev, [targetGame]: true }))
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : 'No se pudo cargar el Top 10.',
+          err instanceof Error
+            ? err.message
+            : i18n.t('games.leaderboard.loadError'),
         )
       } finally {
         setIsRefreshing(false)
@@ -85,7 +88,9 @@ export function useGameLeaderboard(game: GameId) {
         if (!cancelled) {
           setLoadedGames((prev) => ({ ...prev, [game]: true }))
           setError(
-            err instanceof Error ? err.message : 'No se pudo cargar el Top 10.',
+            err instanceof Error
+              ? err.message
+              : i18n.t('games.leaderboard.loadError'),
           )
         }
       })
@@ -120,7 +125,7 @@ export function useGameLeaderboard(game: GameId) {
         }
 
         if (!response.ok) {
-          throw new Error(payload.error ?? 'No se pudo guardar tu récord.')
+          throw new Error(payload.error ?? i18n.t('games.leaderboard.saveError'))
         }
 
         if (Array.isArray(payload.items)) {
@@ -134,7 +139,9 @@ export function useGameLeaderboard(game: GameId) {
         }
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : 'No se pudo guardar tu récord.',
+          err instanceof Error
+            ? err.message
+            : i18n.t('games.leaderboard.saveError'),
         )
       } finally {
         setIsSubmitting(false)

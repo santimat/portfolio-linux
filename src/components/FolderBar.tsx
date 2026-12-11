@@ -1,4 +1,5 @@
 import { FolderOpen, LayoutGrid, List } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export type FolderView = 'grid' | 'list'
 
@@ -20,6 +21,8 @@ export function FolderBar({
   view,
   onViewChange,
 }: FolderBarProps) {
+  const { t } = useTranslation()
+
   return (
     <div className="flex items-center justify-between gap-2 rounded-icon border border-surface-border bg-surface py-1.5 pl-3 pr-1.5 text-xs text-ink-muted">
       <div className="flex min-w-0 items-center gap-2 font-mono">
@@ -39,13 +42,13 @@ export function FolderBar({
         {view && onViewChange && (
           <div
             role="radiogroup"
-            aria-label="Vista"
+            aria-label={t('folderBar.viewAria')}
             className="flex items-center rounded-md border border-surface-border bg-void-50/60 p-0.5"
           >
             {(
               [
-                { id: 'grid', label: 'Vista en grilla', icon: LayoutGrid },
-                { id: 'list', label: 'Vista en lista', icon: List },
+                { id: 'grid', label: t('folderBar.gridView'), icon: LayoutGrid },
+                { id: 'list', label: t('folderBar.listView'), icon: List },
               ] as const
             ).map((option) => {
               const Icon = option.icon

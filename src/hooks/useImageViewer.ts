@@ -1,6 +1,7 @@
 import { Image as ImageIcon } from 'lucide-react'
 import { useCallback } from 'react'
 import { useWindowActions } from '@/hooks/useWindows'
+import i18n from '@/i18n'
 
 export interface OpenImageOptions {
   src: string
@@ -50,7 +51,7 @@ export function useImageViewer() {
 
   const openImage = useCallback(
     ({ src, alt, title }: OpenImageOptions) => {
-      const resolvedTitle = title ?? alt ?? 'Imagen'
+      const resolvedTitle = title ?? alt ?? i18n.t('common.image')
 
       const launch = (defaultSize: { width: number; height: number }) => {
         openWindow({

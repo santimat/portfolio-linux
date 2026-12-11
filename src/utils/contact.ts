@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { notify } from '@/utils/notify'
 
 export const CONTACT_EMAIL = 'santinomaturo1@gmail.com'
@@ -17,7 +18,7 @@ export async function handleEmailContact() {
     description: CONTACT_EMAIL,
     duration: 8000,
     action: {
-      label: 'Abrir correo',
+      label: i18n.t('contact.openMail'),
       onClick: () => {
         window.location.href = `mailto:${CONTACT_EMAIL}`
       },
@@ -25,8 +26,8 @@ export async function handleEmailContact() {
   }
 
   if (copied) {
-    notify.success('Email copiado', options)
+    notify.success(i18n.t('contact.emailCopied'), options)
   } else {
-    notify.warning('Mi email', options)
+    notify.warning(i18n.t('contact.myEmail'), options)
   }
 }

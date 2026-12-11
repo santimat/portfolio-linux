@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { AlertCircle, Clock, Loader2, Send } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 import type {
   SubmitFeedbackInput,
@@ -30,6 +31,7 @@ export function FeedbackForm({
   onSubmit,
   onSuccess,
 }: FeedbackFormProps) {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
   const [name, setName] = useState('')
   const [message, setMessage] = useState('')
@@ -87,7 +89,7 @@ export function FeedbackForm({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="feedback-name" className="font-medium text-ink">
-            Nombre
+            {t('feedback.nameLabel')}
           </label>
           <span
             className={`font-mono text-[11px] tabular-nums ${
@@ -107,7 +109,7 @@ export function FeedbackForm({
           value={name}
           onChange={(event) => setName(event.target.value)}
           onInput={playFeedbackTypeSound}
-          placeholder="Tu nombre o @usuario"
+          placeholder={t('feedback.namePlaceholder')}
           aria-invalid={isValidationError && name.trim().length < 2}
           className={`${FIELD_CLASS} ${isMobile ? 'min-h-11 text-base' : ''}`}
         />
@@ -116,7 +118,7 @@ export function FeedbackForm({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
           <label htmlFor="feedback-message" className="font-medium text-ink">
-            Comentario
+            {t('feedback.commentLabel')}
           </label>
           <span
             className={`font-mono text-[11px] tabular-nums ${
@@ -135,7 +137,7 @@ export function FeedbackForm({
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           onInput={playFeedbackTypeSound}
-          placeholder="¿Qué te pareció el portfolio?"
+          placeholder={t('feedback.commentPlaceholder')}
           aria-invalid={isValidationError && message.trim().length < 3}
           className={`resize-none ${FIELD_CLASS} ${isMobile ? 'text-base' : ''}`}
         />
@@ -165,7 +167,9 @@ export function FeedbackForm({
           )}
           <span>
             {status.kind === 'rate-limit' && (
-              <strong className="font-medium">Límite de envíos alcanzado. </strong>
+              <strong className="font-medium">
+                {t('feedback.rateLimitPrefix')}
+              </strong>
             )}
             {status.message}
           </span>
@@ -174,7 +178,7 @@ export function FeedbackForm({
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] text-ink-faint">
-          Se publica en el muro con tu nombre.
+          {t('feedback.helperText')}
         </p>
         <button
           type="submit"
@@ -192,7 +196,7 @@ export function FeedbackForm({
           ) : (
             <Send aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
           )}
-          <span>{isSubmitting ? 'Enviando…' : 'Publicar'}</span>
+          <span>{isSubmitting ? t('feedback.submitting') : t('feedback.submit')}</span>
         </button>
       </div>
     </motion.form>

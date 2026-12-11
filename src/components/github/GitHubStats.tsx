@@ -1,5 +1,6 @@
 import { Users } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { GitHubUser } from '@/hooks/useGitHubProfile'
 
 interface GitHubStatsProps {
@@ -11,6 +12,8 @@ export const GitHubStats = memo(function GitHubStats({
   user,
   isLoading = false,
 }: GitHubStatsProps) {
+  const { t } = useTranslation()
+
   if (!user) {
     if (!isLoading) return null
     return (
@@ -31,7 +34,9 @@ export const GitHubStats = memo(function GitHubStats({
         <p className="text-base font-semibold tabular-nums text-ink">
           {user.public_repos}
         </p>
-        <p className="mt-0.5 truncate text-xs text-ink-muted">Repositorios</p>
+        <p className="mt-0.5 truncate text-xs text-ink-muted">
+          {t('github.stats.repos')}
+        </p>
       </div>
       <div className="min-w-0 rounded-icon border border-surface-border bg-surface px-2 py-3 text-center">
         <p className="text-base font-semibold tabular-nums text-ink">
@@ -39,14 +44,16 @@ export const GitHubStats = memo(function GitHubStats({
         </p>
         <p className="mt-0.5 flex items-center justify-center gap-1 truncate text-xs text-ink-muted">
           <Users aria-hidden="true" className="h-3 w-3 shrink-0" strokeWidth={2} />
-          <span className="truncate">Seguidores</span>
+          <span className="truncate">{t('github.stats.followers')}</span>
         </p>
       </div>
       <div className="min-w-0 rounded-icon border border-surface-border bg-surface px-2 py-3 text-center">
         <p className="text-base font-semibold tabular-nums text-ink">
           {user.following}
         </p>
-        <p className="mt-0.5 truncate text-xs text-ink-muted">Siguiendo</p>
+        <p className="mt-0.5 truncate text-xs text-ink-muted">
+          {t('github.stats.following')}
+        </p>
       </div>
     </div>
   )

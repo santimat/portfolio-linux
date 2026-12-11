@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { Award, Folder, Gamepad2, Info, MessageSquare } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
@@ -18,9 +19,8 @@ import {
 
 interface DesktopItem {
   id: string
-  label: string
+  titleKey: string
   windowId: string
-  windowTitle: string
   windowIcon: LucideIcon
   icon: string
   invert?: boolean
@@ -41,45 +41,40 @@ interface GridMetrics {
 const DESKTOP_ITEMS: DesktopItem[] = [
   {
     id: 'stack',
-    label: 'Stack',
+    titleKey: 'windows.stack',
     windowId: 'stack',
-    windowTitle: 'Stack',
     windowIcon: Info,
     icon: infoIcon,
     invert: true,
   },
   {
     id: 'projects',
-    label: 'Proyectos',
+    titleKey: 'windows.projects',
     windowId: 'projects',
-    windowTitle: 'Proyectos',
     windowIcon: Folder,
     icon: folderIcon,
     invert: true,
   },
   {
     id: 'certificates',
-    label: 'Certificados',
+    titleKey: 'windows.certificates',
     windowId: 'certificates',
-    windowTitle: 'Certificados',
     windowIcon: Award,
     icon: certificateIcon,
     invert: true,
   },
   {
     id: 'feedback',
-    label: 'Feedback',
+    titleKey: 'windows.feedback',
     windowId: 'feedback',
-    windowTitle: 'Feedback',
     windowIcon: MessageSquare,
     icon: feedbackIcon,
     invert: true,
   },
   {
     id: 'games',
-    label: 'Juegos',
+    titleKey: 'windows.games',
     windowId: 'games',
-    windowTitle: 'Juegos',
     windowIcon: Gamepad2,
     icon: gamesIcon,
     invert: true,
@@ -193,6 +188,7 @@ interface DesktopIconsProps {
 }
 
 export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
   const containerRef = useRef<HTMLDivElement>(null)
   const [cells, setCells] = useState<Record<string, GridCell>>(getInitialCells)
@@ -270,7 +266,7 @@ export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
     <div
       ref={containerRef}
       role="group"
-      aria-label="Íconos del escritorio"
+      aria-label={t('desktop.iconsAriaLabel')}
       className="pointer-events-none absolute inset-0 z-0"
     >
       {dropPreview && (
@@ -288,32 +284,35 @@ export function DesktopIcons({ selectedId, onSelect }: DesktopIconsProps) {
         </div>
       )}
 
-      {DESKTOP_ITEMS.map((item) => (
-        <DesktopIcon
-          key={item.id}
-          id={item.id}
-          label={item.label}
-          icon={item.icon}
-          invert={item.invert}
-          position={cellToPosition(cells[item.id], grid)}
-          isSelected={selectedId === item.id}
-          isTabStop={tabStopId === item.id}
-          onSelect={() => onSelect(item.id)}
-          onNavigate={(direction) => handleNavigate(item.id, direction)}
-          onDragMove={(rawPosition) => {
-            setDropPreview(positionToCell(rawPosition, grid))
-          }}
-          onDragEnd={(rawPosition) => handleDrop(item.id, rawPosition)}
-          onOpen={() => {
-            onSelect(null)
-            openWindow({
-              id: item.windowId,
-              title: item.windowTitle,
-              icon: item.windowIcon,
-            })
-          }}
-        />
-      ))}
+      {DESKTOP_ITEMS.map((item) => {
+        const label = t(item.titleKey)
+        return (
+          <DesktopIcon
+            key={item.id}
+            id={item.id}
+            label={label}
+            icon={item.icon}
+            invert={item.invert}
+            position={cellToPosition(cells[item.id], grid)}
+            isSelected={selectedId === item.id}
+            isTabStop={tabStopId === item.id}
+            onSelect={() => onSelect(item.id)}
+            onNavigate={(direction) => handleNavigate(item.id, direction)}
+            onDragMove={(rawPosition) => {
+              setDropPreview(positionToCell(rawPosition, grid))
+            }}
+            onDragEnd={(rawPosition) => handleDrop(item.id, rawPosition)}
+            onOpen={() => {
+              onSelect(null)
+              openWindow({
+                id: item.windowId,
+                title: label,
+                icon: item.windowIcon,
+              })
+            }}
+          />
+        )
+      })}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { ArrowUpRight, Grid3x3, Layers, type LucideIcon, Trophy } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import stackGameIcon from '@/assets/icons/stack-game.svg'
 import sudokuIcon from '@/assets/icons/sudoku.svg'
 import stackGamePreview from '@/assets/img/games/stack-game.jpg'
@@ -11,38 +12,35 @@ import { useWindowActions } from '@/hooks/useWindows'
 
 interface GameItem {
   id: string
-  name: string
-  description: string
+  nameKey: 'windows.stackGame' | 'windows.sudoku'
+  descriptionKey: 'games.items.stackGame.description' | 'games.items.sudoku.description'
+  tagsKey: 'games.items.stackGame.tags' | 'games.items.sudoku.tags'
   windowId: string
-  windowTitle: string
   windowIcon: LucideIcon
   iconSrc: string
   preview: string
-  tags: string[]
 }
 
 const GAMES: GameItem[] = [
   {
     id: 'stack-game',
-    name: 'Stack Game',
-    description: 'Apilá bloques 3D con precisión y competí en el Top 10.',
+    nameKey: 'windows.stackGame',
+    descriptionKey: 'games.items.stackGame.description',
+    tagsKey: 'games.items.stackGame.tags',
     windowId: 'stack-game',
-    windowTitle: 'Stack Game',
     windowIcon: Layers,
     iconSrc: stackGameIcon,
     preview: stackGamePreview,
-    tags: ['3D', 'Top 10'],
   },
   {
     id: 'sudoku',
-    name: 'Sudoku',
-    description: 'Clásico rompecabezas 9×9 con dificultades, notas y pistas.',
+    nameKey: 'windows.sudoku',
+    descriptionKey: 'games.items.sudoku.description',
+    tagsKey: 'games.items.sudoku.tags',
     windowId: 'sudoku',
-    windowTitle: 'Sudoku',
     windowIcon: Grid3x3,
     iconSrc: sudokuIcon,
     preview: sudokuPreview,
-    tags: ['3 dificultades', 'Top 10'],
   },
 ]
 
@@ -57,6 +55,7 @@ function useStackPersonalBest() {
 }
 
 export function GamesWindow() {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
   const isMobile = useWindowVariant() === 'mobile'
   const stackBest = useStackPersonalBest()
@@ -65,10 +64,10 @@ export function GamesWindow() {
     <div className="flex flex-1 flex-col gap-4">
       {!isMobile && (
         <FolderBar
-          path="~/Desktop/Juegos"
+          path={t('games.folderPath')}
           count={GAMES.length}
-          singular="juego"
-          plural="juegos"
+          singular={t('games.singular')}
+          plural={t('games.plural')}
         />
       )}
 
@@ -81,6 +80,8 @@ export function GamesWindow() {
       >
         {GAMES.map((game) => {
           const personalBest = game.id === 'stack-game' ? stackBest : null
+          const gameName = t(game.nameKey)
+          const tags = t(game.tagsKey, { returnObjects: true }) as string[]
 
           return (
             <button
@@ -89,7 +90,7 @@ export function GamesWindow() {
               onClick={() =>
                 openWindow({
                   id: game.windowId,
-                  title: game.windowTitle,
+                  title: gameName,
                   icon: game.windowIcon,
                 })
               }
@@ -119,7 +120,7 @@ export function GamesWindow() {
                 {personalBest !== null && (
                   <span className="absolute left-2.5 top-2.5 flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
                     <Trophy aria-hidden="true" className="h-3 w-3 text-state-warning" strokeWidth={2.2} />
-                    Tu récord: {personalBest}
+                    {t('games.yourBest', { score: personalBest })}
                   </span>
                 )}
               </div>
@@ -137,14 +138,14 @@ export function GamesWindow() {
                     />
                   </span>
                   <p className={`truncate font-semibold text-ink ${isMobile ? 'text-base' : 'text-sm font-medium'}`}>
-                    {game.name}
+                    {gameName}
                   </p>
                 </div>
                 <p className={`leading-relaxed text-ink-muted ${isMobile ? 'text-sm' : 'line-clamp-2 text-xs'}`}>
-                  {game.description}
+                  {t(game.descriptionKey)}
                 </p>
                 <ul className="mt-auto flex flex-wrap gap-1.5 pt-1">
-                  {game.tags.map((tag) => (
+                  {tags.map((tag) => (
                     <li key={tag}>
                       <Chip tone="muted" className={isMobile ? '' : 'px-2 py-px text-[11px]'}>
                         {tag}

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { AppWindow, Minus, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { transition } from '@/utils/motion'
 
 interface DockContextMenuProps {
@@ -24,6 +25,7 @@ export function DockContextMenu({
   onCloseWindow,
   onDismiss,
 }: DockContextMenuProps) {
+  const { t } = useTranslation()
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function DockContextMenu({
         <motion.div
           ref={menuRef}
           role="menu"
-          aria-label={`Opciones de ${label}`}
+          aria-label={t('desktop.dockOptions', { label })}
           initial={{ opacity: 0, y: 6, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 6, scale: 0.95 }}
@@ -87,7 +89,7 @@ export function DockContextMenu({
                     className="h-3.5 w-3.5 text-ink-muted"
                     strokeWidth={2}
                   />
-                  <span>Minimizar</span>
+                  <span>{t('desktop.minimize')}</span>
                 </button>
               ) : (
                 <button
@@ -104,7 +106,7 @@ export function DockContextMenu({
                     className="h-3.5 w-3.5 text-ink-muted"
                     strokeWidth={2}
                   />
-                  <span>Mostrar</span>
+                  <span>{t('desktop.show')}</span>
                 </button>
               )}
 
@@ -118,7 +120,7 @@ export function DockContextMenu({
                 className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:bg-state-danger/15 hover:text-state-danger"
               >
                 <X aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>Cerrar ventana</span>
+                <span>{t('desktop.closeWindow')}</span>
               </button>
             </>
           ) : (
@@ -136,7 +138,7 @@ export function DockContextMenu({
                 className="h-3.5 w-3.5 text-ink-muted"
                 strokeWidth={2}
               />
-              <span>Abrir</span>
+              <span>{t('desktop.open')}</span>
             </button>
           )}
         </motion.div>

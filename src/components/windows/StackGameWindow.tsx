@@ -1,5 +1,6 @@
 import { RotateCcw, Sparkles, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GameLeaderboard } from '@/components/games/GameLeaderboard'
 import { PlayerNamePrompt } from '@/components/games/PlayerNamePrompt'
 import {
@@ -13,6 +14,7 @@ import { useTheme } from '@/hooks/useTheme'
 const RESTART_GUARD_MS = 350
 
 export function StackGameWindow() {
+  const { t } = useTranslation()
   const { currentAccent, resolvedTheme } = useTheme()
   const isMobile = useWindowVariant() === 'mobile'
   const {
@@ -164,7 +166,7 @@ export function StackGameWindow() {
       <div className="pointer-events-none relative z-10 flex items-start justify-between p-4">
         <div className="flex flex-col">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {hasPlayerName ? playerName : 'Puntaje'}
+            {hasPlayerName ? playerName : t('games.stackGame.scoreLabel')}
           </span>
           <span className="text-4xl font-bold leading-none tabular-nums tracking-tight text-ink drop-shadow-sm">
             {score}
@@ -174,7 +176,7 @@ export function StackGameWindow() {
         <div className="pointer-events-auto flex flex-col items-end gap-1.5">
           <div className="flex items-center gap-1.5">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-void-50/75 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-md">
-              <span className="text-ink-muted">Récord:</span>
+              <span className="text-ink-muted">{t('games.stackGame.bestLabel')}</span>
               <span className="tabular-nums font-semibold">{bestScore}</span>
             </div>
 
@@ -194,14 +196,14 @@ export function StackGameWindow() {
                 className="h-3.5 w-3.5 text-accent"
                 strokeWidth={2}
               />
-              <span>Top 10</span>
+              <span>{t('games.stackGame.top10')}</span>
             </button>
           </div>
 
           {combo >= 2 && phase === 'playing' && (
             <div className="pointer-events-none inline-flex items-center gap-1 rounded-full border border-accent/50 bg-accent/20 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
               <Sparkles aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-              <span>Perfecto ×{combo}</span>
+              <span>{t('games.stackGame.perfect', { combo })}</span>
             </div>
           )}
         </div>
@@ -214,17 +216,19 @@ export function StackGameWindow() {
       {hasPlayerName && phase === 'idle' && !isLeaderboardOpen && (
         <div className="pointer-events-none relative z-10 mt-auto flex flex-col items-center gap-2.5 pb-6 text-center">
           <div className="rounded-xl border border-surface-border bg-void-50/80 px-4 py-3 shadow-window backdrop-blur-md">
-            <p className="text-sm font-semibold text-ink">Stack Game 3D</p>
+            <p className="text-sm font-semibold text-ink">
+              {t('games.stackGame.title')}
+            </p>
             <p className="mt-1 text-xs text-ink-muted">
               {isMobile ? (
-                'Tocá la pantalla para apilar'
+                t('games.stackGame.tapToStack')
               ) : (
                 <>
-                  Apretá{' '}
+                  {t('games.stackGame.pressPrefix')}
                   <kbd className="rounded border border-surface-border-hover bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink">
-                    Espacio
-                  </kbd>{' '}
-                  o tocá la pantalla para apilar
+                    {t('games.stackGame.spaceKey')}
+                  </kbd>
+                  {t('games.stackGame.pressSuffix')}
                 </>
               )}
             </p>
@@ -242,20 +246,20 @@ export function StackGameWindow() {
             {isNewRecord && score > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-accent-glow">
                 <Trophy aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-                Nuevo récord
+                {t('games.stackGame.newRecord')}
               </span>
             )}
 
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-                Fin de la partida
+                {t('games.stackGame.gameOver')}
               </p>
               <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
-                {score} {score === 1 ? 'bloque' : 'bloques'}
+                {t('games.stackGame.blocks', { count: score })}
               </p>
               {isSubmitting && (
                 <p className="mt-1 text-[11px] text-ink-muted">
-                  Guardando récord en el Top 10…
+                  {t('games.stackGame.savingRecord')}
                 </p>
               )}
             </div>
@@ -273,7 +277,7 @@ export function StackGameWindow() {
                   className="h-3.5 w-3.5"
                   strokeWidth={2.2}
                 />
-                <span>Jugar de nuevo</span>
+                <span>{t('games.stackGame.playAgain')}</span>
               </button>
 
               <button
@@ -291,13 +295,13 @@ export function StackGameWindow() {
                   className="h-3.5 w-3.5 text-accent"
                   strokeWidth={2}
                 />
-                <span>Top 10</span>
+                <span>{t('games.stackGame.top10')}</span>
               </button>
             </div>
 
             {!isMobile && (
               <span className="text-[11px] text-ink-faint">
-                O apretá Espacio para reiniciar
+                {t('games.stackGame.pressSpaceToRestart')}
               </span>
             )}
           </div>
@@ -308,7 +312,9 @@ export function StackGameWindow() {
       {hasPlayerName && phase === 'playing' && !isLeaderboardOpen && (
         <div className="pointer-events-none relative z-10 mt-auto pb-3 text-center">
           <span className="rounded-full bg-void-50/55 px-2.5 py-1 text-[11px] text-ink-muted backdrop-blur-xs">
-            {isMobile ? 'Tocá para soltar' : 'Espacio / Click para soltar'}
+            {isMobile
+              ? t('games.stackGame.tapToDrop')
+              : t('games.stackGame.spaceOrClickToDrop')}
           </span>
         </div>
       )}
@@ -316,7 +322,7 @@ export function StackGameWindow() {
       {/* Modal Top 10 */}
       <GameLeaderboard
         isOpen={isLeaderboardOpen}
-        title="Top 10 Stack Game"
+        title={t('games.stackGame.leaderboardTitle')}
         scores={scores}
         currentPlayerName={playerName}
         isLoading={isLoading}

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AboutDockItem } from '@/components/AboutDockItem'
 import { transition } from '@/utils/motion'
 import {
@@ -43,6 +44,7 @@ function isDockCoveredByWindow(nav: HTMLElement) {
 }
 
 export function Dock() {
+  const { t } = useTranslation()
   const navRef = useRef<HTMLElement>(null)
   const pointerX = useDockPointer()
   const windowsSignature = useWindowStore((state) =>
@@ -186,7 +188,7 @@ export function Dock() {
 
       <motion.nav
         ref={navRef}
-        aria-label="Dock de aplicaciones"
+        aria-label={t('desktop.dockAriaLabel')}
         initial={false}
         animate={
           isVisible

@@ -1,11 +1,13 @@
 import { motion } from 'framer-motion'
 import { ChevronRight, User } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowActions } from '@/hooks/useWindows'
 import { ME_AVATAR_FALLBACK, ME_AVATAR_SRCSET } from '@/utils/avatarImage'
 import { transition } from '@/utils/motion'
 
 export const MobileHeroWidget = memo(function MobileHeroWidget() {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
 
   return (
@@ -16,11 +18,11 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
       onClick={() =>
         openWindow({
           id: 'about',
-          title: 'Sobre mí',
+          title: t('windows.about'),
           icon: User,
         })
       }
-      aria-label="Abrir perfil de Santino Maturo"
+      aria-label={t('mobile.openProfileAria')}
       className="group relative flex w-full cursor-pointer items-center gap-4 overflow-hidden rounded-[26px] border border-surface-border bg-surface bg-glass-panel p-4 text-left shadow-window shadow-glass-inset backdrop-blur-glass"
     >
       {/* Brillo sutil del color de acento */}
@@ -58,7 +60,7 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
         </div>
 
         <p className="mt-1 text-[13px] font-medium leading-snug text-ink-muted">
-          Fullstack · foco en backend
+          {t('mobile.heroSubtitle')}
         </p>
 
         <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-ink">
@@ -66,7 +68,7 @@ export const MobileHeroWidget = memo(function MobileHeroWidget() {
             aria-hidden="true"
             className="h-1.5 w-1.5 rounded-full bg-state-success"
           />
-          <span>Sobre mí</span>
+          <span>{t('windows.about')}</span>
         </div>
       </div>
 

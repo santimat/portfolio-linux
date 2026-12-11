@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookMarked } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GitHubRepoCard } from '@/components/github/GitHubRepoCard'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 import type { GitHubErrorReason, GitHubRepo } from '@/hooks/useGitHubProfile'
@@ -17,6 +18,7 @@ export const GitHubRepoList = memo(function GitHubRepoList({
   errorReason,
   profileUrl,
 }: GitHubRepoListProps) {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
 
   return (
@@ -27,7 +29,7 @@ export const GitHubRepoList = memo(function GitHubRepoList({
           className="h-4 w-4 text-ink-muted"
           strokeWidth={2}
         />
-        <h3>Repositorios recientes</h3>
+        <h3>{t('github.recentRepos')}</h3>
       </div>
 
       {isLoading ? (
@@ -43,8 +45,8 @@ export const GitHubRepoList = memo(function GitHubRepoList({
         <div className="flex flex-col items-start gap-2.5 rounded-icon border border-surface-border bg-surface p-4 text-xs text-ink-muted">
           <p className="leading-relaxed">
             {errorReason === 'rate-limit'
-              ? 'La API pública de GitHub alcanzó temporalmente el límite de consultas sin autenticar para esta IP (60/hora).'
-              : 'No se pudieron cargar los repositorios en este momento.'}
+              ? t('github.rateLimitError')
+              : t('github.loadError')}
           </p>
           <a
             href={`${profileUrl}?tab=repositories`}
@@ -54,7 +56,7 @@ export const GitHubRepoList = memo(function GitHubRepoList({
               isMobile ? 'min-h-11 px-4 text-sm' : 'px-3 py-1.5'
             }`}
           >
-            <span>Ver repositorios en GitHub</span>
+            <span>{t('github.viewReposOnGitHub')}</span>
             <ArrowUpRight
               aria-hidden="true"
               className="h-3.5 w-3.5"

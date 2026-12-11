@@ -1,5 +1,6 @@
 import { ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useWindowActions, useWindowStatus } from '@/hooks/useWindows'
 
 interface ImageViewerWindowProps {
@@ -11,6 +12,7 @@ interface ImageViewerWindowProps {
 const ZOOM_SCALE = 2
 
 export function ImageViewerWindow({ windowId, src, alt }: ImageViewerWindowProps) {
+  const { t } = useTranslation()
   const [isZoomed, setIsZoomed] = useState(false)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const { isFocused } = useWindowStatus(windowId)
@@ -77,7 +79,7 @@ export function ImageViewerWindow({ windowId, src, alt }: ImageViewerWindowProps
       <button
         type="button"
         onClick={() => setIsZoomed((prev) => !prev)}
-        aria-label={isZoomed ? 'Alejar imagen' : 'Acercar imagen'}
+        aria-label={isZoomed ? t('imageViewer.zoomOut') : t('imageViewer.zoomIn')}
         aria-pressed={isZoomed}
         className="absolute bottom-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-sm transition-colors hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-accent"
       >

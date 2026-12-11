@@ -1,14 +1,24 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Folder } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FEATURED_PROJECT } from '@/data/projects'
 import { useBrowserWindow } from '@/hooks/useBrowserWindow'
 import { transition } from '@/utils/motion'
 
 export const MobileFeaturedProjectWidget = memo(
   function MobileFeaturedProjectWidget() {
+    const { t } = useTranslation()
     const { openBrowser } = useBrowserWindow()
     const FallbackIcon = FEATURED_PROJECT.icon ?? Folder
+    const projectName = t(`projects.items.${FEATURED_PROJECT.id}.name`, {
+      defaultValue: FEATURED_PROJECT.name,
+    })
+    const projectDescription = FEATURED_PROJECT.description
+      ? t(`projects.items.${FEATURED_PROJECT.id}.description`, {
+          defaultValue: FEATURED_PROJECT.description,
+        })
+      : undefined
 
     return (
       <motion.button
@@ -18,10 +28,10 @@ export const MobileFeaturedProjectWidget = memo(
         onClick={() =>
           openBrowser({
             url: FEATURED_PROJECT.url,
-            title: FEATURED_PROJECT.name,
+            title: projectName,
           })
         }
-        aria-label={`Abrir proyecto destacado ${FEATURED_PROJECT.name}`}
+        aria-label={t('mobile.featuredProjectAria', { name: projectName })}
         className="group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[26px] border border-accent/45 bg-surface bg-glass-panel p-3.5 text-left shadow-[var(--shadow-window),var(--shadow-accent-glow)] backdrop-blur-glass"
       >
         {/* Brillo sutil del acento */}
@@ -40,7 +50,7 @@ export const MobileFeaturedProjectWidget = memo(
               aria-hidden="true"
               className="h-1.5 w-1.5 rounded-full bg-accent shadow-accent-glow"
             />
-            Proyecto destacado
+            {t('mobile.featuredProjectLabel')}
           </span>
           <ArrowUpRight
             aria-hidden="true"
@@ -87,7 +97,7 @@ export const MobileFeaturedProjectWidget = memo(
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="text-[15px] font-semibold leading-tight tracking-tight text-ink">
-                {FEATURED_PROJECT.name}
+                {projectName}
               </span>
               {FEATURED_PROJECT.tech?.map((tag) => (
                 <span
@@ -98,9 +108,11 @@ export const MobileFeaturedProjectWidget = memo(
                 </span>
               ))}
             </div>
-            <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">
-              {FEATURED_PROJECT.description}
-            </p>
+            {projectDescription && (
+              <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">
+                {projectDescription}
+              </p>
+            )}
           </div>
         </div>
       </motion.button>

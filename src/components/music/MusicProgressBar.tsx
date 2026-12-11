@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface MusicProgressBarProps {
   currentTime: number
@@ -20,6 +21,7 @@ export const MusicProgressBar = memo(function MusicProgressBar({
   isReady,
   onSeek,
 }: MusicProgressBarProps) {
+  const { t } = useTranslation()
   const progressPercent =
     duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
 
@@ -40,7 +42,7 @@ export const MusicProgressBar = memo(function MusicProgressBar({
           value={Math.min(currentTime, duration || 100)}
           disabled={!isReady || duration <= 0}
           onChange={(event) => onSeek(Number(event.target.value))}
-          aria-label="Progreso de reproducción"
+          aria-label={t('music.progressAria')}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         />
       </div>

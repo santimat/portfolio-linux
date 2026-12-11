@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { create } from 'zustand'
+import i18n, { WINDOW_TITLE_KEYS } from '@/i18n'
 import { useActiveAppStore } from '@/stores/activeAppStore'
 import type { SnapZone } from '@/utils/snap'
 import { playSound } from '@/utils/sound'
@@ -45,6 +46,7 @@ interface WindowState {
   setSnapPreview: (zone: SnapZone | null) => void
   focusWindow: (id: string) => void
   unfocusAll: () => void
+  refreshLocalizedTitles: () => void
 }
 
 function getTopVisibleWindow(windows: WindowItem[]): WindowItem | null {
@@ -241,4 +243,31 @@ export const useWindowStore = create<WindowState>((set, get) => ({
     set({ focusedWindowId: null })
     syncActiveApp(null)
   },
+
+  refreshLocalizedTitles: () => {
+    const { windows, focusedWindowId } = get()
+    if (windows.length === 0) return
+
+    let changed = false
+    const updated = windows.map((win) => {
+      const key = WINDOW_TITLE_KEYS[win.id]
+      if (!key) return win
+      const nextTitle = i18n.t(key)
+      if (nextTitle === win.title) return win
+      changed = true
+      return { ...win, title: nextTitle }
+    })
+
+    if (!changed) return
+
+    set({ windows: updated })
+    const focused =
+      updated.find((win) => win.id === focusedWindowId && !win.isMinimized) ??
+      getTopVisibleWindow(updated)
+    syncActiveApp(focused)
+  },
 }))
+
+i18n.on('languageChanged', () => {
+  useWindowStore.getState().refreshLocalizedTitles()
+})

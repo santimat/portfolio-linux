@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface MusicTrackInfoProps {
   title: string
@@ -11,6 +12,7 @@ export const MusicTrackInfo = memo(function MusicTrackInfo({
   artist,
   videoId,
 }: MusicTrackInfoProps) {
+  const { t } = useTranslation()
   const coverUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
 
   return (
@@ -18,7 +20,7 @@ export const MusicTrackInfo = memo(function MusicTrackInfo({
       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-surface-border bg-void-50/70">
         <img
           src={coverUrl}
-          alt={`Portada de ${title}`}
+          alt={t('music.coverAlt', { title })}
           decoding="async"
           draggable={false}
           className="h-full w-full scale-135 object-cover"

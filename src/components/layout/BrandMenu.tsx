@@ -8,6 +8,7 @@ import {
   MessageSquare,
   User,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import githubIcon from '@/assets/icons/github.svg'
 import linkedinIcon from '@/assets/icons/linkedin.svg'
 import xIcon from '@/assets/icons/x.svg'
@@ -21,45 +22,50 @@ interface BrandMenuProps {
 
 // Menú principal con tu nombre: atajos a lo importante del portfolio
 export function BrandMenu({ className }: BrandMenuProps) {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
 
   return (
     <PanelMenu
-      label="Menú de Santino Maturo"
+      label={t('brandMenu.ariaLabel')}
       align="left"
       className={className}
       triggerClassName="gap-1.5 px-2 font-semibold text-ink!"
       items={[
         {
           id: 'about',
-          label: 'Sobre mí',
+          label: t('brandMenu.about'),
           icon: User,
           onSelect: () =>
-            openWindow({ id: 'about', title: 'Sobre mí', icon: User }),
+            openWindow({ id: 'about', title: t('windows.about'), icon: User }),
         },
         {
           id: 'projects',
-          label: 'Proyectos',
+          label: t('brandMenu.projects'),
           icon: Folder,
           onSelect: () =>
-            openWindow({ id: 'projects', title: 'Proyectos', icon: Folder }),
+            openWindow({
+              id: 'projects',
+              title: t('windows.projects'),
+              icon: Folder,
+            }),
         },
         {
           id: 'certificates',
-          label: 'Certificados',
+          label: t('brandMenu.certificates'),
           icon: Award,
           onSelect: () =>
             openWindow({
               id: 'certificates',
-              title: 'Certificados',
+              title: t('windows.certificates'),
               icon: Award,
             }),
         },
         {
           id: 'email',
-          label: 'Escribime',
+          label: t('brandMenu.emailMe'),
           icon: Mail,
-          hint: 'Email',
+          hint: t('common.email'),
           separatorBefore: true,
           onSelect: () => {
             void handleEmailContact()
@@ -67,42 +73,46 @@ export function BrandMenu({ className }: BrandMenuProps) {
         },
         {
           id: 'feedback',
-          label: 'Dejar feedback',
+          label: t('brandMenu.leaveFeedback'),
           icon: MessageSquare,
           onSelect: () =>
             openWindow({
               id: 'feedback',
-              title: 'Feedback',
+              title: t('windows.feedback'),
               icon: MessageSquare,
             }),
         },
         {
           id: 'github',
-          label: 'GitHub',
+          label: t('windows.github'),
           icon: githubIcon,
           separatorBefore: true,
           onSelect: () =>
-            openWindow({ id: 'social-github', title: 'GitHub', icon: Code2 }),
+            openWindow({
+              id: 'social-github',
+              title: t('windows.github'),
+              icon: Code2,
+            }),
         },
         {
           id: 'linkedin',
-          label: 'LinkedIn',
+          label: t('windows.linkedin'),
           icon: linkedinIcon,
           invertIcon: true,
           onSelect: () =>
             openWindow({
               id: 'social-linkedin',
-              title: 'LinkedIn',
+              title: t('windows.linkedin'),
               icon: BriefcaseBusiness,
             }),
         },
         {
           id: 'x',
-          label: 'X',
+          label: t('windows.x'),
           icon: xIcon,
           invertIcon: true,
           onSelect: () =>
-            openWindow({ id: 'social-x', title: 'X', icon: AtSign }),
+            openWindow({ id: 'social-x', title: t('windows.x'), icon: AtSign }),
         },
       ]}
     >

@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { Folder, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DesktopIcons } from '@/components/DesktopIcons'
 import { DesktopWallpaper } from '@/components/DesktopWallpaper'
 import { MusicWidget } from '@/components/MusicWidget'
@@ -8,10 +9,12 @@ import { SnapPreviewOverlay } from '@/components/SnapPreviewOverlay'
 import { Window } from '@/components/Window'
 import { WindowContent } from '@/components/windows/WindowContent'
 import { useWindows } from '@/hooks/useWindows'
+import i18n from '@/i18n'
 import { getInitialDesktopLayout } from '@/utils/initialLayout'
 import { getWindowSizeConfig } from '@/utils/windowSizes'
 
 export function MainView() {
+  const { t } = useTranslation()
   const { windows, openWindow, unfocusAll } = useWindows()
   const [selectedIconId, setSelectedIconId] = useState<string | null>(null)
   const hasOpenedInitialRef = useRef(false)
@@ -26,7 +29,7 @@ export function MainView() {
     if (layout.projects) {
       openWindow({
         id: 'projects',
-        title: 'Proyectos',
+        title: i18n.t('windows.projects'),
         icon: Folder,
         defaultPosition: layout.projects.position,
         defaultSize: layout.projects.size,
@@ -35,7 +38,7 @@ export function MainView() {
     }
     openWindow({
       id: 'about',
-      title: 'Sobre mí',
+      title: i18n.t('windows.about'),
       icon: User,
       defaultPosition: layout.about.position,
       defaultSize: layout.about.size,
@@ -44,7 +47,7 @@ export function MainView() {
   }, [openWindow])
 
   return (
-    <main aria-label="Escritorio" className="relative h-dvh w-screen overflow-hidden bg-void bg-desktop-gradient pt-8 select-none">
+    <main aria-label={t('desktop.ariaLabel')} className="relative h-dvh w-screen overflow-hidden bg-void bg-desktop-gradient pt-8 select-none">
       <DesktopWallpaper />
 
       <div

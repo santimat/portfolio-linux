@@ -1,8 +1,10 @@
 import { MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { AppToaster } from '@/components/AppToaster'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import i18n from '@/i18n'
 import { setupGlobalSounds } from '@/utils/sound'
 
 const DesktopShell = lazy(() => import('@/components/layout/DesktopShell'))
@@ -11,11 +13,13 @@ const MobileShell = lazy(() => import('@/components/mobile/MobileShell'))
 const MOBILE_MEDIA_QUERY = '(max-width: 767px)'
 
 function AppShellFallback({ isMobile }: { isMobile: boolean }) {
+  const { t } = useTranslation()
+
   if (isMobile) {
     return (
       <div
         aria-busy="true"
-        aria-label="Cargando portfolio"
+        aria-label={t('common.loadingPortfolio')}
         className="relative flex h-dvh w-screen flex-col justify-between overflow-hidden bg-void bg-desktop-gradient"
       >
         {/* Esqueleto de barra superior */}
@@ -59,7 +63,7 @@ function AppShellFallback({ isMobile }: { isMobile: boolean }) {
   return (
     <div
       aria-busy="true"
-      aria-label="Cargando escritorio"
+      aria-label={t('common.loadingDesktop')}
       className="relative flex h-dvh w-screen flex-col justify-between overflow-hidden bg-void bg-desktop-gradient"
     >
       <div className="h-8 w-full border-b border-surface-border bg-surface/60" />
@@ -85,10 +89,9 @@ function App() {
     if (!isMobile) return
 
     const timer = window.setTimeout(() => {
-      toast('Bienvenido al portfolio', {
+      toast(i18n.t('welcome.mobileTitle'), {
         id: 'welcome-portfolio',
-        description:
-          'Explorá mis proyectos, deslizá para ver más apps y dejá tu feedback',
+        description: i18n.t('welcome.mobileDescription'),
         duration: 7000,
       })
     }, 350)

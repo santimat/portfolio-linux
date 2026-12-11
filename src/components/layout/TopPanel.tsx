@@ -1,9 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AppIndicator } from '@/components/AppIndicator'
 import { Clock } from '@/components/Clock'
 import { BrandMenu } from '@/components/layout/BrandMenu'
-import { MusicStatus, ThemeToggle } from '@/components/layout/PanelStatus'
+import {
+  LanguageToggle,
+  MusicStatus,
+  ThemeToggle,
+} from '@/components/layout/PanelStatus'
 import { transition } from '@/utils/motion'
 import { Settings } from '@/components/Settings'
 
@@ -35,10 +40,11 @@ function useWelcomeHint() {
 }
 
 export function TopPanel() {
+  const { t } = useTranslation()
   const isWelcomeVisible = useWelcomeHint()
 
   return (
-    <header aria-label="Barra superior" className="fixed inset-x-0 top-0 z-50 grid h-8 select-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-surface-border bg-surface bg-glass-panel px-2 text-[13px] font-medium text-ink shadow-glass-inset backdrop-blur-glass">
+    <header aria-label={t('topPanel.ariaLabel')} className="fixed inset-x-0 top-0 z-50 grid h-8 select-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-surface-border bg-surface bg-glass-panel px-2 text-[13px] font-medium text-ink shadow-glass-inset backdrop-blur-glass">
       <div className="flex min-w-0 items-center gap-1 justify-self-start">
         <BrandMenu />
         <span aria-hidden="true" className="h-3.5 w-px bg-surface-border" />
@@ -58,9 +64,9 @@ export function TopPanel() {
               className="flex items-center gap-2 whitespace-nowrap"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-accent-glow" />
-              <span className="text-ink">Bienvenido</span>
+              <span className="text-ink">{t('welcome.desktopTitle')}</span>
               <span className="text-ink-muted">
-                · arrastrá ventanas, explorá carpetas y dejá tu feedback
+                {t('welcome.desktopHint')}
               </span>
             </motion.p>
           ) : (
@@ -79,6 +85,7 @@ export function TopPanel() {
 
       <div className="flex min-w-0 items-center gap-1 justify-self-end">
         <MusicStatus />
+        <LanguageToggle />
         <ThemeToggle />
         <Settings />
       </div>

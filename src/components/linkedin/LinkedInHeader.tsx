@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import bannerImg from '@/assets/img/linkeding-landscape.webp'
 import profileImg from '@/assets/img/real-me.webp'
 import { SocialProfileHeader } from '@/components/SocialProfileHeader'
@@ -11,14 +12,15 @@ interface LinkedInHeaderProps {
 export const LinkedInHeader = memo(function LinkedInHeader({
   profileUrl,
 }: LinkedInHeaderProps) {
+  const { t } = useTranslation()
   const { openImage } = useImageViewer()
 
   return (
     <SocialProfileHeader
       name="Santino Maturo"
-      subtitle="Estudiante de Sistemas · Desarrollador de Software"
+      subtitle={t('linkedin.subtitle')}
       profileUrl={profileUrl}
-      networkLabel="LinkedIn"
+      networkLabel={t('windows.linkedin')}
       avatarSrc={profileImg}
       avatarClassName="scale-125 object-[50%_26%]"
       bannerSrc={bannerImg}

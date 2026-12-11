@@ -9,6 +9,7 @@ import {
   Palette,
 } from 'lucide-react'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import certificateIcon from '@/assets/icons/certificate.svg'
 import feedbackIcon from '@/assets/icons/feedback.svg'
 import folderIcon from '@/assets/icons/folder.svg'
@@ -23,9 +24,8 @@ import { useWindowActions } from '@/hooks/useWindows'
 
 interface HomeAppConfig {
   id: string
-  label: string
+  titleKey: string
   windowId: string
-  windowTitle: string
   windowIcon: LucideIcon
   iconSrc?: string
   iconClassName?: string
@@ -35,9 +35,8 @@ interface HomeAppConfig {
 const PRIMARY_APPS: HomeAppConfig[] = [
   {
     id: 'projects',
-    label: 'Proyectos',
+    titleKey: 'windows.projects',
     windowId: 'projects',
-    windowTitle: 'Proyectos',
     windowIcon: Folder,
     iconSrc: folderIcon,
     iconClassName: 'h-8 w-8',
@@ -45,9 +44,8 @@ const PRIMARY_APPS: HomeAppConfig[] = [
   },
   {
     id: 'certificates',
-    label: 'Certificados',
+    titleKey: 'windows.certificates',
     windowId: 'certificates',
-    windowTitle: 'Certificados',
     windowIcon: Award,
     iconSrc: certificateIcon,
     iconClassName: 'h-7 w-7',
@@ -55,9 +53,8 @@ const PRIMARY_APPS: HomeAppConfig[] = [
   },
   {
     id: 'feedback',
-    label: 'Feedback',
+    titleKey: 'windows.feedback',
     windowId: 'feedback',
-    windowTitle: 'Feedback',
     windowIcon: MessageSquare,
     iconSrc: feedbackIcon,
     iconClassName: 'h-[29px] w-[29px]',
@@ -65,9 +62,8 @@ const PRIMARY_APPS: HomeAppConfig[] = [
   },
   {
     id: 'games',
-    label: 'Juegos',
+    titleKey: 'windows.games',
     windowId: 'games',
-    windowTitle: 'Juegos',
     windowIcon: Gamepad2,
     iconSrc: gamesIcon,
     iconClassName: 'h-[30px] w-[30px]',
@@ -78,9 +74,8 @@ const PRIMARY_APPS: HomeAppConfig[] = [
 const SECONDARY_APPS: HomeAppConfig[] = [
   {
     id: 'stack',
-    label: 'Stack',
+    titleKey: 'windows.stack',
     windowId: 'stack',
-    windowTitle: 'Stack',
     windowIcon: Info,
     iconSrc: infoIcon,
     iconClassName: 'h-7 w-7',
@@ -88,15 +83,17 @@ const SECONDARY_APPS: HomeAppConfig[] = [
   },
   {
     id: 'appearance',
-    label: 'Apariencia',
+    titleKey: 'windows.appearance',
     windowId: 'appearance',
-    windowTitle: 'Apariencia',
     windowIcon: Palette,
     iconClassName: 'h-[29px] w-[29px]',
   },
 ]
 
-const PAGE_LABELS = ['Principal', 'Sistema y música'] as const
+const PAGE_LABEL_KEYS = [
+  'mobile.pages.main',
+  'mobile.pages.systemAndMusic',
+] as const
 const APP_GRID_CLASS = 'grid grid-cols-4 gap-x-2 gap-y-5'
 const PAGE_HINT_STORAGE_KEY = 'mobile-home-pages-hint-seen'
 
@@ -125,6 +122,7 @@ interface MobileHomePagesProps {
 export const MobileHomePages = memo(function MobileHomePages({
   onOpenWallpaperPicker,
 }: MobileHomePagesProps) {
+  const { t } = useTranslation()
   const { openWindow } = useWindowActions()
   const { wallpaperTone } = useTheme()
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -190,7 +188,7 @@ export const MobileHomePages = memo(function MobileHomePages({
       >
         {/* Página 1: Principal — Hero + Proyecto destacado + Proyectos, Certificados, Feedback y Juegos */}
         <section
-          aria-label="Pantalla principal"
+          aria-label={t('mobile.sections.homeScreen')}
           onAnimationEnd={isPeeking ? dismissPageHint : undefined}
           className={`flex w-full shrink-0 snap-center snap-always flex-col overflow-y-auto px-5 pb-3 pt-2 ${
             isPeeking ? 'mobile-page-peek' : ''
@@ -202,34 +200,37 @@ export const MobileHomePages = memo(function MobileHomePages({
             <MobileFeaturedProjectWidget />
 
             <div
-              aria-label="Aplicaciones principales"
+              aria-label={t('mobile.sections.primaryApps')}
               className={APP_GRID_CLASS}
             >
-              {PRIMARY_APPS.map((app) => (
-                <MobileAppIcon
-                  key={app.id}
-                  label={app.label}
-                  iconSrc={app.iconSrc}
-                  iconClassName={app.iconClassName}
-                  fallbackIcon={app.windowIcon}
-                  invert={app.invert}
-                  overImageWallpaper={overImageWallpaper}
-                  onClick={() =>
-                    openWindow({
-                      id: app.windowId,
-                      title: app.windowTitle,
-                      icon: app.windowIcon,
-                    })
-                  }
-                />
-              ))}
+              {PRIMARY_APPS.map((app) => {
+                const label = t(app.titleKey)
+                return (
+                  <MobileAppIcon
+                    key={app.id}
+                    label={label}
+                    iconSrc={app.iconSrc}
+                    iconClassName={app.iconClassName}
+                    fallbackIcon={app.windowIcon}
+                    invert={app.invert}
+                    overImageWallpaper={overImageWallpaper}
+                    onClick={() =>
+                      openWindow({
+                        id: app.windowId,
+                        title: label,
+                        icon: app.windowIcon,
+                      })
+                    }
+                  />
+                )
+              })}
             </div>
           </div>
         </section>
 
         {/* Página 2: Música + Stack, Apariencia y Fondos (misma grilla de 4 columnas que la página 1) */}
         <section
-          aria-label="Más aplicaciones"
+          aria-label={t('mobile.sections.moreApps')}
           className={`flex w-full shrink-0 snap-center snap-always flex-col justify-start overflow-y-auto px-5 pb-4 pt-3 ${
             isPeeking ? 'mobile-page-peek' : ''
           }`}
@@ -238,33 +239,37 @@ export const MobileHomePages = memo(function MobileHomePages({
             <MobileMusicWidget />
 
             <div
-              aria-label="Herramientas y ajustes"
+              aria-label={t('mobile.sections.toolsAndSettings')}
               className={APP_GRID_CLASS}
             >
-              {SECONDARY_APPS.map((app) => (
-                <MobileAppIcon
-                  key={app.id}
-                  label={app.label}
-                  iconSrc={app.iconSrc}
-                  iconClassName={app.iconClassName}
-                  fallbackIcon={app.windowIcon}
-                  invert={app.invert}
-                  overImageWallpaper={overImageWallpaper}
-                  onClick={() =>
-                    openWindow({
-                      id: app.windowId,
-                      title: app.windowTitle,
-                      icon: app.windowIcon,
-                    })
-                  }
-                />
-              ))}
+              {SECONDARY_APPS.map((app) => {
+                const label = t(app.titleKey)
+                return (
+                  <MobileAppIcon
+                    key={app.id}
+                    label={label}
+                    iconSrc={app.iconSrc}
+                    iconClassName={app.iconClassName}
+                    fallbackIcon={app.windowIcon}
+                    invert={app.invert}
+                    overImageWallpaper={overImageWallpaper}
+                    onClick={() =>
+                      openWindow({
+                        id: app.windowId,
+                        title: label,
+                        icon: app.windowIcon,
+                      })
+                    }
+                  />
+                )
+              })}
 
               <MobileAppIcon
-                label="Fondos"
+                label={t('mobile.wallpapersIcon')}
                 fallbackIcon={Image}
                 iconClassName="h-[31px] w-[31px]"
                 overImageWallpaper={overImageWallpaper}
+                dataWallpaperTrigger
                 onClick={onOpenWallpaperPicker}
               />
             </div>
@@ -274,7 +279,7 @@ export const MobileHomePages = memo(function MobileHomePages({
 
       {/* Indicador de páginas: área táctil >= 44×24 por página + nombre de la página activa */}
       <nav
-        aria-label="Páginas del inicio"
+        aria-label={t('mobile.sections.homePagesNav')}
         className="flex shrink-0 items-center justify-center pb-2.5 pt-1"
       >
         <div
@@ -284,14 +289,15 @@ export const MobileHomePages = memo(function MobileHomePages({
               : 'border-surface-border bg-surface/80'
           }`}
         >
-          {PAGE_LABELS.map((label, index) => {
+          {PAGE_LABEL_KEYS.map((labelKey, index) => {
+            const label = t(labelKey)
             const isCurrent = activePage === index
             return (
               <button
-                key={label}
+                key={labelKey}
                 type="button"
                 onClick={() => goToPage(index)}
-                aria-label={`Ir a ${label}`}
+                aria-label={t('mobile.sections.goToPage', { label })}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={`flex min-h-6 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isCurrent

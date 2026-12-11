@@ -1,5 +1,6 @@
 import { ExternalLink, Globe, Loader2, RotateCw, ShieldAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface BrowserWindowProps {
   url: string
@@ -13,6 +14,7 @@ const SLOW_LOAD_MS = 9000
 type LoadState = 'loading' | 'loaded' | 'slow'
 
 export function BrowserWindow({ url, title }: BrowserWindowProps) {
+  const { t } = useTranslation()
   const [reloadKey, setReloadKey] = useState(0)
   const [loadState, setLoadState] = useState<LoadState>('loading')
 
@@ -34,7 +36,7 @@ export function BrowserWindow({ url, title }: BrowserWindowProps) {
         <button
           type="button"
           onClick={reload}
-          aria-label="Recargar página"
+          aria-label={t('browser.reloadAria')}
           className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         >
           {loadState === 'loading' ? (
@@ -60,8 +62,8 @@ export function BrowserWindow({ url, title }: BrowserWindowProps) {
           className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-surface-border px-2.5 text-xs font-medium text-ink transition-colors hover:border-surface-border-hover hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
         >
           <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-          <span className="hidden @[480px]:inline">Abrir en pestaña nueva</span>
-          <span className="@[480px]:hidden">Abrir</span>
+          <span className="hidden @[480px]:inline">{t('common.openInNewTab')}</span>
+          <span className="@[480px]:hidden">{t('common.open')}</span>
         </a>
       </div>
 
@@ -81,7 +83,7 @@ export function BrowserWindow({ url, title }: BrowserWindowProps) {
             className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-void-50/90 text-ink-muted backdrop-blur-sm"
           >
             <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" strokeWidth={2} />
-            <p className="text-sm">Cargando {title}…</p>
+            <p className="text-sm">{t('browser.loading', { title })}</p>
           </div>
         )}
 
@@ -93,11 +95,10 @@ export function BrowserWindow({ url, title }: BrowserWindowProps) {
             <ShieldAlert aria-hidden="true" className="h-7 w-7 text-ink-faint" strokeWidth={1.8} />
             <div>
               <p className="text-sm font-medium text-ink">
-                El sitio está tardando en cargar
+                {t('browser.slowTitle')}
               </p>
               <p className="mt-1 max-w-sm text-xs text-ink-muted">
-                Puede que no permita mostrarse dentro de otra página. Abrilo en
-                una pestaña nueva o volvé a intentar.
+                {t('browser.slowDescription')}
               </p>
             </div>
             <div className="flex gap-2">
@@ -108,14 +109,14 @@ export function BrowserWindow({ url, title }: BrowserWindowProps) {
                 className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-                Abrir en pestaña nueva
+                {t('common.openInNewTab')}
               </a>
               <button
                 type="button"
                 onClick={reload}
                 className="cursor-pointer rounded-lg border border-surface-border px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
               >
-                Reintentar
+                {t('common.retry')}
               </button>
             </div>
           </div>

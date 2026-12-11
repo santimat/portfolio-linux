@@ -1,4 +1,5 @@
 import { User } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { DockContextMenu } from '@/components/DockContextMenu'
 import { DockButton } from '@/components/layout/DockButton'
 import { useWindowActions, useWindowStatus } from '@/hooks/useWindows'
@@ -10,16 +11,18 @@ interface AboutDockItemProps {
 }
 
 export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
+  const { t } = useTranslation()
   const { isOpen: isAboutOpen, isFocused: isAboutFocused } =
     useWindowStatus('about')
   const { openWindow, minimizeWindow, closeWindow } = useWindowActions()
 
+  const aboutLabel = t('windows.about')
   const isMenuOpen = openMenuId === 'about'
 
   const openAboutWindow = () => {
     openWindow({
       id: 'about',
-      title: 'Sobre mí',
+      title: aboutLabel,
       icon: User,
     })
   }
@@ -36,7 +39,7 @@ export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
   return (
     <DockButton
       dockItemId="about"
-      label="Sobre mí"
+      label={aboutLabel}
       isOpen={isAboutOpen}
       isFocused={isAboutFocused}
       isMenuOpen={isMenuOpen}
@@ -46,7 +49,7 @@ export function AboutDockItem({ openMenuId, onOpenMenu }: AboutDockItemProps) {
       contextMenu={
         <DockContextMenu
           isOpen={isMenuOpen}
-          label="Sobre mí"
+          label={aboutLabel}
           isWindowOpen={isAboutOpen}
           isWindowFocused={isAboutFocused}
           onOpenOrFocus={openAboutWindow}

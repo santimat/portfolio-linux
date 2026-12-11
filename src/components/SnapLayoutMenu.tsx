@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { transition } from '@/utils/motion'
 import type { SnapZone } from '@/utils/snap'
 
@@ -19,6 +20,8 @@ export function SnapLayoutMenu({
   onMouseEnter,
   onMouseLeave,
 }: SnapLayoutMenuProps) {
+  const { t } = useTranslation()
+
   const cellClass = (zone: SnapZone) => {
     const isActive =
       (zone === 'maximize' && isMaximized) || activeZone === zone
@@ -34,7 +37,7 @@ export function SnapLayoutMenu({
       {isOpen && (
         <motion.div
           role="menu"
-          aria-label="Acomodar ventana"
+          aria-label={t('snap.menuAria')}
           initial={{ opacity: 0, y: -4, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4, scale: 0.96 }}
@@ -48,16 +51,16 @@ export function SnapLayoutMenu({
             <button
               type="button"
               role="menuitem"
-              title="Mitad izquierda"
-              aria-label="Acomodar a la izquierda"
+              title={t('snap.leftTitle')}
+              aria-label={t('snap.leftAria')}
               onClick={() => onSelect('left')}
               className={cellClass('left')}
             />
             <button
               type="button"
               role="menuitem"
-              title="Mitad derecha"
-              aria-label="Acomodar a la derecha"
+              title={t('snap.rightTitle')}
+              aria-label={t('snap.rightAria')}
               onClick={() => onSelect('right')}
               className={cellClass('right')}
             />
@@ -68,32 +71,32 @@ export function SnapLayoutMenu({
             <button
               type="button"
               role="menuitem"
-              title="Superior izquierda"
-              aria-label="Acomodar arriba a la izquierda"
+              title={t('snap.topLeftTitle')}
+              aria-label={t('snap.topLeftAria')}
               onClick={() => onSelect('top-left')}
               className={cellClass('top-left')}
             />
             <button
               type="button"
               role="menuitem"
-              title="Superior derecha"
-              aria-label="Acomodar arriba a la derecha"
+              title={t('snap.topRightTitle')}
+              aria-label={t('snap.topRightAria')}
               onClick={() => onSelect('top-right')}
               className={cellClass('top-right')}
             />
             <button
               type="button"
               role="menuitem"
-              title="Inferior izquierda"
-              aria-label="Acomodar abajo a la izquierda"
+              title={t('snap.bottomLeftTitle')}
+              aria-label={t('snap.bottomLeftAria')}
               onClick={() => onSelect('bottom-left')}
               className={cellClass('bottom-left')}
             />
             <button
               type="button"
               role="menuitem"
-              title="Inferior derecha"
-              aria-label="Acomodar abajo a la derecha"
+              title={t('snap.bottomRightTitle')}
+              aria-label={t('snap.bottomRightAria')}
               onClick={() => onSelect('bottom-right')}
               className={cellClass('bottom-right')}
             />
@@ -104,8 +107,8 @@ export function SnapLayoutMenu({
             <button
               type="button"
               role="menuitem"
-              title="Maximizar"
-              aria-label="Maximizar ventana"
+              title={t('snap.maximizeTitle')}
+              aria-label={t('snap.maximizeAria')}
               onClick={() => onSelect('maximize')}
               className={cellClass('maximize')}
             />

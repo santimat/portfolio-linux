@@ -8,10 +8,10 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GameLeaderboard } from '@/components/games/GameLeaderboard'
 import { PlayerNamePrompt } from '@/components/games/PlayerNamePrompt'
 import {
-  DIFFICULTY_META,
   formatTime,
   generateSudoku,
   getConflicts,
@@ -75,6 +75,7 @@ function getSudokuGameId(level: SudokuDifficulty): GameId {
 }
 
 export function SudokuWindow() {
+  const { t } = useTranslation()
   const { currentAccent, resolvedTheme } = useTheme()
   const { isFocused } = useWindowStatus('sudoku')
   const isMobile = useWindowVariant() === 'mobile'
@@ -431,7 +432,7 @@ export function SudokuWindow() {
       <div className="relative z-10 flex w-full max-w-[432px] flex-wrap items-center justify-between gap-1.5">
         <div
           role="radiogroup"
-          aria-label="Dificultad de Sudoku"
+          aria-label={t('games.sudoku.difficultyAria')}
           className="inline-flex items-center gap-1 rounded-full border border-surface-border bg-surface p-0.5 backdrop-blur-md"
         >
           {DIFFICULTIES.map((level) => {
@@ -451,7 +452,7 @@ export function SudokuWindow() {
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                {DIFFICULTY_META[level].label}
+                {t(`games.sudoku.difficulties.${level}`)}
               </button>
             )
           })}
@@ -459,7 +460,7 @@ export function SudokuWindow() {
 
         <div className="flex items-center gap-1.5 text-xs">
           <div className="inline-flex items-center gap-1 rounded-full border border-surface-border bg-surface px-2.5 py-1 text-ink-muted">
-            <span>Errores:</span>
+            <span>{t('games.sudoku.mistakesLabel')}</span>
             <span
               className={`font-semibold tabular-nums ${
                 mistakes > 0 ? 'text-state-danger' : 'text-ink'
@@ -491,7 +492,7 @@ export function SudokuWindow() {
               className="h-3.5 w-3.5 text-accent"
               strokeWidth={2}
             />
-            <span>Top 10</span>
+            <span>{t('games.sudoku.top10')}</span>
           </button>
         </div>
       </div>
@@ -506,7 +507,7 @@ export function SudokuWindow() {
       >
         <div
           role="grid"
-          aria-label="Tablero de Sudoku 9 por 9"
+          aria-label={t('games.sudoku.boardAria')}
           className="grid aspect-square w-full grid-cols-9 grid-rows-9 overflow-hidden rounded-xl border-2 bg-void-50/75 backdrop-blur-md transition-colors duration-200"
           style={{
             borderColor: outerBorderColor,
@@ -562,7 +563,18 @@ export function SudokuWindow() {
                 type="button"
                 role="gridcell"
                 aria-selected={isSelected}
-                aria-label={`Fila ${row + 1}, columna ${col + 1}${value ? `, valor ${value}` : ', vacía'}`}
+                aria-label={
+                  value
+                    ? t('games.sudoku.cellValueAria', {
+                        row: row + 1,
+                        col: col + 1,
+                        value,
+                      })
+                    : t('games.sudoku.cellEmptyAria', {
+                        row: row + 1,
+                        col: col + 1,
+                      })
+                }
                 onClick={() => setSelectedIndex(index)}
                 className="relative flex cursor-pointer items-center justify-center transition-colors duration-100 focus-visible:outline-none"
                 style={{
@@ -632,7 +644,7 @@ export function SudokuWindow() {
               {isNewRecord ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-accent-glow">
                   <Sparkles aria-hidden="true" className="h-3 w-3" />
-                  Nuevo récord
+                  {t('games.sudoku.newRecord')}
                 </span>
               ) : (
                 <span
@@ -648,18 +660,20 @@ export function SudokuWindow() {
 
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-ink-muted">
-                  Sudoku completado · {DIFFICULTY_META[difficulty].label}
+                  {t('games.sudoku.completed', {
+                    difficulty: t(`games.sudoku.difficulties.${difficulty}`),
+                  })}
                 </p>
                 <p className="mt-1 font-mono text-3xl font-bold tabular-nums text-ink">
                   {formatTime(elapsedSeconds)}
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  {mistakes} {mistakes === 1 ? 'error' : 'errores'} ·{' '}
-                  {hintsUsed} {hintsUsed === 1 ? 'pista' : 'pistas'}
+                  {t('games.sudoku.mistake', { count: mistakes })} ·{' '}
+                  {t('games.sudoku.hint', { count: hintsUsed })}
                 </p>
                 {isSubmitting && (
                   <p className="mt-1 text-[11px] text-ink-muted">
-                    Guardando récord en el Top 10…
+                    {t('games.sudoku.savingRecord')}
                   </p>
                 )}
               </div>
@@ -671,7 +685,7 @@ export function SudokuWindow() {
                   className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white shadow-accent-glow transition-transform hover:brightness-110 active:scale-95"
                 >
                   <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Jugar de nuevo</span>
+                  <span>{t('games.sudoku.playAgain')}</span>
                 </button>
 
                 <button
@@ -684,7 +698,7 @@ export function SudokuWindow() {
                     className="h-3.5 w-3.5 text-accent"
                     strokeWidth={2}
                   />
-                  <span>Top 10</span>
+                  <span>{t('games.sudoku.top10')}</span>
                 </button>
               </div>
             </div>
@@ -709,7 +723,7 @@ export function SudokuWindow() {
           }`}
         >
           <Undo2 aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>Deshacer</span>
+          <span>{t('games.sudoku.actions.undo')}</span>
         </button>
 
         <button
@@ -721,7 +735,7 @@ export function SudokuWindow() {
           }`}
         >
           <Eraser aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>Borrar</span>
+          <span>{t('games.sudoku.actions.erase')}</span>
         </button>
 
         <button
@@ -738,7 +752,7 @@ export function SudokuWindow() {
           }`}
         >
           <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>Notas</span>
+          <span>{t('games.sudoku.actions.notes')}</span>
         </button>
 
         <button
@@ -754,7 +768,7 @@ export function SudokuWindow() {
             className="h-3.5 w-3.5"
             style={{ color: accentTextColor }}
           />
-          <span>Pista</span>
+          <span>{t('games.sudoku.actions.hint')}</span>
         </button>
 
         <button
@@ -765,7 +779,7 @@ export function SudokuWindow() {
           }`}
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-          <span>Nuevo</span>
+          <span>{t('games.sudoku.actions.newGame')}</span>
         </button>
       </div>
 
@@ -782,7 +796,7 @@ export function SudokuWindow() {
               type="button"
               onClick={() => handleDigitInput(digit)}
               disabled={isWon}
-              aria-label={`Ingresar ${digit}, quedan ${remaining}`}
+              aria-label={t('games.sudoku.digitAria', { digit, remaining })}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border transition-all active:scale-95 disabled:opacity-40 ${
                 isMobile ? 'min-h-11 py-1' : 'py-1.5'
               } ${
@@ -817,10 +831,15 @@ export function SudokuWindow() {
       <div className="flex w-full items-center justify-between text-[11px] text-ink-faint">
         <span>
           {bestForDifficulty !== undefined
-            ? `Mejor (${DIFFICULTY_META[difficulty].label}): ${formatTime(bestForDifficulty)}`
-            : `Sin récord en ${DIFFICULTY_META[difficulty].label}`}
+            ? t('games.sudoku.bestForDifficulty', {
+                difficulty: t(`games.sudoku.difficulties.${difficulty}`),
+                time: formatTime(bestForDifficulty),
+              })
+            : t('games.sudoku.noBestForDifficulty', {
+                difficulty: t(`games.sudoku.difficulties.${difficulty}`),
+              })}
         </span>
-        {!isMobile && <span>Flechas · 1-9 · N notas</span>}
+        {!isMobile && <span>{t('games.sudoku.keyboardHint')}</span>}
       </div>
       </div>
 
@@ -830,7 +849,7 @@ export function SudokuWindow() {
       {/* Modal Top 10 Sudoku */}
       <GameLeaderboard
         isOpen={isLeaderboardOpen}
-        title="Top 10 Sudoku"
+        title={t('games.sudoku.leaderboardTitle')}
         scores={scores}
         currentPlayerName={playerName}
         isLoading={isLoading}
@@ -839,7 +858,7 @@ export function SudokuWindow() {
         headerExtra={
           <div
             role="tablist"
-            aria-label="Filtrar Top 10 por dificultad"
+            aria-label={t('games.sudoku.filterLeaderboardAria')}
             className="grid grid-cols-3 gap-1 rounded-full border border-surface-border bg-surface p-0.5"
           >
             {DIFFICULTIES.map((level) => {
@@ -857,7 +876,7 @@ export function SudokuWindow() {
                       : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {DIFFICULTY_META[level].label}
+                  {t(`games.sudoku.difficulties.${level}`)}
                 </button>
               )
             })}

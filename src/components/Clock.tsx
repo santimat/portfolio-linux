@@ -1,23 +1,35 @@
-import { useEffect, useState } from 'react'
-
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-})
-
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-})
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { getDateLocale } from '@/i18n'
 
 interface ClockProps {
   className?: string
 }
 
 export function Clock({ className }: ClockProps) {
+  const { i18n } = useTranslation()
   const [now, setNow] = useState(() => new Date())
+  const locale = getDateLocale(i18n.resolvedLanguage)
+
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      }),
+    [locale],
+  )
+
+  const timeFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(locale, {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      }),
+    [locale],
+  )
 
   useEffect(() => {
     const interval = setInterval(() => {

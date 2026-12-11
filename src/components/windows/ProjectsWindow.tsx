@@ -1,5 +1,6 @@
 import { FolderOpen } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FolderBar, type FolderView } from '@/components/FolderBar'
 import { ProjectCard, type ProjectItem } from '@/components/ProjectCard'
 import { useWindowVariant } from '@/components/windows/windowVariant'
@@ -19,6 +20,7 @@ function readStoredView(): FolderView {
 }
 
 export function ProjectsWindow() {
+  const { t } = useTranslation()
   const { openBrowser } = useBrowserWindow()
   const isMobile = useWindowVariant() === 'mobile'
   const [view, setView] = useState<FolderView>(readStoredView)
@@ -35,17 +37,17 @@ export function ProjectsWindow() {
   const openProject = (item: ProjectItem) =>
     openBrowser({
       url: item.url,
-      title: item.name,
+      title: t(`projects.items.${item.id}.name`, { defaultValue: item.name }),
     })
 
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!isMobile && (
         <FolderBar
-          path="~/Desktop/Proyectos"
+          path={t('projects.folderPath')}
           count={PROJECTS.length}
-          singular="proyecto"
-          plural="proyectos"
+          singular={t('projects.singular')}
+          plural={t('projects.plural')}
           view={view}
           onViewChange={handleViewChange}
         />
@@ -58,10 +60,11 @@ export function ProjectsWindow() {
             className="h-8 w-8 text-ink-faint"
             strokeWidth={1.6}
           />
-          <p className="text-sm font-medium text-ink">Carpeta vacía</p>
+          <p className="text-sm font-medium text-ink">
+            {t('projects.emptyTitle')}
+          </p>
           <p className="max-w-xs text-xs text-ink-muted">
-            Próximamente vas a poder abrir distintos proyectos web desde acá en
-            el navegador integrado.
+            {t('projects.emptyDescription')}
           </p>
         </div>
       ) : isMobile ? (

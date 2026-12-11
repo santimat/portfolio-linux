@@ -1,5 +1,6 @@
 import { Volume1, Volume2, VolumeX } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface MusicVolumeControlProps {
   volume: number
@@ -16,6 +17,7 @@ export const MusicVolumeControl = memo(function MusicVolumeControl({
   onVolumeChange,
   onToggleMute,
 }: MusicVolumeControlProps) {
+  const { t } = useTranslation()
   const effectiveVolume = isMuted ? 0 : volume
   const VolumeIcon =
     effectiveVolume === 0 ? VolumeX : effectiveVolume < 50 ? Volume1 : Volume2
@@ -26,7 +28,7 @@ export const MusicVolumeControl = memo(function MusicVolumeControl({
         type="button"
         onClick={onToggleMute}
         disabled={!isReady}
-        aria-label={isMuted ? 'Activar sonido' : 'Silenciar'}
+        aria-label={isMuted ? t('music.unmute') : t('music.mute')}
         className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
       >
         <VolumeIcon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
@@ -47,7 +49,7 @@ export const MusicVolumeControl = memo(function MusicVolumeControl({
           value={effectiveVolume}
           disabled={!isReady}
           onChange={(event) => onVolumeChange(Number(event.target.value))}
-          aria-label="Volumen"
+          aria-label={t('music.volumeAria')}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         />
       </div>

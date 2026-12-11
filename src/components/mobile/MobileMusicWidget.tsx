@@ -1,5 +1,6 @@
 import { Loader2, Music2, RotateCw, WifiOff } from 'lucide-react'
 import { memo, useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MusicAttribution } from '@/components/music/MusicAttribution'
 import { MusicPlaybackControls } from '@/components/music/MusicPlaybackControls'
 import { MusicProgressBar } from '@/components/music/MusicProgressBar'
@@ -11,6 +12,7 @@ import { type TrackItem, useYouTubePlayer } from '@/hooks/useYouTubePlayer'
 const TRACKS: TrackItem[] = tracksData
 
 export const MobileMusicWidget = memo(function MobileMusicWidget() {
+  const { t } = useTranslation()
   const [hasInteracted, setHasInteracted] = useState(false)
 
   const {
@@ -61,7 +63,7 @@ export const MobileMusicWidget = memo(function MobileMusicWidget() {
 
   return (
     <section
-      aria-label="Widget de música"
+      aria-label={t('music.widgetAria')}
       aria-busy={isLoading}
       className="relative flex flex-col gap-3 rounded-[24px] border border-surface-border bg-surface bg-glass-panel p-4 text-ink shadow-window shadow-glass-inset backdrop-blur-glass"
     >
@@ -88,10 +90,7 @@ export const MobileMusicWidget = memo(function MobileMusicWidget() {
               className="mt-0.5 h-4 w-4 shrink-0 text-state-danger"
               strokeWidth={2}
             />
-            <span>
-              No se pudo conectar con YouTube. Revisá tu conexión o bloqueador e
-              intentá de nuevo.
-            </span>
+            <span>{t('music.mobileLoadError')}</span>
           </div>
           <button
             type="button"
@@ -99,7 +98,7 @@ export const MobileMusicWidget = memo(function MobileMusicWidget() {
             className="inline-flex min-h-10 w-fit cursor-pointer items-center gap-1.5 rounded-lg border border-surface-border-hover bg-surface-active px-3.5 text-xs font-semibold text-ink transition-colors active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <RotateCw aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
-            <span>Reintentar</span>
+            <span>{t('common.retry')}</span>
           </button>
         </div>
       ) : isLoading ? (
@@ -168,7 +167,7 @@ export const MobileMusicWidget = memo(function MobileMusicWidget() {
                 className="h-3 w-3 shrink-0 animate-spin"
                 strokeWidth={2.2}
               />
-              <span className="truncate">Cargando reproductor…</span>
+              <span className="truncate">{t('music.loading')}</span>
             </>
           ) : isIdleBeforeFirstPlay ? (
             <>
@@ -177,7 +176,7 @@ export const MobileMusicWidget = memo(function MobileMusicWidget() {
                 className="h-3 w-3 shrink-0 text-accent"
                 strokeWidth={2.2}
               />
-              <span className="truncate">Listo para reproducir</span>
+              <span className="truncate">{t('music.ready')}</span>
             </>
           ) : null}
         </span>

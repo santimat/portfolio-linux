@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Rnd } from 'react-rnd'
 import { SnapLayoutMenu } from '@/components/SnapLayoutMenu'
 import {
@@ -16,6 +17,7 @@ import {
   useWindowStatus,
   type WindowItem,
 } from '@/hooks/useWindows'
+import { WINDOW_TITLE_KEYS } from '@/i18n'
 import { duration, ease } from '@/utils/motion'
 import { detectSnapZone, getSnapBounds, type SnapZone } from '@/utils/snap'
 import { playSound } from '@/utils/sound'
@@ -157,7 +159,10 @@ export const Window = memo(function Window({
   minHeight,
   children,
 }: WindowProps) {
+  const { t } = useTranslation()
   const { isFocused } = useWindowStatus(windowItem.id)
+  const titleKey = WINDOW_TITLE_KEYS[windowItem.id]
+  const windowTitle = titleKey ? t(titleKey) : windowItem.title
   const titleId = useId()
   const frameRef = useRef<HTMLElement>(null)
   const {
@@ -492,9 +497,9 @@ export const Window = memo(function Window({
             <button
               type="button"
               onClick={() => closeWindow(windowItem.id)}
-              aria-label={`Cerrar ${windowItem.title}`}
+              aria-label={t('windowControls.close', { title: windowTitle })}
               aria-keyshortcuts="Alt+W"
-              title="Cerrar (Alt+W)"
+              title={t('windowControls.closeShortcut')}
               className={CONTROL_BUTTON_CLASS}
             >
               <span
@@ -514,9 +519,9 @@ export const Window = memo(function Window({
             <button
               type="button"
               onClick={() => minimizeWindow(windowItem.id)}
-              aria-label={`Minimizar ${windowItem.title}`}
+              aria-label={t('windowControls.minimize', { title: windowTitle })}
               aria-keyshortcuts="Alt+M"
-              title="Minimizar (Alt+M)"
+              title={t('windowControls.minimizeShortcut')}
               className={CONTROL_BUTTON_CLASS}
             >
               <span
@@ -545,7 +550,12 @@ export const Window = memo(function Window({
                   setIsSnapMenuOpen(false)
                   toggleMaximizeWindow(windowItem.id)
                 }}
-                aria-label={`${isMaximized ? 'Restaurar' : 'Maximizar'} ${windowItem.title}`}
+                aria-label={t(
+                  isMaximized
+                    ? 'windowControls.restore'
+                    : 'windowControls.maximize',
+                  { title: windowTitle },
+                )}
                 className={CONTROL_BUTTON_CLASS}
               >
                 <span
@@ -600,7 +610,7 @@ export const Window = memo(function Window({
               />
             )}
             <span id={titleId} className="truncate">
-              {windowItem.title}
+              {windowTitle}
             </span>
           </span>
         </div>

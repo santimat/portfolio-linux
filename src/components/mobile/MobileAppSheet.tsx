@@ -7,8 +7,10 @@ import {
 } from 'framer-motion'
 import { ChevronLeft, Home } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { WindowContent } from '@/components/windows/WindowContent'
 import { useWindows, type WindowItem } from '@/hooks/useWindows'
+import { WINDOW_TITLE_KEYS } from '@/i18n'
 import { transition } from '@/utils/motion'
 
 type NavDirection = 'open' | 'close' | 'push' | 'pop'
@@ -74,7 +76,10 @@ function MobileAppSheetView({
   onBack,
   onGoHome,
 }: MobileAppSheetViewProps) {
+  const { t } = useTranslation()
   const dragControls = useDragControls()
+  const titleKey = WINDOW_TITLE_KEYS[windowItem.id]
+  const windowTitle = titleKey ? t(titleKey) : windowItem.title
 
   const handleDragEnd = (
     _event: MouseEvent | TouchEvent | PointerEvent,
@@ -90,7 +95,7 @@ function MobileAppSheetView({
 
   return (
     <motion.section
-      aria-label={windowItem.title}
+      aria-label={windowTitle}
       custom={navDirection}
       variants={sheetVariants}
       initial="initial"
@@ -127,18 +132,18 @@ function MobileAppSheetView({
             className="h-5 w-5 shrink-0"
             strokeWidth={2.2}
           />
-          <span>{hasPreviousWindow ? 'Atrás' : 'Inicio'}</span>
+          <span>{hasPreviousWindow ? t('common.back') : t('common.home')}</span>
         </button>
 
         <h1 className="col-start-2 max-w-[52vw] truncate justify-self-center text-[17px] font-semibold tracking-tight text-ink">
-          {windowItem.title}
+          {windowTitle}
         </h1>
 
         {hasPreviousWindow && (
           <button
             type="button"
             onClick={onGoHome}
-            aria-label="Volver al inicio"
+            aria-label={t('common.backToHome')}
             className="col-start-3 -mr-1.5 flex h-11 w-11 cursor-pointer items-center justify-center justify-self-end rounded-xl text-ink-muted transition-colors active:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <Home aria-hidden="true" className="h-5 w-5" strokeWidth={2} />

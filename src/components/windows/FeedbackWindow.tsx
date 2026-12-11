@@ -1,11 +1,13 @@
 import { AlertCircle, MessageSquare, MessageSquarePlus, RefreshCw, X } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FeedbackCard } from '@/components/FeedbackCard'
 import { FeedbackForm } from '@/components/FeedbackForm'
 import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useFeedback } from '@/hooks/useFeedback'
 
 export function FeedbackWindow() {
+  const { t } = useTranslation()
   const isMobile = useWindowVariant() === 'mobile'
   const {
     items,
@@ -22,9 +24,11 @@ export function FeedbackWindow() {
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-medium text-ink">Feedback</h2>
+          <h2 className="text-base font-medium text-ink">
+            {t('feedback.heading')}
+          </h2>
           <p className="mt-0.5 text-xs text-ink-muted">
-            Dejá un comentario, sugerencia o saludo sobre el portfolio.
+            {t('feedback.subtitle')}
           </p>
         </div>
 
@@ -39,7 +43,7 @@ export function FeedbackWindow() {
           {isFormOpen ? (
             <>
               <X aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2} />
-              <span>Cancelar</span>
+              <span>{t('common.cancel')}</span>
             </>
           ) : (
             <>
@@ -48,7 +52,7 @@ export function FeedbackWindow() {
                 className="h-3.5 w-3.5"
                 strokeWidth={2}
               />
-              <span>Agregar feedback</span>
+              <span>{t('feedback.addButton')}</span>
             </>
           )}
         </button>
@@ -99,7 +103,7 @@ export function FeedbackWindow() {
               className="h-3.5 w-3.5"
               strokeWidth={2}
             />
-            <span>Reintentar</span>
+            <span>{t('common.retry')}</span>
           </button>
         </div>
       ) : items.length === 0 ? (
@@ -111,10 +115,10 @@ export function FeedbackWindow() {
             <MessageSquare className="h-5 w-5" strokeWidth={1.8} />
           </span>
           <p className="text-sm font-medium text-ink">
-            Todavía no hay comentarios
+            {t('feedback.emptyTitle')}
           </p>
           <p className="max-w-xs text-xs text-ink-muted">
-            Sé el primero en dejar tu feedback sobre el portfolio.
+            {t('feedback.emptyDescription')}
           </p>
           {!isFormOpen && (
             <button
@@ -129,12 +133,12 @@ export function FeedbackWindow() {
                 className="h-3.5 w-3.5"
                 strokeWidth={2}
               />
-              <span>Escribir comentario</span>
+              <span>{t('feedback.writeComment')}</span>
             </button>
           )}
         </div>
       ) : (
-        <ul aria-label={`${items.length} comentarios`} className="flex flex-col gap-2.5">
+        <ul aria-label={t('feedback.listAria', { count: items.length })} className="flex flex-col gap-2.5">
           {items.map((item) => (
             <FeedbackCard key={item.id} item={item} />
           ))}
