@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/3d",
+      "destination": "https://drive.google.com/drive/folders/1kTP50OVXAX7wAZ9q8MxE43sB7GezEI24?usp=sharing",
+      "permanent": false
+    }
+  ]
+}

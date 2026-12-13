@@ -1,7 +1,79 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+interface VercelRedirect {
+  source: string
+  destination: string
+  permanent?: boolean
+  statusCode?: number
+}
+
+function loadVercelRedirects(): VercelRedirect[] {
+  try {
+    const raw = readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')
+    const parsed = JSON.parse(raw) as { redirects?: VercelRedirect[] }
+    return Array.isArray(parsed.redirects) ? parsed.redirects : []
+  } catch {
+    return []
+  }
+}
+
+function normalizePath(pathname: string): string {
+  const trimmed = pathname.replace(/\/+$/, '')
+  return trimmed === '' ? '/' : trimmed
+}
+
+function localRedirectsPlugin(): Plugin {
+  const registerMiddleware = (middlewares: {
+    use: (
+      fn: (
+        req: { url?: string },
+        res: {
+          statusCode: number
+          setHeader: (name: string, value: string) => void
+          end: () => void
+        },
+        next: () => void,
+      ) => void,
+    ) => void
+  }) => {
+    middlewares.use((req, res, next) => {
+      if (!req.url) {
+        next()
+        return
+      }
+
+      const { pathname } = new URL(req.url, 'http://localhost')
+      const normalizedPathname = normalizePath(pathname)
+      const redirect = loadVercelRedirects().find(
+        (entry) => normalizePath(entry.source) === normalizedPathname,
+      )
+
+      if (!redirect) {
+        next()
+        return
+      }
+
+      const statusCode = redirect.statusCode ?? (redirect.permanent ? 308 : 307)
+      res.statusCode = statusCode
+      res.setHeader('Location', redirect.destination)
+      res.end()
+    })
+  }
+
+  return {
+    name: 'local-vercel-redirects',
+    configureServer(server) {
+      registerMiddleware(server.middlewares)
+    },
+    configurePreviewServer(server) {
+      registerMiddleware(server.middlewares)
+    },
+  }
+}
 
 const LOCAL_API_ROUTES: Record<string, string> = {
   '/api/feedback': '/api/feedback.ts',
@@ -104,7 +176,7 @@ function localApiPlugin(mode: string): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), localApiPlugin(mode)],
+  plugins: [react(), tailwindcss(), localRedirectsPlugin(), localApiPlugin(mode)],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
