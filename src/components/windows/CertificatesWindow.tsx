@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import certificadoUtnTupImg from '@/assets/img/certificado-curso-utn-tup.webp'
 import desarrolloWebImg from '@/assets/img/desarrollo-web-completo.webp'
 import hackatonUtnPachecoImg from '@/assets/img/hackaton-utn-pacheco.webp'
 import javascriptModernoImg from '@/assets/img/javascript-moderno.webp'
@@ -12,6 +13,11 @@ import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useImageViewer } from '@/hooks/useImageViewer'
 
 const CERTIFICATES = [
+  {
+    id: 'certificado-curso-utn-tup',
+    nameKey: 'certificates.items.utnTup',
+    image: certificadoUtnTupImg,
+  },
   {
     id: 'hackaton-utn-pacheco',
     nameKey: 'certificates.items.hackathonUtnPacheco',

@@ -192,6 +192,7 @@ export const es = {
     plural: 'certificados',
     viewAria: 'Ver certificado: {{name}}',
     items: {
+      utnTup: 'Tecnicatura Universitaria en Programación — UTN FRSN',
       hackathonUtnPacheco: 'Hackathon TUP 2026 — UTN Pacheco',
       js: 'JavaScript Moderno',
       web: 'Desarrollo web completo',
