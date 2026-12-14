@@ -194,6 +194,7 @@ export const en: Translations = {
     plural: 'certificates',
     viewAria: 'View certificate: {{name}}',
     items: {
+      hackathonUtnPacheco: 'Hackathon TUP 2026 — UTN Pacheco',
       js: 'Modern JavaScript',
       web: 'Complete Web Development',
       wp: 'WordPress Themes & Plugins',

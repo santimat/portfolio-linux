@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import desarrolloWebImg from '@/assets/img/desarrollo-web-completo.webp'
+import hackatonUtnPachecoImg from '@/assets/img/hackaton-utn-pacheco.webp'
 import javascriptModernoImg from '@/assets/img/javascript-moderno.webp'
 import wordpressPluginsImg from '@/assets/img/wordpress-plugins.webp'
 import {
@@ -11,6 +12,11 @@ import { useWindowVariant } from '@/components/windows/windowVariant'
 import { useImageViewer } from '@/hooks/useImageViewer'
 
 const CERTIFICATES = [
+  {
+    id: 'hackaton-utn-pacheco',
+    nameKey: 'certificates.items.hackathonUtnPacheco',
+    image: hackatonUtnPachecoImg,
+  },
   {
     id: 'javascript-moderno',
     nameKey: 'certificates.items.js',
